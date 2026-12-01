@@ -1,0 +1,19 @@
+#!/bin/sh
+# Hide terminal launchers for non-admin users at login.
+# Admins (wheel) keep them. Icon only: the app stays installed.
+dir="$HOME/.local/share/applications"
+apps="org.kde.konsole.desktop org.gnome.Ptyxis.desktop"
+
+if id -nG | tr ' ' '\n' | grep -qx wheel; then
+  for a in $apps; do
+    grep -qs '^X-Hawkins-Managed=true' "$dir/$a" && rm -f "$dir/$a"
+  done
+  exit 0
+fi
+
+mkdir -p "$dir"
+for a in $apps; do
+  [ -f "/usr/share/applications/$a" ] || continue
+  printf '[Desktop Entry]\nType=Application\nName=Terminal\nNoDisplay=true\nHidden=true\nX-Hawkins-Managed=true\n' > "$dir/$a"
+done
+kbuildsycoca6 >/dev/null 2>&1 || true
