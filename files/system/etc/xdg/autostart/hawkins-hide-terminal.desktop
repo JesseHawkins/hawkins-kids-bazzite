@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Hawkins: hide terminal for kids
+Exec=/bin/sh /usr/libexec/hawkins/hide-terminal
+NoDisplay=true
+X-KDE-autostart-phase=1
