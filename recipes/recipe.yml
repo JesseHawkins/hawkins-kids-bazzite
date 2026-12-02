@@ -18,6 +18,18 @@ modules:
       - source: system
         destination: / # copies files/system/* (* means everything inside it) into your image's root folder /
 
+  # Timekpr-nExT screen time (not in Fedora repos; johanh COPR is upstream's
+  # recommended Fedora source). Pinned: bump by hand after testing.
+  # Needs 0.5.9+ (older versions crash on Python 3.14+).
+  - type: dnf
+    repos:
+      copr:
+        - johanh/timekpr-next
+      cleanup: true # don't leave the COPR repo enabled on the PCs
+    install:
+      packages:
+        - timekpr-next-0.5.11
+
   - type: default-flatpaks
     configurations:
       - notify: false # Send notification after install/uninstall is finished (true/false)
@@ -33,6 +45,7 @@ modules:
     system:
       enabled:
         - sshd.service
+        - timekpr.service
 
   - type: signing # this sets up the proper policy & signing files for signed images to work fully
   
