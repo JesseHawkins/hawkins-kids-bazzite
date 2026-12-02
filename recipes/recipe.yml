@@ -30,6 +30,12 @@ modules:
       packages:
         - timekpr-next-0.5.11
 
+  # ostree fix-ups for timekpr-next: factory copy of /var/lib/timekpr
+  # (restored by tmpfiles), remove leftover COPR repo file
+  - type: script
+    scripts:
+      - timekpr-ostree.sh
+
   - type: default-flatpaks
     configurations:
       - notify: false # Send notification after install/uninstall is finished (true/false)
