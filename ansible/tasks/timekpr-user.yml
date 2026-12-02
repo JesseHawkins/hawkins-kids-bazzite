@@ -1,0 +1,80 @@
+---
+# Compare the kid's live Timekpr settings with the desired ones and change
+# only what differs. Then re-read and verify.
+
+- name: Read current settings for {{ kid }}
+  ansible.builtin.command:
+    argv: ["{{ timekpra_bin }}", --userinfo, "{{ kid }}"]
+  register: tk_info
+  changed_when: false
+  check_mode: false
+  retries: 10
+  delay: 3
+  until: tk_info.rc == 0
+
+- name: Build current and desired settings
+  ansible.builtin.set_fact:
+    tk_current: "{{ tk_info.stdout_lines | tk_parse }}"
+    tk_desired:
+      ALLOWED_WEEKDAYS: "1;2;3;4;5;6;7"
+      ALLOWED_HOURS_1: "{{ range(tk_sched[1].start, tk_sched[1].end) | join(';') }}"
+      ALLOWED_HOURS_2: "{{ range(tk_sched[2].start, tk_sched[2].end) | join(';') }}"
+      ALLOWED_HOURS_3: "{{ range(tk_sched[3].start, tk_sched[3].end) | join(';') }}"
+      ALLOWED_HOURS_4: "{{ range(tk_sched[4].start, tk_sched[4].end) | join(';') }}"
+      ALLOWED_HOURS_5: "{{ range(tk_sched[5].start, tk_sched[5].end) | join(';') }}"
+      ALLOWED_HOURS_6: "{{ range(tk_sched[6].start, tk_sched[6].end) | join(';') }}"
+      ALLOWED_HOURS_7: "{{ range(tk_sched[7].start, tk_sched[7].end) | join(';') }}"
+      # Override mode: only game time counts; allowed hours bound the rest.
+      LIMITS_PER_WEEKDAYS: "86400;86400;86400;86400;86400;86400;86400"
+      TRACK_INACTIVE: "False"
+      HIDE_TRAY_ICON: "False"
+      LOCKOUT_TYPE: "{{ timekpr_lockout }}"
+      PLAYTIME_ENABLED: "True"
+      PLAYTIME_LIMIT_OVERRIDE_ENABLED: "True"
+      PLAYTIME_UNACCOUNTED_INTERVALS_ENABLED: "False"
+      PLAYTIME_ALLOWED_WEEKDAYS: "1;2;3;4;5;6;7"
+      PLAYTIME_LIMITS_PER_WEEKDAYS: "{{ [1, 2, 3, 4, 5, 6, 7] | map('extract', tk_sched) | map(attribute='playtime') | join(';') }}"
+      # "mask[Name];mask[Name]"
+      PLAYTIME_ACTIVITIES: >-
+        {{ timekpr_activities | map(attribute='mask')
+           | zip(timekpr_activities | map(attribute='name'))
+           | map('join', '[') | map('regex_replace', '$', ']') | join(';') }}
+  vars:
+    tk_sched: "{{ timekpr_schedules[kid] | default(timekpr_schedule_default) }}"
+
+- name: Settings to change for {{ kid }}
+  ansible.builtin.debug:
+    msg: "{{ item.key }}: '{{ tk_current[item.key] | default('(missing)') }}' -> '{{ tk_desired[item.key] }}'"
+  loop: "{{ tk_setters }}"
+  loop_control:
+    label: "{{ item.key }}"
+  when: tk_current[item.key] | default('') != tk_desired[item.key]
+
+- name: Apply changed settings for {{ kid }}
+  ansible.builtin.command:
+    argv: "{{ [timekpra_bin, item.flag, kid] + item.extra | default([]) + [tk_value] }}"
+  vars:
+    tk_value: "{{ tk_desired[item.key] | lower if item.bool | default(false) else tk_desired[item.key] }}"
+  loop: "{{ tk_setters }}"
+  loop_control:
+    label: "{{ item.key }}"
+  when: tk_current[item.key] | default('') != tk_desired[item.key]
+  register: tk_applied
+  changed_when: true
+
+- name: Re-read settings for {{ kid }}  # noqa: no-handler
+  ansible.builtin.command:
+    argv: ["{{ timekpra_bin }}", --userinfo, "{{ kid }}"]
+  register: tk_after
+  changed_when: false
+  when: tk_applied is changed
+
+- name: Verify settings for {{ kid }}  # noqa: no-handler
+  ansible.builtin.assert:
+    that: (tk_after.stdout_lines | tk_parse)[item.key] | default('(missing)') == tk_desired[item.key]
+    fail_msg: "{{ item.key }} is '{{ (tk_after.stdout_lines | tk_parse)[item.key] | default('(missing)') }}', wanted '{{ tk_desired[item.key] }}'"
+    quiet: true
+  loop: "{{ tk_setters }}"
+  loop_control:
+    label: "{{ item.key }}"
+  when: tk_applied is changed

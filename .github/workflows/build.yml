@@ -8,6 +8,7 @@ on:
     paths-ignore: # don't rebuild if only documentation has changed
       - "**.md"
       - "admin/**"
+      - "ansible/**"
 
   pull_request:
   workflow_dispatch: # allow manually triggering builds

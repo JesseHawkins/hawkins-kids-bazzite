@@ -1,0 +1,37 @@
+---
+# Timekpr-nExT settings for the kids' PCs. Not secrets: safe in the public repo.
+timekpr_conf: /etc/timekpr/timekpr.conf
+timekpra_bin: /usr/bin/timekpra
+
+# Global daemon settings (/etc/timekpr/timekpr.conf). jesse is never tracked.
+timekpr_global:
+  TIMEKPR_PLAYTIME_ENABLED: "True"
+  TIMEKPR_PLAYTIME_ENHANCED_ACTIVITY_MONITOR_ENABLED: "True"
+  TIMEKPR_USERS_EXCL: "testtimekpr;gdm;gdm3;kdm;lightdm;mdm;lxdm;xdm;sddm;cdm;jesse"
+
+# Lockout when game time runs out: lock (keeps open work).
+timekpr_lockout: lock
+
+# Schedule per ISO weekday (1 = Monday ... 7 = Sunday).
+#   start/end: PC usable from start:00 until end:00 (homework included).
+#   playtime:  game seconds per day. Override mode: the only time that counts.
+timekpr_schedule_default:
+  1: {start: 7, end: 21, playtime: 3600}
+  2: {start: 7, end: 21, playtime: 3600}
+  3: {start: 7, end: 21, playtime: 3600}
+  4: {start: 7, end: 21, playtime: 3600}
+  5: {start: 7, end: 22, playtime: 7200}
+  6: {start: 8, end: 22, playtime: 7200}
+  7: {start: 8, end: 22, playtime: 7200}
+
+# Per-kid schedule, if different from the default. Example:
+#   timekpr_schedules:
+#     juno: { 1: {start: 7, end: 20, playtime: 1800}, ... all 7 days ... }
+timekpr_schedules: {}
+
+# Game processes (PlayTime activities). Regex, matched against the full
+# command line (enhanced monitor). No ";" or "[" "]" inside a mask.
+timekpr_activities:
+  - {mask: '.*reaper SteamLaunch AppId=.*', name: 'Steam games'}
+  - {mask: '.*org.prismlauncher.EntryPoint.*', name: 'Minecraft'}
+  - {mask: '.*lutris-wrapper.*', name: 'Lutris games'}

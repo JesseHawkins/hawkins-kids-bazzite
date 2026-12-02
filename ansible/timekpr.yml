@@ -1,0 +1,52 @@
+---
+# Apply Timekpr-nExT global settings and each kid's limits.
+# Run from this folder:  ansible-playbook timekpr.yml [-l kidpc-leo] [--check]
+- name: Timekpr-nExT screen time
+  hosts: kidpcs
+  become: true
+  gather_facts: false
+  vars:
+    # Setting key (as shown by timekpra --userinfo) -> timekpra flag. In order.
+    tk_setters:
+      - {key: ALLOWED_WEEKDAYS, flag: --setalloweddays}
+      - {key: ALLOWED_HOURS_1, flag: --setallowedhours, extra: ["1"]}
+      - {key: ALLOWED_HOURS_2, flag: --setallowedhours, extra: ["2"]}
+      - {key: ALLOWED_HOURS_3, flag: --setallowedhours, extra: ["3"]}
+      - {key: ALLOWED_HOURS_4, flag: --setallowedhours, extra: ["4"]}
+      - {key: ALLOWED_HOURS_5, flag: --setallowedhours, extra: ["5"]}
+      - {key: ALLOWED_HOURS_6, flag: --setallowedhours, extra: ["6"]}
+      - {key: ALLOWED_HOURS_7, flag: --setallowedhours, extra: ["7"]}
+      - {key: LIMITS_PER_WEEKDAYS, flag: --settimelimits}
+      - {key: TRACK_INACTIVE, flag: --settrackinactive, bool: true}
+      - {key: HIDE_TRAY_ICON, flag: --sethidetrayicon, bool: true}
+      - {key: LOCKOUT_TYPE, flag: --setlockouttype}
+      - {key: PLAYTIME_ENABLED, flag: --setplaytimeenabled, bool: true}
+      - {key: PLAYTIME_LIMIT_OVERRIDE_ENABLED, flag: --setplaytimelimitoverride, bool: true}
+      - {key: PLAYTIME_UNACCOUNTED_INTERVALS_ENABLED, flag: --setplaytimeunaccountedintervalsflag, bool: true}
+      - {key: PLAYTIME_ALLOWED_WEEKDAYS, flag: --setplaytimealloweddays}
+      - {key: PLAYTIME_LIMITS_PER_WEEKDAYS, flag: --setplaytimelimits}
+      - {key: PLAYTIME_ACTIVITIES, flag: --setplaytimeactivities}
+
+  handlers:
+    - name: Restart timekpr
+      ansible.builtin.systemd_service:
+        name: timekpr.service
+        state: restarted
+      when: timekpr_manage_service | default(true) | bool
+
+  tasks:
+    - name: Global settings in {{ timekpr_conf }}
+      ansible.builtin.lineinfile:
+        path: "{{ timekpr_conf }}"
+        regexp: '^{{ item.key }}\s*='
+        line: "{{ item.key }} = {{ item.value }}"
+      loop: "{{ timekpr_global | dict2items }}"
+      loop_control:
+        label: "{{ item.key }}"
+      notify: Restart timekpr
+
+    - name: Restart daemon now if global settings changed
+      ansible.builtin.meta: flush_handlers
+
+    - name: Kid's limits
+      ansible.builtin.include_tasks: tasks/timekpr-user.yml
