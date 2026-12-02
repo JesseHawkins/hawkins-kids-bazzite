@@ -12,9 +12,16 @@
   delay: 3
   until: tk_info.rc == 0
 
+- name: Read saved settings file for {{ kid }}
+  ansible.builtin.slurp:
+    src: "{{ timekpr_user_dir }}/timekpr.{{ kid }}.conf"
+  register: tk_file
+  check_mode: false
+
 - name: Build current and desired settings
   ansible.builtin.set_fact:
-    tk_current: "{{ tk_info.stdout_lines | tk_parse }}"
+    # Saved file wins over --userinfo (see filter_plugins/timekpr.py).
+    tk_current: "{{ tk_info.stdout_lines | tk_parse | combine(tk_file.content | b64decode | tk_parse_conf) }}"
     tk_desired:
       ALLOWED_WEEKDAYS: "1;2;3;4;5;6;7"
       ALLOWED_HOURS_1: "{{ range(tk_sched[1].start, tk_sched[1].end) | join(';') }}"
@@ -69,11 +76,19 @@
   changed_when: false
   when: tk_applied is changed
 
+- name: Re-read saved settings file for {{ kid }}  # noqa: no-handler
+  ansible.builtin.slurp:
+    src: "{{ timekpr_user_dir }}/timekpr.{{ kid }}.conf"
+  register: tk_file_after
+  when: tk_applied is changed
+
 - name: Verify settings for {{ kid }}  # noqa: no-handler
   ansible.builtin.assert:
-    that: (tk_after.stdout_lines | tk_parse)[item.key] | default('(missing)') == tk_desired[item.key]
-    fail_msg: "{{ item.key }} is '{{ (tk_after.stdout_lines | tk_parse)[item.key] | default('(missing)') }}', wanted '{{ tk_desired[item.key] }}'"
+    that: tk_now[item.key] | default('(missing)') == tk_desired[item.key]
+    fail_msg: "{{ item.key }} is '{{ tk_now[item.key] | default('(missing)') }}', wanted '{{ tk_desired[item.key] }}'"
     quiet: true
+  vars:
+    tk_now: "{{ tk_after.stdout_lines | tk_parse | combine(tk_file_after.content | b64decode | tk_parse_conf) }}"
   loop: "{{ tk_setters }}"
   loop_control:
     label: "{{ item.key }}"

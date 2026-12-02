@@ -2,6 +2,7 @@
 # Timekpr-nExT settings for the kids' PCs. Not secrets: safe in the public repo.
 timekpr_conf: /etc/timekpr/timekpr.conf
 timekpra_bin: /usr/bin/timekpra
+timekpr_user_dir: /var/lib/timekpr/config
 
 # Global daemon settings (/etc/timekpr/timekpr.conf). jesse is never tracked.
 timekpr_global:
