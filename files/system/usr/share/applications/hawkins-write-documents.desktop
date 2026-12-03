@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Write Documents
+GenericName=LibreOffice Writer
+Comment=Write letters, reports and stories.
+Exec=gtk-launch org.libreoffice.LibreOffice.writer
+Icon=org.libreoffice.LibreOffice.writer
+Terminal=false
+StartupNotify=true
+Categories=X-Hawkins-Kids;
+Keywords=LibreOffice Writer;Easy;
+X-Hawkins-Difficulty=Easy

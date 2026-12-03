@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Make 3D Shapes
+GenericName=Tinkercad
+Comment=Build 3D models from simple shapes.
+Exec=xdg-open https://www.tinkercad.com
+Icon=internet-web-browser
+Terminal=false
+StartupNotify=true
+Categories=X-Hawkins-Kids;
+Keywords=Tinkercad;Easy;
+X-Hawkins-Difficulty=Easy

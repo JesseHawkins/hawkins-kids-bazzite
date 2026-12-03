@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Musical Colors
+GenericName=Patatap
+Comment=Press keys for sounds and colors.
+Exec=xdg-open https://patatap.com
+Icon=internet-web-browser
+Terminal=false
+StartupNotify=true
+Categories=X-Hawkins-Kids;
+Keywords=Patatap;Very Easy;
+X-Hawkins-Difficulty=Very Easy

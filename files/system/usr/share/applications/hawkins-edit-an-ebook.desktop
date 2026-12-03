@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Edit an Ebook
+GenericName=Calibre E-book editor
+Comment=Fix the text inside an ebook.
+Exec=gtk-launch com.calibre_ebook.calibre.ebook-edit
+Icon=com.calibre_ebook.calibre.ebook-edit
+Terminal=false
+StartupNotify=true
+Categories=X-Hawkins-Kids;
+Keywords=Calibre E-book editor;Moderate;
+X-Hawkins-Difficulty=Moderate

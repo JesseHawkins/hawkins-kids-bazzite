@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Make My Own Game
+GenericName=Scratch
+Comment=Make games and animated stories.
+Exec=flatpak run edu.mit.Scratch
+Icon=edu.mit.Scratch
+Terminal=false
+StartupNotify=true
+Categories=X-Hawkins-Kids;
+Keywords=Scratch;Easy;
+X-Hawkins-Difficulty=Easy

@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Code Editor
+GenericName=Kate
+Comment=Write and edit programs.
+Exec=gtk-launch org.kde.kate
+Icon=kate
+Terminal=false
+StartupNotify=true
+Categories=X-Hawkins-Kids;
+Keywords=Kate;Advanced;
+X-Hawkins-Difficulty=Advanced

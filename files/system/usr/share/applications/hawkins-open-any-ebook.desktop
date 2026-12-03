@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Open Any Ebook
+GenericName=Calibre E-book viewer
+Comment=Read ebooks in almost any format.
+Exec=gtk-launch com.calibre_ebook.calibre.ebook-viewer
+Icon=com.calibre_ebook.calibre.ebook-viewer
+Terminal=false
+StartupNotify=true
+Categories=X-Hawkins-Kids;
+Keywords=Calibre E-book viewer;Easy;
+X-Hawkins-Difficulty=Easy

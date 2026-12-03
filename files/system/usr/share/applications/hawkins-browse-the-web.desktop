@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Browse the Web
+GenericName=Firefox
+Comment=Visit websites and look things up.
+Exec=gtk-launch org.mozilla.firefox
+Icon=org.mozilla.firefox
+Terminal=false
+StartupNotify=true
+Categories=X-Hawkins-Kids;
+Keywords=Firefox;Very Easy;
+X-Hawkins-Difficulty=Very Easy

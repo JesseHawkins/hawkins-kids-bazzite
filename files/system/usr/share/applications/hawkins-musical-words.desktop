@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Musical Words
+GenericName=Typatone
+Comment=Type words and hear them as music.
+Exec=xdg-open https://typatone.com
+Icon=internet-web-browser
+Terminal=false
+StartupNotify=true
+Categories=X-Hawkins-Kids;
+Keywords=Typatone;Very Easy;
+X-Hawkins-Difficulty=Very Easy

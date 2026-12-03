@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Code a Turtle
+GenericName=KTurtle
+Comment=Program a turtle to draw pictures.
+Exec=flatpak run org.kde.kturtle
+Icon=org.kde.kturtle
+Terminal=false
+StartupNotify=true
+Categories=X-Hawkins-Kids;
+Keywords=KTurtle;Easy to Moderate;
+X-Hawkins-Difficulty=Easy to Moderate

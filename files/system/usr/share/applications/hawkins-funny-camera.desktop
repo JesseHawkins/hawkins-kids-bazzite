@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Funny Camera
+GenericName=Webcamoid
+Comment=Silly webcam photos with live effects.
+Exec=flatpak run io.github.webcamoid.Webcamoid
+Icon=io.github.webcamoid.Webcamoid
+Terminal=false
+StartupNotify=true
+Categories=X-Hawkins-Kids;
+Keywords=Webcamoid;Easy;
+X-Hawkins-Difficulty=Easy

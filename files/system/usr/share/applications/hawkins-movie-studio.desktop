@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Movie Studio
+GenericName=Kdenlive
+Comment=Edit big videos with many tracks.
+Exec=flatpak run org.kde.kdenlive
+Icon=org.kde.kdenlive
+Terminal=false
+StartupNotify=true
+Categories=X-Hawkins-Kids;
+Keywords=Kdenlive;Moderate;
+X-Hawkins-Difficulty=Moderate

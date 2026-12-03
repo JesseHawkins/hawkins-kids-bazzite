@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Simple Movie Player
+GenericName=Haruna
+Comment=Play videos with a clean, simple player.
+Exec=gtk-launch org.kde.haruna
+Icon=org.kde.haruna
+Terminal=false
+StartupNotify=true
+Categories=X-Hawkins-Kids;
+Keywords=Haruna;Very Easy;
+X-Hawkins-Difficulty=Very Easy

@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Make Spreadsheets
+GenericName=LibreOffice Calc
+Comment=Sort numbers and make charts.
+Exec=gtk-launch org.libreoffice.LibreOffice.calc
+Icon=org.libreoffice.LibreOffice.calc
+Terminal=false
+StartupNotify=true
+Categories=X-Hawkins-Kids;
+Keywords=LibreOffice Calc;Easy to Moderate;
+X-Hawkins-Difficulty=Easy to Moderate

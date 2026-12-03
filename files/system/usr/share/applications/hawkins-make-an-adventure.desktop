@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Make an Adventure
+GenericName=Twine
+Comment=Write choose-your-own-adventure stories.
+Exec=flatpak run org.twinery.Twine
+Icon=org.twinery.Twine
+Terminal=false
+StartupNotify=true
+Categories=X-Hawkins-Kids;
+Keywords=Twine;Easy;
+X-Hawkins-Difficulty=Easy

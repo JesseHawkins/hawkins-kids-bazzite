@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=View Pictures
+GenericName=Gwenview
+Comment=Look at, turn and crop your photos.
+Exec=flatpak run org.kde.gwenview
+Icon=org.kde.gwenview
+Terminal=false
+StartupNotify=true
+Categories=X-Hawkins-Kids;
+Keywords=Gwenview;Very Easy;
+X-Hawkins-Difficulty=Very Easy

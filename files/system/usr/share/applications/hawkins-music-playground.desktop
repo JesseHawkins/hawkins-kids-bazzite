@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Music Playground
+GenericName=Chrome Music Lab
+Comment=Try music experiments and games.
+Exec=xdg-open https://musiclab.chromeexperiments.com
+Icon=internet-web-browser
+Terminal=false
+StartupNotify=true
+Categories=X-Hawkins-Kids;
+Keywords=Chrome Music Lab;Very Easy;
+X-Hawkins-Difficulty=Very Easy

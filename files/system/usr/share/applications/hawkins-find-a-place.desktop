@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Find a Place
+GenericName=Marble Maps
+Comment=Look up places and find your way.
+Exec=gtk-launch org.kde.marble.maps
+Icon=org.kde.marble.maps
+Terminal=false
+StartupNotify=true
+Categories=X-Hawkins-Kids;
+Keywords=Marble Maps;Easy;
+X-Hawkins-Difficulty=Easy

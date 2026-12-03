@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Take Pictures
+GenericName=Kamoso
+Comment=Snap webcam photos and videos.
+Exec=flatpak run org.kde.kamoso
+Icon=org.kde.kamoso
+Terminal=false
+StartupNotify=true
+Categories=X-Hawkins-Kids;
+Keywords=Kamoso;Very Easy;
+X-Hawkins-Difficulty=Very Easy

@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Record My Screen
+GenericName=OBS Studio
+Comment=Record your screen and your webcam.
+Exec=flatpak run com.obsproject.Studio
+Icon=com.obsproject.Studio
+Terminal=false
+StartupNotify=true
+Categories=X-Hawkins-Kids;
+Keywords=OBS Studio;Moderate;
+X-Hawkins-Difficulty=Moderate

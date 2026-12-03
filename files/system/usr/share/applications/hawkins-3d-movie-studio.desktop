@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=3D Movie Studio
+GenericName=Blender
+Comment=Make 3D models and animated movies.
+Exec=flatpak run org.blender.Blender
+Icon=org.blender.Blender
+Terminal=false
+StartupNotify=true
+Categories=X-Hawkins-Kids;
+Keywords=Blender;Advanced;
+X-Hawkins-Difficulty=Advanced

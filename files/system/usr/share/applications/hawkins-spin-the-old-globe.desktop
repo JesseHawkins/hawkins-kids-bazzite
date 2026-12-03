@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Spin the Old Globe
+GenericName=Marble Behaim
+Comment=Spin a globe from a 1492 map.
+Exec=gtk-launch org.kde.marble.behaim
+Icon=org.kde.marble.behaim
+Terminal=false
+StartupNotify=true
+Categories=X-Hawkins-Kids;
+Keywords=Marble Behaim;Easy;
+X-Hawkins-Difficulty=Easy

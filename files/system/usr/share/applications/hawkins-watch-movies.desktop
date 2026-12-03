@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Watch Movies
+GenericName=VLC
+Comment=Play almost any video or music file.
+Exec=flatpak run org.videolan.VLC
+Icon=org.videolan.VLC
+Terminal=false
+StartupNotify=true
+Categories=X-Hawkins-Kids;
+Keywords=VLC;Very Easy;
+X-Hawkins-Difficulty=Very Easy

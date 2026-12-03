@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Read PDFs
+GenericName=Okular
+Comment=Open PDFs, books and documents.
+Exec=gtk-launch org.kde.okular
+Icon=org.kde.okular
+Terminal=false
+StartupNotify=true
+Categories=X-Hawkins-Kids;
+Keywords=Okular;Very Easy;
+X-Hawkins-Difficulty=Very Easy

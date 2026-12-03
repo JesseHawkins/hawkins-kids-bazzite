@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Draw Diagrams
+GenericName=LibreOffice Draw
+Comment=Draw diagrams, posters and charts.
+Exec=gtk-launch org.libreoffice.LibreOffice.draw
+Icon=org.libreoffice.LibreOffice.draw
+Terminal=false
+StartupNotify=true
+Categories=X-Hawkins-Kids;
+Keywords=LibreOffice Draw;Easy to Moderate;
+X-Hawkins-Difficulty=Easy to Moderate

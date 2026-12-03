@@ -30,6 +30,18 @@ reach a PC only on a fresh install. For such packages, ship a factory copy under
 **/etc rule:** an image update replaces a file in `/etc` only if it is unchanged locally. For
 config a daemon rewrites (for example `/etc/timekpr/timekpr.conf`), manage it with Ansible.
 
+## Kid menu
+
+`catalog/software.yml` is the source. `python3 catalog/gen_menu.py` writes the KDE menu
+(`/etc/xdg/menus/plasma-applications.menu`), folder `.directory` files and one kid-named launcher
+per app under `files/system/`. Kid folders hold launchers named for what the app does. Everything
+else sits in one top-level folder, **System Administration** (Settings and Rules, Updates and
+Software, Disks and Monitoring, Remote and Network, Game Tools, Terminal and Help). A catch-all
+`More` folder at its end collects any entry not placed, so new software never shows up in a kid
+folder. Offline test: copy the output to a temp tree on a PC and run
+`XDG_MENU_PREFIX=plasma- XDG_CONFIG_DIRS=<tree>/etc/xdg:/etc/xdg XDG_DATA_DIRS=<tree>/usr/share:... kbuildsycoca6 --menutest`.
+Check generated files are current: `python3 catalog/gen_menu.py --check`.
+
 ## Admin routine
 
 Image change:

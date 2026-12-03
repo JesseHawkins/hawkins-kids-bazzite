@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Video Effects
+GenericName=Shotcut
+Comment=Add filters and effects to videos.
+Exec=flatpak run org.shotcut.Shotcut
+Icon=org.shotcut.Shotcut
+Terminal=false
+StartupNotify=true
+Categories=X-Hawkins-Kids;
+Keywords=Shotcut;Moderate;
+X-Hawkins-Difficulty=Moderate

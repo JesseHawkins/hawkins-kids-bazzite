@@ -1,6 +1,8 @@
-# Kid software catalog. Source of truth for menu folders, icons and the Flatpak list.
+# Kid software catalog. Source of truth for menu folders, wrapper launchers and the Flatpak list.
 # Flathub IDs checked Dec 3, 2026 via the Flathub search API.
-# 'icon' is a text description for the icon artist, not a file name.
+# 'icon' is a text description for the icon artist; 'theme_icon' is the icon name used today (Breeze).
+# source.type: flatpak | web | desktop (already on the PC, launched by its desktop id) | rpm | unresolved
+# Generate the menu with: python3 catalog/gen_menu.py
 categories:
 - name: Art
   subfolders:
@@ -10,7 +12,7 @@ categories:
       app: Tux Paint
       icon: Paintbrush and rainbow
       difficulty: Very Easy
-      description: Paint with stamps, special effects, sounds and silly brushes.
+      description: Paint with stamps and silly brushes.
       source:
         type: flatpak
         id: org.tuxpaint.Tuxpaint
@@ -18,7 +20,7 @@ categories:
       app: Pinta
       icon: Paintbrush and canvas
       difficulty: Easy
-      description: Draw, paint, manipulate photos, add text and effects.
+      description: Draw, paint and add text and effects.
       source:
         type: flatpak
         id: com.github.PintaProject.Pinta
@@ -26,7 +28,7 @@ categories:
       app: MyPaint
       icon: Pencil and squiggly line
       difficulty: Easy
-      description: Freehand drawing on an unlimited canvas.
+      description: Sketch on a canvas that never ends.
       source:
         type: flatpak
         id: org.mypaint.MyPaint
@@ -34,18 +36,19 @@ categories:
       app: Krita
       icon: Paintbrush and color wheel
       difficulty: Moderate
-      description: Create digital paintings, illustrations and comics.
+      description: Paint and make comics like a pro.
       source:
         type: flatpak
         id: org.kde.krita
     icon: Paintbrush
+    theme_icon: draw-brush
   - name: Design
     items:
     - name: Make Pixel Art
       app: Pixelorama
       icon: Pixelated heart
       difficulty: Easy
-      description: Create pixel art, game characters and animated sprites.
+      description: Make pixel art and tiny animated heroes.
       source:
         type: flatpak
         id: com.orama_interactive.Pixelorama
@@ -53,23 +56,26 @@ categories:
       app: Inkscape
       icon: Pen tip and geometric shapes
       difficulty: Moderate
-      description: Design logos, stickers, posters and vector artwork.
+      description: Design logos, stickers and posters.
       source:
         type: flatpak
         id: org.inkscape.Inkscape
     icon: Pencil and ruler
+    theme_icon: draw-bezier-curves
   - name: Photo Editing
     items:
     - name: Edit Pictures
       app: GIMP
       icon: Photograph and paintbrush
       difficulty: Advanced
-      description: Manipulate photographs, make memes and create composite images.
+      description: Fix photos and make memes.
       source:
         type: flatpak
         id: org.gimp.GIMP
     icon: Photograph and pencil
+    theme_icon: image-x-generic
   icon: Artist palette
+  theme_icon: applications-graphics
 - name: Pictures & Movies
   subfolders:
   - name: Camera
@@ -78,7 +84,7 @@ categories:
       app: Kamoso
       icon: Camera
       difficulty: Very Easy
-      description: Quickly take webcam pictures and record videos.
+      description: Snap webcam photos and videos.
       source:
         type: flatpak
         id: org.kde.kamoso
@@ -86,7 +92,7 @@ categories:
       app: Webcamoid
       icon: Camera with a silly face
       difficulty: Easy
-      description: Take silly pictures and videos with real-time webcam effects.
+      description: Silly webcam photos with live effects.
       source:
         type: flatpak
         id: io.github.webcamoid.Webcamoid
@@ -94,18 +100,19 @@ categories:
       app: Gwenview
       icon: Stack of photographs
       difficulty: Very Easy
-      description: Browse, crop, rotate and view photographs.
+      description: Look at, turn and crop your photos.
       source:
         type: flatpak
         id: org.kde.gwenview
     icon: Webcam
+    theme_icon: camera-photo
   - name: Video Editing
     items:
     - name: Make Movies
       app: OpenShot
       icon: Movie clapperboard
       difficulty: Easy
-      description: Combine video clips, music, transitions, titles and effects.
+      description: Join clips, music and titles into a movie.
       source:
         type: flatpak
         id: org.openshot.OpenShot
@@ -113,7 +120,7 @@ categories:
       app: Kdenlive
       icon: Filmstrip and editing timeline
       difficulty: Moderate
-      description: Produce sophisticated videos with multiple tracks and effects.
+      description: Edit big videos with many tracks.
       source:
         type: flatpak
         id: org.kde.kdenlive
@@ -121,34 +128,47 @@ categories:
       app: Shotcut
       icon: Filmstrip and magic wand
       difficulty: Moderate
-      description: Edit videos using filters, transitions and special effects.
+      description: Add filters and effects to videos.
       source:
         type: flatpak
         id: org.shotcut.Shotcut
     icon: Filmstrip and scissors
+    theme_icon: video-x-generic
   - name: Recording
     items:
     - name: Record My Screen
       app: OBS Studio
       icon: Monitor with recording button
       difficulty: Moderate
-      description: Record gameplay, make videos and overlay webcam footage.
+      description: Record your screen and your webcam.
       source:
         type: flatpak
         id: com.obsproject.Studio
     icon: Red recording button
+    theme_icon: media-record
   - name: Watching
     items:
     - name: Watch Movies
       app: VLC
       icon: Television with play button
       difficulty: Very Easy
-      description: Play movies, music and virtually any audio or video file.
+      description: Play almost any video or music file.
       source:
         type: flatpak
         id: org.videolan.VLC
+    - name: Simple Movie Player
+      app: Haruna
+      icon: Play button on a screen
+      difficulty: Very Easy
+      description: Play videos with a clean, simple player.
+      source:
+        type: desktop
+        id: org.kde.haruna
+      launcher_icon: org.kde.haruna
     icon: Play button
+    theme_icon: media-playback-start
   icon: Movie camera
+  theme_icon: applications-multimedia
 - name: Music & Sound
   subfolders:
   - name: Listen to Music
@@ -157,18 +177,19 @@ categories:
       app: Elisa
       icon: Headphones and music note
       difficulty: Very Easy
-      description: Browse and play a local music collection.
+      description: Play the music on this computer.
       source:
         type: flatpak
         id: org.kde.elisa
     icon: Headphones
+    theme_icon: audio-headphones
   - name: Beat Making
     items:
     - name: Make Beats
       app: Drum Machine
       icon: Colorful drum pad grid
       difficulty: Very Easy
-      description: Click squares to create repeating beats and rhythms.
+      description: Click squares to build a beat.
       source:
         type: flatpak
         id: io.github.revisto.drum-machine
@@ -176,7 +197,7 @@ categories:
       app: Hydrogen
       icon: Drum kit
       difficulty: Easy
-      description: Build drum patterns and percussion tracks.
+      description: Build drum patterns and rhythms.
       source:
         type: flatpak
         id: org.hydrogenmusic.Hydrogen
@@ -184,18 +205,19 @@ categories:
       app: Incredibox
       icon: Singing cartoon faces
       difficulty: Very Easy
-      description: Create music by arranging beatboxing characters.
+      description: Mix beatbox characters into a song.
       source:
         type: web
         url: https://www.incredibox.com
     icon: Drum
+    theme_icon: folder-music
   - name: Make Music
     items:
     - name: Music Playground
       app: Chrome Music Lab
       icon: Colorful musical notes
       difficulty: Very Easy
-      description: Explore music through interactive experiments and activities.
+      description: Try music experiments and games.
       source:
         type: web
         url: https://musiclab.chromeexperiments.com
@@ -203,7 +225,7 @@ categories:
       app: Virtual MIDI Piano Keyboard
       icon: Piano keys
       difficulty: Easy
-      description: Use the computer keyboard as a musical instrument.
+      description: Play notes with your computer keyboard.
       source:
         type: flatpak
         id: net.sourceforge.VMPK
@@ -211,7 +233,7 @@ categories:
       app: Virtual Piano
       icon: Grand piano
       difficulty: Easy
-      description: Play piano using the computer keyboard.
+      description: Play a piano with your keys.
       source:
         type: web
         url: https://virtualpiano.net
@@ -219,7 +241,7 @@ categories:
       app: BeepBox
       icon: Pixelated musical note
       difficulty: Easy
-      description: Create video game music using a visual music sequencer.
+      description: Compose video game tunes.
       source:
         type: web
         url: https://www.beepbox.co
@@ -227,7 +249,7 @@ categories:
       app: LMMS
       icon: Synthesizer and music tracks
       difficulty: Moderate
-      description: Compose electronic music using instruments, loops and samples.
+      description: Make songs with beats and instruments.
       source:
         type: flatpak
         id: io.lmms.LMMS
@@ -235,7 +257,7 @@ categories:
       app: MuseScore
       icon: Sheet music
       difficulty: Moderate
-      description: Write sheet music and hear it played back.
+      description: Write sheet music and hear it play.
       source:
         type: flatpak
         id: org.musescore.MuseScore
@@ -243,29 +265,31 @@ categories:
       app: Sonic Pi
       icon: Musical note and code brackets
       difficulty: Moderate
-      description: Make music by writing simple programming instructions.
+      description: Make music by writing simple code.
       source:
         type: flatpak
         id: net.sonic_pi.SonicPi
     icon: Musical keyboard
+    theme_icon: folder-music
   - name: Voice Recording & Editing
     items:
     - name: Funny Voices
       app: Audacity
       icon: Microphone and sound wave
       difficulty: Easy
-      description: Record voices, make sound effects and change pitch.
+      description: Record voices and change the sound.
       source:
         type: flatpak
         id: org.audacityteam.Audacity
     icon: Microphone
+    theme_icon: audio-input-microphone
   - name: Musical Toys
     items:
     - name: Musical Colors
       app: Patatap
       icon: Colorful circles and keyboard
       difficulty: Very Easy
-      description: Create sounds and animations by pressing keyboard keys.
+      description: Press keys for sounds and colors.
       source:
         type: web
         url: https://patatap.com
@@ -273,23 +297,26 @@ categories:
       app: Typatone
       icon: Letters and musical notes
       difficulty: Very Easy
-      description: Turn typed words and sentences into music.
+      description: Type words and hear them as music.
       source:
         type: web
         url: https://typatone.com
     icon: Colorful musical notes
+    theme_icon: folder-music
   - name: DJ Mixing
     items:
     - name: Be a DJ
       app: Mixxx
       icon: Two turntables
       difficulty: Moderate
-      description: Mix songs, create transitions and scratch virtual records.
+      description: Mix songs and scratch records.
       source:
         type: flatpak
         id: org.mixxx.Mixxx
     icon: Turntable
+    theme_icon: media-optical-audio
   icon: Musical notes
+  theme_icon: audio-x-generic
 - name: Animation
   subfolders:
   - name: Cartoons
@@ -298,23 +325,26 @@ categories:
       app: Pencil2D
       icon: Animated stick figure
       difficulty: Easy
-      description: Draw frame-by-frame cartoons and animated stories.
+      description: Draw cartoons frame by frame.
       source:
         type: flatpak
         id: org.pencil2d.Pencil2D
     icon: Pencil and filmstrip
+    theme_icon: draw-freehand
   - name: 3D Animation
     items:
     - name: 3D Movie Studio
       app: Blender
       icon: 3D character and movie camera
       difficulty: Advanced
-      description: Create 3D models, animated movies and rendered scenes.
+      description: Make 3D models and animated movies.
       source:
         type: flatpak
         id: org.blender.Blender
     icon: Rotating cube
+    theme_icon: draw-cuboid
   icon: Moving cartoon character
+  theme_icon: applications-multimedia
 - name: Building & Designing
   subfolders:
   - name: Construction
@@ -323,7 +353,7 @@ categories:
       app: LeoCAD
       icon: Colorful LEGO-style bricks
       difficulty: Easy to Moderate
-      description: Build virtual creations using LEGO-style bricks.
+      description: Build with virtual LEGO-style bricks.
       source:
         type: flatpak
         id: org.leocad.LeoCAD
@@ -331,18 +361,19 @@ categories:
       app: Sweet Home 3D
       icon: House with furniture
       difficulty: Easy to Moderate
-      description: Design and furnish bedrooms, houses and other buildings.
+      description: Design and furnish a house.
       source:
         type: flatpak
         id: com.sweethome3d.Sweethome3d
     icon: Stack of bricks
+    theme_icon: applications-engineering
   - name: 3D Modeling
     items:
     - name: Make 3D Shapes
       app: Tinkercad
       icon: Cube, cylinder and sphere
       difficulty: Easy
-      description: Create 3D models using simple shapes.
+      description: Build 3D models from simple shapes.
       source:
         type: web
         url: https://www.tinkercad.com
@@ -350,32 +381,57 @@ categories:
       app: Blockbench
       icon: Blocky Minecraft-style character
       difficulty: Easy to Moderate
-      description: Create Minecraft-style characters, creatures and 3D objects.
+      description: Make Minecraft-style 3D creations.
       source:
         type: flatpak
         id: net.blockbench.Blockbench
     icon: Three-dimensional cube
+    theme_icon: draw-cuboid
   - name: Machines & Physics
     items:
     - name: Build Machines
       app: Algodoo
       icon: Gears and rolling ball
       difficulty: Easy
-      description: Draw objects, build machines and experiment with physics.
+      description: Build machines and test physics.
       source:
         type: unresolved
         note: Windows only. Needs Wine or Bottles and a license check. Park.
     icon: Interlocking gears
+    theme_icon: applications-science
   icon: Colorful building blocks
+  theme_icon: applications-engineering
 - name: Games & Coding
   subfolders:
+  - name: Play Games
+    icon: Game controller
+    theme_icon: applications-games
+    items:
+    - name: Play Steam Games
+      app: Steam
+      icon: Steam logo and game controller
+      difficulty: Easy
+      description: Play your Steam games.
+      source:
+        type: desktop
+        id: steam
+      launcher_icon: steam
+    - name: Play Minecraft
+      app: Prism Launcher
+      icon: Pickaxe and block
+      difficulty: Easy
+      description: Start Minecraft worlds and mods.
+      source:
+        type: desktop
+        id: org.prismlauncher.PrismLauncher
+      launcher_icon: org.prismlauncher.PrismLauncher
   - name: Make Games
     items:
     - name: Make My Own Game
       app: Scratch
       icon: Colorful puzzle blocks
       difficulty: Easy
-      description: Create games, animated stories and interactive cartoons.
+      description: Make games and animated stories.
       source:
         type: flatpak
         id: edu.mit.Scratch
@@ -383,7 +439,7 @@ categories:
       app: TurboWarp
       icon: Puzzle blocks and lightning bolt
       difficulty: Easy to Moderate
-      description: Create Scratch-style projects with additional capabilities.
+      description: Make Scratch games with extra power.
       source:
         type: flatpak
         id: org.turbowarp.TurboWarp
@@ -391,7 +447,7 @@ categories:
       app: GDevelop
       icon: Game controller and gears
       difficulty: Moderate
-      description: Build polished 2D games without traditional programming.
+      description: Build 2D games without code.
       source:
         type: flatpak
         id: io.gdevelop.ide
@@ -399,34 +455,47 @@ categories:
       app: Godot
       icon: Game controller and code brackets
       difficulty: Advanced
-      description: Develop fully featured 2D and 3D video games.
+      description: Build full 2D and 3D games.
       source:
         type: flatpak
         id: org.godotengine.Godot
     icon: Game controller and pencil
+    theme_icon: applications-games
   - name: Learn Coding
     items:
     - name: Code a Turtle
       app: KTurtle
       icon: Turtle leaving a colorful trail
       difficulty: Easy to Moderate
-      description: Program a virtual turtle to draw shapes, pictures and patterns.
+      description: Program a turtle to draw pictures.
       source:
         type: flatpak
         id: org.kde.kturtle
+    - name: Code Editor
+      app: Kate
+      icon: Pencil and code brackets
+      difficulty: Advanced
+      description: Write and edit programs.
+      source:
+        type: desktop
+        id: org.kde.kate
+      launcher_icon: kate
     icon: Code brackets
+    theme_icon: applications-development
   - name: Interactive Stories
     items:
     - name: Make an Adventure
       app: Twine
       icon: Book with branching paths
       difficulty: Easy
-      description: Write interactive choose-your-own-adventure stories.
+      description: Write choose-your-own-adventure stories.
       source:
         type: flatpak
         id: org.twinery.Twine
     icon: Open book with branching arrows
+    theme_icon: x-office-document
   icon: Game controller
+  theme_icon: applications-games
 - name: Explore & Discover
   subfolders:
   - name: Space
@@ -435,7 +504,7 @@ categories:
       app: Stellarium
       icon: Telescope and stars
       difficulty: Easy
-      description: Explore stars, planets, constellations and the night sky.
+      description: Find stars, planets and constellations.
       source:
         type: flatpak
         id: org.stellarium.Stellarium
@@ -443,42 +512,63 @@ categories:
       app: Celestia
       icon: Rocket and planets
       difficulty: Easy
-      description: Fly through a three-dimensional representation of the universe.
+      description: Fly through space and visit planets.
       source:
         type: rpm
         package: celestia
         note: Not on Flathub (checked Dec 3). Fedora package to verify; layer in image only if it exists
           for F45.
     icon: Ringed planet
+    theme_icon: applications-science
   - name: Earth
     items:
     - name: Explore the World
       app: Marble
       icon: Globe and magnifying glass
       difficulty: Easy
-      description: Explore the world using interactive globes and maps.
+      description: Spin a globe and explore maps.
       source:
         type: flatpak
         id: org.kde.marble
+    - name: Find a Place
+      app: Marble Maps
+      icon: Map pin
+      difficulty: Easy
+      description: Look up places and find your way.
+      source:
+        type: desktop
+        id: org.kde.marble.maps
+      launcher_icon: org.kde.marble.maps
+    - name: Spin the Old Globe
+      app: Marble Behaim
+      icon: Antique globe
+      difficulty: Easy
+      description: Spin a globe from a 1492 map.
+      source:
+        type: desktop
+        id: org.kde.marble.behaim
+      launcher_icon: org.kde.marble.behaim
     icon: Globe
+    theme_icon: map-globe
   - name: Learning Games
     items:
     - name: Brain Games
       app: GCompris
       icon: Colorful puzzle pieces
       difficulty: Very Easy
-      description: Play educational games and solve puzzles.
+      description: Play learning games and puzzles.
       source:
         type: flatpak
         id: org.kde.gcompris
     icon: Puzzle piece
+    theme_icon: applications-education
   - name: Typing
     items:
     - name: Typing Games
       app: Tux Typing+
       icon: Penguin and keyboard
       difficulty: Easy
-      description: Learn keyboard skills through games.
+      description: Learn to type by playing games.
       source:
         type: flatpak
         id: lol.siembra.tuxtypeplus
@@ -486,12 +576,27 @@ categories:
       app: Keypunch
       icon: Keyboard and speedometer
       difficulty: Easy
-      description: Practice touch typing using a simple interface.
+      description: Practice typing, one step at a time.
       source:
         type: flatpak
         id: no.bragefuglseth.Keypunch
     icon: Computer keyboard
+    theme_icon: input-keyboard
+  - name: The Web
+    icon: Globe with a cursor
+    theme_icon: applications-internet
+    items:
+    - name: Browse the Web
+      app: Firefox
+      icon: Fox around a globe
+      difficulty: Very Easy
+      description: Visit websites and look things up.
+      source:
+        type: desktop
+        id: org.mozilla.firefox
+      launcher_icon: org.mozilla.firefox
   icon: Compass
+  theme_icon: applications-education
 - name: Books & Writing
   subfolders:
   - name: Reading
@@ -500,7 +605,7 @@ categories:
       app: Foliate
       icon: Open book
       difficulty: Very Easy
-      description: Read ebooks using a comfortable, uncluttered interface.
+      description: Read ebooks in a calm, clean view.
       source:
         type: flatpak
         id: com.github.johnfactotum.Foliate
@@ -508,7 +613,7 @@ categories:
       app: Koodo Reader
       icon: Tablet displaying a book
       difficulty: Easy
-      description: Read and organize ebooks and digital documents.
+      description: Read and organize your ebooks.
       source:
         type: flatpak
         id: io.github.troyeguo.koodo-reader
@@ -516,18 +621,46 @@ categories:
       app: Calibre
       icon: Shelf full of books
       difficulty: Easy to Moderate
-      description: Build, organize and manage a personal ebook library.
+      description: Keep all your ebooks in one library.
       source:
         type: flatpak
         id: com.calibre_ebook.calibre
+    - name: Read PDFs
+      app: Okular
+      icon: Open book and page
+      difficulty: Very Easy
+      description: Open PDFs, books and documents.
+      source:
+        type: desktop
+        id: org.kde.okular
+      launcher_icon: org.kde.okular
+    - name: Open Any Ebook
+      app: Calibre E-book viewer
+      icon: Open book with a glow
+      difficulty: Easy
+      description: Read ebooks in almost any format.
+      source:
+        type: desktop
+        id: com.calibre_ebook.calibre.ebook-viewer
+      launcher_icon: com.calibre_ebook.calibre.ebook-viewer
+    - name: Edit an Ebook
+      app: Calibre E-book editor
+      icon: Book with a pencil
+      difficulty: Moderate
+      description: Fix the text inside an ebook.
+      source:
+        type: desktop
+        id: com.calibre_ebook.calibre.ebook-edit
+      launcher_icon: com.calibre_ebook.calibre.ebook-edit
     icon: Bookshelf
+    theme_icon: accessories-dictionary
   - name: Writing & Schoolwork
     items:
     - name: Write & Create
       app: LibreOffice
       icon: Document and pencil
       difficulty: Easy to Moderate
-      description: Create documents, presentations, posters and school projects.
+      description: Documents, slides and school projects.
       source:
         type: flatpak
         id: org.libreoffice.LibreOffice
@@ -535,7 +668,7 @@ categories:
       app: Rnote
       icon: Spiral notebook and pencil
       difficulty: Easy
-      description: Create handwritten notes, sketches and digital notebooks.
+      description: Handwritten notes and sketches.
       source:
         type: flatpak
         id: com.github.flxzt.rnote
@@ -543,9 +676,216 @@ categories:
       app: Xournal++
       icon: Paper and handwritten marks
       difficulty: Easy
-      description: Draw, annotate PDFs and complete digital worksheets.
+      description: Write on PDFs and fill in worksheets.
       source:
         type: flatpak
         id: com.github.xournalpp.xournalpp
+    - name: Write Documents
+      app: LibreOffice Writer
+      icon: Page with text lines
+      difficulty: Easy
+      description: Write letters, reports and stories.
+      source:
+        type: desktop
+        id: org.libreoffice.LibreOffice.writer
+      launcher_icon: org.libreoffice.LibreOffice.writer
+    - name: Make Spreadsheets
+      app: LibreOffice Calc
+      icon: Grid of cells
+      difficulty: Easy to Moderate
+      description: Sort numbers and make charts.
+      source:
+        type: desktop
+        id: org.libreoffice.LibreOffice.calc
+      launcher_icon: org.libreoffice.LibreOffice.calc
+    - name: Make Presentations
+      app: LibreOffice Impress
+      icon: Slide with a pointer
+      difficulty: Easy
+      description: Build slideshows with pictures.
+      source:
+        type: desktop
+        id: org.libreoffice.LibreOffice.impress
+      launcher_icon: org.libreoffice.LibreOffice.impress
+    - name: Draw Diagrams
+      app: LibreOffice Draw
+      icon: Shapes joined by arrows
+      difficulty: Easy to Moderate
+      description: Draw diagrams, posters and charts.
+      source:
+        type: desktop
+        id: org.libreoffice.LibreOffice.draw
+      launcher_icon: org.libreoffice.LibreOffice.draw
+    - name: Write Math Formulas
+      app: LibreOffice Math
+      icon: Square root symbol
+      difficulty: Moderate
+      description: Type math formulas and equations.
+      source:
+        type: desktop
+        id: org.libreoffice.LibreOffice.math
+      launcher_icon: org.libreoffice.LibreOffice.math
+    - name: Make Databases
+      app: LibreOffice Base
+      icon: Stack of tables
+      difficulty: Advanced
+      description: Store and look up lists of facts.
+      source:
+        type: desktop
+        id: org.libreoffice.LibreOffice.base
+      launcher_icon: org.libreoffice.LibreOffice.base
+    - name: Simple Notepad
+      app: KWrite
+      icon: Sticky note
+      difficulty: Very Easy
+      description: Type quick notes in plain text.
+      source:
+        type: desktop
+        id: org.kde.kwrite
+      launcher_icon: kwrite
     icon: Notebook and pencil
+    theme_icon: applications-office
   icon: Open book
+  theme_icon: accessories-dictionary
+- name: Handy Tools
+  icon: Toolbox
+  theme_icon: applications-utilities
+  subfolders:
+  - name: Files
+    icon: Folder with a magnifying glass
+    theme_icon: folder
+    items:
+    - name: My Files
+      app: Dolphin
+      icon: Folder
+      difficulty: Very Easy
+      description: Find, copy and organize your files.
+      source:
+        type: desktop
+        id: org.kde.dolphin
+      launcher_icon: org.kde.dolphin
+    - name: Find a File
+      app: KFind
+      icon: Magnifying glass over a page
+      difficulty: Easy
+      description: Search for a file by name or content.
+      source:
+        type: desktop
+        id: org.kde.kfind
+      launcher_icon: kfind
+    - name: Open Zip Files
+      app: Ark
+      icon: Box with a zipper
+      difficulty: Easy
+      description: Pack files into a zip or open one.
+      source:
+        type: desktop
+        id: org.kde.ark
+      launcher_icon: ark
+  - name: Everyday Helpers
+    icon: Hand holding a wrench
+    theme_icon: preferences-other
+    items:
+    - name: Calculator
+      app: KCalc
+      icon: Calculator
+      difficulty: Very Easy
+      description: Add, subtract and do harder math.
+      source:
+        type: desktop
+        id: org.kde.kcalc
+      launcher_icon: org.kde.kcalc
+    - name: Pick an Emoji
+      app: Emoji Selector
+      icon: Smiley face
+      difficulty: Very Easy
+      description: Find an emoji and paste it.
+      source:
+        type: desktop
+        id: org.kde.plasma.emojier
+      launcher_icon: preferences-desktop-emoticons
+    - name: Take a Screenshot
+      app: Spectacle
+      icon: Camera frame around a screen
+      difficulty: Easy
+      description: Take a picture of your screen.
+      source:
+        type: desktop
+        id: org.kde.spectacle
+      launcher_icon: spectacle
+system_administration:
+  name: System Administration
+  icon: Wrench and gear
+  theme_icon: preferences-system
+  description: Tools for grown-ups. Settings, updates, disks, remote access and anything new.
+  subfolders:
+  - name: Settings and Rules
+    theme_icon: preferences-system
+    description: Change how the computer and screen time work.
+    ids:
+    - systemsettings
+    - kdesystemsettings
+    - timekpr-admin
+    - timekpr-admin-su
+    - firewall-config
+    - org.kde.kwalletmanager
+    - input-remapper-gtk
+    - cardwire-gui
+    - com.gerbilsoft.rom-properties.rp-config
+    - org.kde.kmenuedit
+  - name: Updates and Software
+    theme_icon: system-software-update
+    description: Update and manage apps and the system.
+    ids:
+    - io.github.rfrench3.bazzite-updater
+    - io.github.kolunmi.Bazaar
+    - io.github.flattool.Warehouse
+    - com.github.tchx84.Flatseal
+    - bbrew
+    - io.github.ublue_os.yafti_gtk
+    - org.gnome.Firmware
+    - webapp-manager
+    - io.github.DenysMb.Kontainer
+  - name: Disks and Monitoring
+    theme_icon: drive-harddisk
+    description: Check disks, logs and how the computer is doing.
+    ids:
+    - btrfs-assistant
+    - org.gnome.DiskUtility
+    - org.kde.filelight
+    - org.kde.plasma-systemmonitor
+    - org.kde.kjournaldbrowser
+    - org.kde.kinfocenter
+    - org.kde.kdebugsettings
+  - name: Remote and Network
+    theme_icon: preferences-system-network
+    description: Connect to and share other computers.
+    ids:
+    - org.kde.krdc
+    - org.kde.krfb
+    - org.kde.kdeconnect.app
+    - org.kde.kdeconnect.nonplasma
+    - org.kde.kdeconnect.sms
+  - name: Game Tools
+    theme_icon: applications-games
+    description: Game launchers and compatibility tools.
+    ids:
+    - net.lutris.Lutris
+    - com.vysp3r.ProtonPlus
+    - com.github.Matoking.protontricks
+    - bazzite-steam-bpm
+    - Waydroid
+    - waydroid-container-restart
+  - name: Terminal and Help
+    theme_icon: utilities-terminal
+    description: Command line and documentation.
+    ids:
+    - org.kde.konsole
+    - bazzite-documentation
+    - org.kde.khelpcenter
+    - discourse
+    - com.calibre_ebook.calibre.lrfviewer
+  catch_all:
+    name: More
+    theme_icon: applications-other
+    description: Anything new or not sorted yet lands here, never in the kids' folders.

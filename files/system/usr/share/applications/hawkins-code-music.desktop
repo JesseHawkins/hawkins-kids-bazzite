@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Code Music
+GenericName=Sonic Pi
+Comment=Make music by writing simple code.
+Exec=flatpak run net.sonic_pi.SonicPi
+Icon=net.sonic_pi.SonicPi
+Terminal=false
+StartupNotify=true
+Categories=X-Hawkins-Kids;
+Keywords=Sonic Pi;Moderate;
+X-Hawkins-Difficulty=Moderate

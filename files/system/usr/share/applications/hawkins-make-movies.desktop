@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Make Movies
+GenericName=OpenShot
+Comment=Join clips, music and titles into a movie.
+Exec=flatpak run org.openshot.OpenShot
+Icon=org.openshot.OpenShot
+Terminal=false
+StartupNotify=true
+Categories=X-Hawkins-Kids;
+Keywords=OpenShot;Easy;
+X-Hawkins-Difficulty=Easy

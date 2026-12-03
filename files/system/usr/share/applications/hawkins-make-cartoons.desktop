@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Make Cartoons
+GenericName=Pencil2D
+Comment=Draw cartoons frame by frame.
+Exec=flatpak run org.pencil2d.Pencil2D
+Icon=org.pencil2d.Pencil2D
+Terminal=false
+StartupNotify=true
+Categories=X-Hawkins-Kids;
+Keywords=Pencil2D;Easy;
+X-Hawkins-Difficulty=Easy

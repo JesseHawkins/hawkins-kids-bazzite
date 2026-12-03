@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Typing Games
+GenericName=Tux Typing+
+Comment=Learn to type by playing games.
+Exec=flatpak run lol.siembra.tuxtypeplus
+Icon=lol.siembra.tuxtypeplus
+Terminal=false
+StartupNotify=true
+Categories=X-Hawkins-Kids;
+Keywords=Tux Typing+;Easy;
+X-Hawkins-Difficulty=Easy

@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Beatbox Band
+GenericName=Incredibox
+Comment=Mix beatbox characters into a song.
+Exec=xdg-open https://www.incredibox.com
+Icon=internet-web-browser
+Terminal=false
+StartupNotify=true
+Categories=X-Hawkins-Kids;
+Keywords=Incredibox;Very Easy;
+X-Hawkins-Difficulty=Very Easy

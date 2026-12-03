@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Write & Create
+GenericName=LibreOffice
+Comment=Documents, slides and school projects.
+Exec=flatpak run org.libreoffice.LibreOffice
+Icon=org.libreoffice.LibreOffice
+Terminal=false
+StartupNotify=true
+Categories=X-Hawkins-Kids;
+Keywords=LibreOffice;Easy to Moderate;
+X-Hawkins-Difficulty=Easy to Moderate

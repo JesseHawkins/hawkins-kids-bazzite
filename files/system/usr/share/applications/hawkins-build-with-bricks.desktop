@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Build with Bricks
+GenericName=LeoCAD
+Comment=Build with virtual LEGO-style bricks.
+Exec=flatpak run org.leocad.LeoCAD
+Icon=org.leocad.LeoCAD
+Terminal=false
+StartupNotify=true
+Categories=X-Hawkins-Kids;
+Keywords=LeoCAD;Easy to Moderate;
+X-Hawkins-Difficulty=Easy to Moderate

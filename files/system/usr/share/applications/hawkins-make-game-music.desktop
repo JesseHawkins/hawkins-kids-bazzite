@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Make Game Music
+GenericName=BeepBox
+Comment=Compose video game tunes.
+Exec=xdg-open https://www.beepbox.co
+Icon=internet-web-browser
+Terminal=false
+StartupNotify=true
+Categories=X-Hawkins-Kids;
+Keywords=BeepBox;Easy;
+X-Hawkins-Difficulty=Easy
