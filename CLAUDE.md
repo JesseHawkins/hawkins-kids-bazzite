@@ -10,9 +10,10 @@ in GitHub issues, grouped by milestone (M2 to M7); parked ideas carry the `parki
 - PCs: `kidpc-leo` (kid `leo`), `kidpc-ruby` (`ruby`), `kidpc-juno` (`juno`). Same hardware,
   same image. Accounts on each: `jesse` (admin, wheel), the kid, `guest`.
 - SSH: `ssh jesse@kidpc-<name>`, key only. Root login is off.
-- **sudo on the PCs needs Jesse's password.** You cannot answer the prompt. Until #11 is
-  decided: run non-sudo commands yourself; for anything with sudo, give Jesse the exact command
-  block to run and wait for the output.
+- **sudo on the PCs is passwordless for `jesse` during the build** (`ansible/build-sudo.yml`, #11).
+  Run sudo commands yourself over `ssh jesse@kidpc-<name> 'sudo -n ...'`. Remove it at the end of
+  the build: `ansible-playbook build-sudo.yml -e state=absent`. Passwordless sudo does not lift the
+  rules below: leo first, nothing disruptive while kids may be on.
 - **kidpc-leo is the test PC.** Do not change kidpc-ruby or kidpc-juno until the change has
   passed on leo and Jesse says go.
 - Kids may be using the PCs. Never reboot, run `admin/kidpc-sync.sh`, log anyone out, or apply
@@ -49,7 +50,11 @@ on their next daily update even without `kidpc-sync.sh`. Treat `main` as product
 1. One branch per issue: `<issue>-<short-slug>` (for example `2-getuserinfo-mismatch`).
 2. Small commits; message says what and why. Reference the issue (`Refs #2`).
 3. Push and open a PR with `Closes #N`. For image changes, the PR build must be green.
-4. **Jesse merges.** Do not merge or push to `main` yourself.
+4. **Merge rule (Dec 3, Jesse's OK):** `main` is protected (PR plus green build; admins can bypass).
+   Claude may merge a PR with `gh pr merge N --merge` only when ALL hold: the build check is green,
+   the PR touches only `docs/`, `ansible/`, `catalog/`, `admin/` or `CLAUDE.md`, and it is not a
+   rule change that widens Claude's own permissions (Jesse merges those). Anything under
+   `recipes/` or `files/`: Jesse merges. Never push to `main` directly.
 5. After merge: image changes go to kidpc-leo first (`bash admin/kidpc-sync.sh kidpc-leo`, with Jesse's OK).
 6. Update `docs/plan.md` (Status, Decisions, Lessons) in the same PR when behavior or a decision changes.
 
