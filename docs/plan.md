@@ -80,6 +80,7 @@ Rebuild order for one PC: stock Bazzite with `jesse` as first account, `kidpc-re
 | Backups | Restic nightly to NAS, second copy on local HDD |
 | Remote access | SSH: `jesse` only, key only, root off (in image; key at `/usr/share/hawkins/ssh/jesse.pub`). KRdp per kid, viewed with Remmina. PCs never sleep; screen locks after 5 min |
 | Minecraft | Java via Prism Launcher. Homelab Java server with Geyser and Floodgate, whitelist on |
+| Kid software | Catalog in `catalog/software.yml`: 8 categories, 27 folders, 55 apps, named by what they do. 46 Flatpaks (Flathub), 7 web tools, Celestia (rpm, to verify), Algodoo (parked). Work in milestone M8 (#43 to #46) |
 | Printing | Existing driverless network printer and scanner |
 
 ## Status
