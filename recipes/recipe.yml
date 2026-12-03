@@ -42,9 +42,54 @@ modules:
         scope: system
         # If no repo information is specified, Flathub will be used by default
         install: # system flatpaks we want all users to have and not remove
-          - org.prismlauncher.PrismLauncher
+          # Generated from catalog/software.yml (46 apps) plus Prism Launcher (Minecraft).
+          - com.calibre_ebook.calibre
+          - com.github.flxzt.rnote
+          - com.github.johnfactotum.Foliate
+          - com.github.PintaProject.Pinta
+          - com.github.xournalpp.xournalpp
+          - com.obsproject.Studio
+          - com.orama_interactive.Pixelorama
+          - com.sweethome3d.Sweethome3d
+          - edu.mit.Scratch
+          - io.gdevelop.ide
+          - io.github.revisto.drum-machine
+          - io.github.troyeguo.koodo-reader
+          - io.github.webcamoid.Webcamoid
+          - io.lmms.LMMS
+          - lol.siembra.tuxtypeplus
+          - net.blockbench.Blockbench
+          - net.sonic_pi.SonicPi
+          - net.sourceforge.VMPK
+          - no.bragefuglseth.Keypunch
+          - org.audacityteam.Audacity
+          - org.blender.Blender
+          - org.gimp.GIMP
+          - org.godotengine.Godot
+          - org.hydrogenmusic.Hydrogen
+          - org.inkscape.Inkscape
+          - org.kde.elisa
+          - org.kde.gcompris
+          - org.kde.gwenview
+          - org.kde.kamoso
+          - org.kde.kdenlive
           - org.kde.krita
+          - org.kde.kturtle
+          - org.kde.marble
+          - org.leocad.LeoCAD
           - org.libreoffice.LibreOffice
+          - org.mixxx.Mixxx
+          - org.musescore.MuseScore
+          - org.mypaint.MyPaint
+          - org.openshot.OpenShot
+          - org.pencil2d.Pencil2D
+          - org.prismlauncher.PrismLauncher
+          - org.shotcut.Shotcut
+          - org.stellarium.Stellarium
+          - org.turbowarp.TurboWarp
+          - org.tuxpaint.Tuxpaint
+          - org.twinery.Twine
+          - org.videolan.VLC
       # no user-scope Flathub remote: kids must not install apps
 
   - type: systemd
