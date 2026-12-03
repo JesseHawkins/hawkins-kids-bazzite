@@ -50,6 +50,7 @@ Per-PC change: `cd ansible && ansible-playbook <playbook>.yml --check -l kidpc-l
 | `admin/kidpc-rebase.sh` | New or rebuilt PC on stock Bazzite | Stock to unverified to signed, rebooting as needed. Re-runnable |
 | `admin/kidpc-wake.sh` | A PC is off | Wake-on-LAN with each PC's MAC |
 | `provision-kidpcs.sh` (not in repo) | New or rebuilt PC, after rebase | Kid password, guest account, kid out of wheel, Homebrew to jesse, homes 700. Holds passwords: fill in, run, `shred -u`. To be replaced by Ansible |
+| `ansible/build-sudo.yml` | Build phase (#11) | Adds or removes `/etc/sudoers.d/90-jesse-build` (passwordless sudo for `jesse` only). Remove with `-e state=absent` when the build ends |
 | `ansible/timekpr.yml` | Limits change | Timekpr global settings and each kid's limits; reads, changes only differences, verifies |
 
 Scripts run from homelab as `jesse`, not with sudo; each asks for the sudo password once.
