@@ -1,0 +1,30 @@
+---
+# Temporary passwordless sudo for jesse while the PCs are being built (#11).
+# Add:     ansible-playbook build-sudo.yml -l kidpc-leo            (asks the sudo password once)
+# Remove:  ansible-playbook build-sudo.yml -l kidpc-leo -e state=absent
+# Check:   add --check. Always remove it when the build phase ends.
+- name: Build-phase sudo for jesse
+  hosts: kidpcs
+  become: true
+  gather_facts: false
+  vars:
+    state: present
+    sudoers_file: /etc/sudoers.d/90-jesse-build
+  tasks:
+    - name: Sudoers drop-in for jesse ({{ state }})
+      ansible.builtin.copy:
+        dest: "{{ sudoers_file }}"
+        content: |
+          # Managed by ansible/build-sudo.yml. Temporary. Remove with -e state=absent.
+          jesse ALL=(ALL) NOPASSWD: ALL
+        owner: root
+        group: root
+        mode: "0440"
+        validate: /usr/sbin/visudo -cf %s
+      when: state == "present"
+
+    - name: Remove sudoers drop-in
+      ansible.builtin.file:
+        path: "{{ sudoers_file }}"
+        state: absent
+      when: state == "absent"

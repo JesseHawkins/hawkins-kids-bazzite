@@ -1,0 +1,551 @@
+# Kid software catalog. Source of truth for menu folders, icons and the Flatpak list.
+# Flathub IDs checked Dec 3, 2026 via the Flathub search API.
+# 'icon' is a text description for the icon artist, not a file name.
+categories:
+- name: Art
+  subfolders:
+  - name: Drawing & Painting
+    items:
+    - name: Fun Painting
+      app: Tux Paint
+      icon: Paintbrush and rainbow
+      difficulty: Very Easy
+      description: Paint with stamps, special effects, sounds and silly brushes.
+      source:
+        type: flatpak
+        id: org.tuxpaint.Tuxpaint
+    - name: Draw & Paint
+      app: Pinta
+      icon: Paintbrush and canvas
+      difficulty: Easy
+      description: Draw, paint, manipulate photos, add text and effects.
+      source:
+        type: flatpak
+        id: com.github.PintaProject.Pinta
+    - name: Freehand Drawing
+      app: MyPaint
+      icon: Pencil and squiggly line
+      difficulty: Easy
+      description: Freehand drawing on an unlimited canvas.
+      source:
+        type: flatpak
+        id: org.mypaint.MyPaint
+    - name: Art Studio
+      app: Krita
+      icon: Paintbrush and color wheel
+      difficulty: Moderate
+      description: Create digital paintings, illustrations and comics.
+      source:
+        type: flatpak
+        id: org.kde.krita
+    icon: Paintbrush
+  - name: Design
+    items:
+    - name: Make Pixel Art
+      app: Pixelorama
+      icon: Pixelated heart
+      difficulty: Easy
+      description: Create pixel art, game characters and animated sprites.
+      source:
+        type: flatpak
+        id: com.orama_interactive.Pixelorama
+    - name: Design Logos
+      app: Inkscape
+      icon: Pen tip and geometric shapes
+      difficulty: Moderate
+      description: Design logos, stickers, posters and vector artwork.
+      source:
+        type: flatpak
+        id: org.inkscape.Inkscape
+    icon: Pencil and ruler
+  - name: Photo Editing
+    items:
+    - name: Edit Pictures
+      app: GIMP
+      icon: Photograph and paintbrush
+      difficulty: Advanced
+      description: Manipulate photographs, make memes and create composite images.
+      source:
+        type: flatpak
+        id: org.gimp.GIMP
+    icon: Photograph and pencil
+  icon: Artist palette
+- name: Pictures & Movies
+  subfolders:
+  - name: Camera
+    items:
+    - name: Take Pictures
+      app: Kamoso
+      icon: Camera
+      difficulty: Very Easy
+      description: Quickly take webcam pictures and record videos.
+      source:
+        type: flatpak
+        id: org.kde.kamoso
+    - name: Funny Camera
+      app: Webcamoid
+      icon: Camera with a silly face
+      difficulty: Easy
+      description: Take silly pictures and videos with real-time webcam effects.
+      source:
+        type: flatpak
+        id: io.github.webcamoid.Webcamoid
+    - name: View Pictures
+      app: Gwenview
+      icon: Stack of photographs
+      difficulty: Very Easy
+      description: Browse, crop, rotate and view photographs.
+      source:
+        type: flatpak
+        id: org.kde.gwenview
+    icon: Webcam
+  - name: Video Editing
+    items:
+    - name: Make Movies
+      app: OpenShot
+      icon: Movie clapperboard
+      difficulty: Easy
+      description: Combine video clips, music, transitions, titles and effects.
+      source:
+        type: flatpak
+        id: org.openshot.OpenShot
+    - name: Movie Studio
+      app: Kdenlive
+      icon: Filmstrip and editing timeline
+      difficulty: Moderate
+      description: Produce sophisticated videos with multiple tracks and effects.
+      source:
+        type: flatpak
+        id: org.kde.kdenlive
+    - name: Video Effects
+      app: Shotcut
+      icon: Filmstrip and magic wand
+      difficulty: Moderate
+      description: Edit videos using filters, transitions and special effects.
+      source:
+        type: flatpak
+        id: org.shotcut.Shotcut
+    icon: Filmstrip and scissors
+  - name: Recording
+    items:
+    - name: Record My Screen
+      app: OBS Studio
+      icon: Monitor with recording button
+      difficulty: Moderate
+      description: Record gameplay, make videos and overlay webcam footage.
+      source:
+        type: flatpak
+        id: com.obsproject.Studio
+    icon: Red recording button
+  - name: Watching
+    items:
+    - name: Watch Movies
+      app: VLC
+      icon: Television with play button
+      difficulty: Very Easy
+      description: Play movies, music and virtually any audio or video file.
+      source:
+        type: flatpak
+        id: org.videolan.VLC
+    icon: Play button
+  icon: Movie camera
+- name: Music & Sound
+  subfolders:
+  - name: Listen to Music
+    items:
+    - name: My Music
+      app: Elisa
+      icon: Headphones and music note
+      difficulty: Very Easy
+      description: Browse and play a local music collection.
+      source:
+        type: flatpak
+        id: org.kde.elisa
+    icon: Headphones
+  - name: Beat Making
+    items:
+    - name: Make Beats
+      app: Drum Machine
+      icon: Colorful drum pad grid
+      difficulty: Very Easy
+      description: Click squares to create repeating beats and rhythms.
+      source:
+        type: flatpak
+        id: io.github.revisto.drum-machine
+    - name: Play Drums
+      app: Hydrogen
+      icon: Drum kit
+      difficulty: Easy
+      description: Build drum patterns and percussion tracks.
+      source:
+        type: flatpak
+        id: org.hydrogenmusic.Hydrogen
+    - name: Beatbox Band
+      app: Incredibox
+      icon: Singing cartoon faces
+      difficulty: Very Easy
+      description: Create music by arranging beatboxing characters.
+      source:
+        type: web
+        url: https://www.incredibox.com
+    icon: Drum
+  - name: Make Music
+    items:
+    - name: Music Playground
+      app: Chrome Music Lab
+      icon: Colorful musical notes
+      difficulty: Very Easy
+      description: Explore music through interactive experiments and activities.
+      source:
+        type: web
+        url: https://musiclab.chromeexperiments.com
+    - name: Musical Keyboard
+      app: Virtual MIDI Piano Keyboard
+      icon: Piano keys
+      difficulty: Easy
+      description: Use the computer keyboard as a musical instrument.
+      source:
+        type: flatpak
+        id: net.sourceforge.VMPK
+    - name: Play Piano
+      app: Virtual Piano
+      icon: Grand piano
+      difficulty: Easy
+      description: Play piano using the computer keyboard.
+      source:
+        type: web
+        url: https://virtualpiano.net
+    - name: Make Game Music
+      app: BeepBox
+      icon: Pixelated musical note
+      difficulty: Easy
+      description: Create video game music using a visual music sequencer.
+      source:
+        type: web
+        url: https://www.beepbox.co
+    - name: Music Studio
+      app: LMMS
+      icon: Synthesizer and music tracks
+      difficulty: Moderate
+      description: Compose electronic music using instruments, loops and samples.
+      source:
+        type: flatpak
+        id: io.lmms.LMMS
+    - name: Write Songs
+      app: MuseScore
+      icon: Sheet music
+      difficulty: Moderate
+      description: Write sheet music and hear it played back.
+      source:
+        type: flatpak
+        id: org.musescore.MuseScore
+    - name: Code Music
+      app: Sonic Pi
+      icon: Musical note and code brackets
+      difficulty: Moderate
+      description: Make music by writing simple programming instructions.
+      source:
+        type: flatpak
+        id: net.sonic_pi.SonicPi
+    icon: Musical keyboard
+  - name: Voice Recording & Editing
+    items:
+    - name: Funny Voices
+      app: Audacity
+      icon: Microphone and sound wave
+      difficulty: Easy
+      description: Record voices, make sound effects and change pitch.
+      source:
+        type: flatpak
+        id: org.audacityteam.Audacity
+    icon: Microphone
+  - name: Musical Toys
+    items:
+    - name: Musical Colors
+      app: Patatap
+      icon: Colorful circles and keyboard
+      difficulty: Very Easy
+      description: Create sounds and animations by pressing keyboard keys.
+      source:
+        type: web
+        url: https://patatap.com
+    - name: Musical Words
+      app: Typatone
+      icon: Letters and musical notes
+      difficulty: Very Easy
+      description: Turn typed words and sentences into music.
+      source:
+        type: web
+        url: https://typatone.com
+    icon: Colorful musical notes
+  - name: DJ Mixing
+    items:
+    - name: Be a DJ
+      app: Mixxx
+      icon: Two turntables
+      difficulty: Moderate
+      description: Mix songs, create transitions and scratch virtual records.
+      source:
+        type: flatpak
+        id: org.mixxx.Mixxx
+    icon: Turntable
+  icon: Musical notes
+- name: Animation
+  subfolders:
+  - name: Cartoons
+    items:
+    - name: Make Cartoons
+      app: Pencil2D
+      icon: Animated stick figure
+      difficulty: Easy
+      description: Draw frame-by-frame cartoons and animated stories.
+      source:
+        type: flatpak
+        id: org.pencil2d.Pencil2D
+    icon: Pencil and filmstrip
+  - name: 3D Animation
+    items:
+    - name: 3D Movie Studio
+      app: Blender
+      icon: 3D character and movie camera
+      difficulty: Advanced
+      description: Create 3D models, animated movies and rendered scenes.
+      source:
+        type: flatpak
+        id: org.blender.Blender
+    icon: Rotating cube
+  icon: Moving cartoon character
+- name: Building & Designing
+  subfolders:
+  - name: Construction
+    items:
+    - name: Build with Bricks
+      app: LeoCAD
+      icon: Colorful LEGO-style bricks
+      difficulty: Easy to Moderate
+      description: Build virtual creations using LEGO-style bricks.
+      source:
+        type: flatpak
+        id: org.leocad.LeoCAD
+    - name: Design a House
+      app: Sweet Home 3D
+      icon: House with furniture
+      difficulty: Easy to Moderate
+      description: Design and furnish bedrooms, houses and other buildings.
+      source:
+        type: flatpak
+        id: com.sweethome3d.Sweethome3d
+    icon: Stack of bricks
+  - name: 3D Modeling
+    items:
+    - name: Make 3D Shapes
+      app: Tinkercad
+      icon: Cube, cylinder and sphere
+      difficulty: Easy
+      description: Create 3D models using simple shapes.
+      source:
+        type: web
+        url: https://www.tinkercad.com
+    - name: Build Minecraft Models
+      app: Blockbench
+      icon: Blocky Minecraft-style character
+      difficulty: Easy to Moderate
+      description: Create Minecraft-style characters, creatures and 3D objects.
+      source:
+        type: flatpak
+        id: net.blockbench.Blockbench
+    icon: Three-dimensional cube
+  - name: Machines & Physics
+    items:
+    - name: Build Machines
+      app: Algodoo
+      icon: Gears and rolling ball
+      difficulty: Easy
+      description: Draw objects, build machines and experiment with physics.
+      source:
+        type: unresolved
+        note: Windows only. Needs Wine or Bottles and a license check. Park.
+    icon: Interlocking gears
+  icon: Colorful building blocks
+- name: Games & Coding
+  subfolders:
+  - name: Make Games
+    items:
+    - name: Make My Own Game
+      app: Scratch
+      icon: Colorful puzzle blocks
+      difficulty: Easy
+      description: Create games, animated stories and interactive cartoons.
+      source:
+        type: flatpak
+        id: edu.mit.Scratch
+    - name: Make Bigger Games
+      app: TurboWarp
+      icon: Puzzle blocks and lightning bolt
+      difficulty: Easy to Moderate
+      description: Create Scratch-style projects with additional capabilities.
+      source:
+        type: flatpak
+        id: org.turbowarp.TurboWarp
+    - name: Game Workshop
+      app: GDevelop
+      icon: Game controller and gears
+      difficulty: Moderate
+      description: Build polished 2D games without traditional programming.
+      source:
+        type: flatpak
+        id: io.gdevelop.ide
+    - name: Game Studio
+      app: Godot
+      icon: Game controller and code brackets
+      difficulty: Advanced
+      description: Develop fully featured 2D and 3D video games.
+      source:
+        type: flatpak
+        id: org.godotengine.Godot
+    icon: Game controller and pencil
+  - name: Learn Coding
+    items:
+    - name: Code a Turtle
+      app: KTurtle
+      icon: Turtle leaving a colorful trail
+      difficulty: Easy to Moderate
+      description: Program a virtual turtle to draw shapes, pictures and patterns.
+      source:
+        type: flatpak
+        id: org.kde.kturtle
+    icon: Code brackets
+  - name: Interactive Stories
+    items:
+    - name: Make an Adventure
+      app: Twine
+      icon: Book with branching paths
+      difficulty: Easy
+      description: Write interactive choose-your-own-adventure stories.
+      source:
+        type: flatpak
+        id: org.twinery.Twine
+    icon: Open book with branching arrows
+  icon: Game controller
+- name: Explore & Discover
+  subfolders:
+  - name: Space
+    items:
+    - name: Explore the Night Sky
+      app: Stellarium
+      icon: Telescope and stars
+      difficulty: Easy
+      description: Explore stars, planets, constellations and the night sky.
+      source:
+        type: flatpak
+        id: org.stellarium.Stellarium
+    - name: Fly Through Space
+      app: Celestia
+      icon: Rocket and planets
+      difficulty: Easy
+      description: Fly through a three-dimensional representation of the universe.
+      source:
+        type: rpm
+        package: celestia
+        note: Not on Flathub (checked Dec 3). Fedora package to verify; layer in image only if it exists
+          for F45.
+    icon: Ringed planet
+  - name: Earth
+    items:
+    - name: Explore the World
+      app: Marble
+      icon: Globe and magnifying glass
+      difficulty: Easy
+      description: Explore the world using interactive globes and maps.
+      source:
+        type: flatpak
+        id: org.kde.marble
+    icon: Globe
+  - name: Learning Games
+    items:
+    - name: Brain Games
+      app: GCompris
+      icon: Colorful puzzle pieces
+      difficulty: Very Easy
+      description: Play educational games and solve puzzles.
+      source:
+        type: flatpak
+        id: org.kde.gcompris
+    icon: Puzzle piece
+  - name: Typing
+    items:
+    - name: Typing Games
+      app: Tux Typing+
+      icon: Penguin and keyboard
+      difficulty: Easy
+      description: Learn keyboard skills through games.
+      source:
+        type: flatpak
+        id: lol.siembra.tuxtypeplus
+    - name: Type Faster
+      app: Keypunch
+      icon: Keyboard and speedometer
+      difficulty: Easy
+      description: Practice touch typing using a simple interface.
+      source:
+        type: flatpak
+        id: no.bragefuglseth.Keypunch
+    icon: Computer keyboard
+  icon: Compass
+- name: Books & Writing
+  subfolders:
+  - name: Reading
+    items:
+    - name: Read a Book
+      app: Foliate
+      icon: Open book
+      difficulty: Very Easy
+      description: Read ebooks using a comfortable, uncluttered interface.
+      source:
+        type: flatpak
+        id: com.github.johnfactotum.Foliate
+    - name: My Digital Books
+      app: Koodo Reader
+      icon: Tablet displaying a book
+      difficulty: Easy
+      description: Read and organize ebooks and digital documents.
+      source:
+        type: flatpak
+        id: io.github.troyeguo.koodo-reader
+    - name: My Library
+      app: Calibre
+      icon: Shelf full of books
+      difficulty: Easy to Moderate
+      description: Build, organize and manage a personal ebook library.
+      source:
+        type: flatpak
+        id: com.calibre_ebook.calibre
+    icon: Bookshelf
+  - name: Writing & Schoolwork
+    items:
+    - name: Write & Create
+      app: LibreOffice
+      icon: Document and pencil
+      difficulty: Easy to Moderate
+      description: Create documents, presentations, posters and school projects.
+      source:
+        type: flatpak
+        id: org.libreoffice.LibreOffice
+    - name: My Notebook
+      app: Rnote
+      icon: Spiral notebook and pencil
+      difficulty: Easy
+      description: Create handwritten notes, sketches and digital notebooks.
+      source:
+        type: flatpak
+        id: com.github.flxzt.rnote
+    - name: Write on Documents
+      app: Xournal++
+      icon: Paper and handwritten marks
+      difficulty: Easy
+      description: Draw, annotate PDFs and complete digital worksheets.
+      source:
+        type: flatpak
+        id: com.github.xournalpp.xournalpp
+    icon: Notebook and pencil
+  icon: Open book
