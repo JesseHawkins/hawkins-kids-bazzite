@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Write on Documents
+GenericName=Xournal++
+Comment=Draw, annotate PDFs and complete digital worksheets.
+Exec=flatpak run com.github.xournalpp.xournalpp
+Icon=com.github.xournalpp.xournalpp
+Terminal=false
+StartupNotify=true
+Categories=X-Hawkins-Kids;
+Keywords=Xournal++;Easy;
+X-Hawkins-Difficulty=Easy

@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=My Notebook
+GenericName=Rnote
+Comment=Create handwritten notes, sketches and digital notebooks.
+Exec=flatpak run com.github.flxzt.rnote
+Icon=com.github.flxzt.rnote
+Terminal=false
+StartupNotify=true
+Categories=X-Hawkins-Kids;
+Keywords=Rnote;Easy;
+X-Hawkins-Difficulty=Easy

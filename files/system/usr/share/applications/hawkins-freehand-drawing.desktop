@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Freehand Drawing
+GenericName=MyPaint
+Comment=Freehand drawing on an unlimited canvas.
+Exec=flatpak run org.mypaint.MyPaint
+Icon=org.mypaint.MyPaint
+Terminal=false
+StartupNotify=true
+Categories=X-Hawkins-Kids;
+Keywords=MyPaint;Easy;
+X-Hawkins-Difficulty=Easy

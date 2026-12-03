@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=My Music
+GenericName=Elisa
+Comment=Browse and play a local music collection.
+Exec=flatpak run org.kde.elisa
+Icon=org.kde.elisa
+Terminal=false
+StartupNotify=true
+Categories=X-Hawkins-Kids;
+Keywords=Elisa;Very Easy;
+X-Hawkins-Difficulty=Very Easy

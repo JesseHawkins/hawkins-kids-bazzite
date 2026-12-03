@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Draw & Paint
+GenericName=Pinta
+Comment=Draw, paint, manipulate photos, add text and effects.
+Exec=flatpak run com.github.PintaProject.Pinta
+Icon=com.github.PintaProject.Pinta
+Terminal=false
+StartupNotify=true
+Categories=X-Hawkins-Kids;
+Keywords=Pinta;Easy;
+X-Hawkins-Difficulty=Easy

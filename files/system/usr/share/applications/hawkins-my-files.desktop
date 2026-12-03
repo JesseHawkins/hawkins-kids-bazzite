@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=My Files
+GenericName=Dolphin
+Comment=Look at, copy and organize your files and folders.
+Exec=gtk-launch org.kde.dolphin
+Icon=org.kde.dolphin
+Terminal=false
+StartupNotify=true
+Categories=X-Hawkins-Kids;
+Keywords=Dolphin;Very Easy;
+X-Hawkins-Difficulty=Very Easy

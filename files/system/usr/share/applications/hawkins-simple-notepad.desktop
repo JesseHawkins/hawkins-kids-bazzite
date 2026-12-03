@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Simple Notepad
+GenericName=KWrite
+Comment=Type quick notes in plain text.
+Exec=gtk-launch org.kde.kwrite
+Icon=kwrite
+Terminal=false
+StartupNotify=true
+Categories=X-Hawkins-Kids;
+Keywords=KWrite;Very Easy;
+X-Hawkins-Difficulty=Very Easy

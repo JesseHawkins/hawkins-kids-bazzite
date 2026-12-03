@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Make Databases
+GenericName=LibreOffice Base
+Comment=Store and look up lists of information.
+Exec=gtk-launch org.libreoffice.LibreOffice.base
+Icon=org.libreoffice.LibreOffice.base
+Terminal=false
+StartupNotify=true
+Categories=X-Hawkins-Kids;
+Keywords=LibreOffice Base;Advanced;
+X-Hawkins-Difficulty=Advanced

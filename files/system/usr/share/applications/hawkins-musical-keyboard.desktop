@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Musical Keyboard
+GenericName=Virtual MIDI Piano Keyboard
+Comment=Use the computer keyboard as a musical instrument.
+Exec=flatpak run net.sourceforge.VMPK
+Icon=net.sourceforge.VMPK
+Terminal=false
+StartupNotify=true
+Categories=X-Hawkins-Kids;
+Keywords=Virtual MIDI Piano Keyboard;Easy;
+X-Hawkins-Difficulty=Easy

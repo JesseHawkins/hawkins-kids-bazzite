@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Play Steam Games
+GenericName=Steam
+Comment=Play your Steam games.
+Exec=gtk-launch steam
+Icon=steam
+Terminal=false
+StartupNotify=true
+Categories=X-Hawkins-Kids;
+Keywords=Steam;Easy;
+X-Hawkins-Difficulty=Easy

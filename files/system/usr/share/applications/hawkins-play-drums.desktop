@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Play Drums
+GenericName=Hydrogen
+Comment=Build drum patterns and percussion tracks.
+Exec=flatpak run org.hydrogenmusic.Hydrogen
+Icon=org.hydrogenmusic.Hydrogen
+Terminal=false
+StartupNotify=true
+Categories=X-Hawkins-Kids;
+Keywords=Hydrogen;Easy;
+X-Hawkins-Difficulty=Easy

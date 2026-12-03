@@ -38,6 +38,7 @@ in GitHub issues, grouped by milestone (M2 to M7); parked ideas carry the `parki
 | `recipes/recipe.yml` | BlueBuild recipe | yes |
 | `files/system/` | Copied into the image at `/` | yes |
 | `files/scripts/` | Build-time scripts (`type: script` module) | yes |
+| `catalog/` | Kid software list and menu generator. Edit `software.yml`, run `python3 catalog/gen_menu.py`, commit the generated `files/system/` output | yes (writes `files/system/`) |
 | `admin/` | Shell scripts run from homelab (`kidpc-sync.sh`, `kidpc-rebase.sh`, `kidpc-wake.sh`); `admin/drafts/` parked work | no |
 | `ansible/` | Per-PC config. Run from `ansible/` (uses `ansible.cfg`, prompts for sudo password) | no |
 | `docs/` | Plan and notes | no |

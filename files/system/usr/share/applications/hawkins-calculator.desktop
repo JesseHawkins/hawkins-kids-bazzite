@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Calculator
+GenericName=KCalc
+Comment=Add, subtract and do harder math.
+Exec=gtk-launch org.kde.kcalc
+Icon=org.kde.kcalc
+Terminal=false
+StartupNotify=true
+Categories=X-Hawkins-Kids;
+Keywords=KCalc;Very Easy;
+X-Hawkins-Difficulty=Very Easy

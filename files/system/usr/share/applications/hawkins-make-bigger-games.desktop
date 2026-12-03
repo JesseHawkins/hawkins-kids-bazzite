@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Make Bigger Games
+GenericName=TurboWarp
+Comment=Create Scratch-style projects with additional capabilities.
+Exec=flatpak run org.turbowarp.TurboWarp
+Icon=org.turbowarp.TurboWarp
+Terminal=false
+StartupNotify=true
+Categories=X-Hawkins-Kids;
+Keywords=TurboWarp;Easy to Moderate;
+X-Hawkins-Difficulty=Easy to Moderate

@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Write Math Formulas
+GenericName=LibreOffice Math
+Comment=Type math formulas and equations.
+Exec=gtk-launch org.libreoffice.LibreOffice.math
+Icon=org.libreoffice.LibreOffice.math
+Terminal=false
+StartupNotify=true
+Categories=X-Hawkins-Kids;
+Keywords=LibreOffice Math;Moderate;
+X-Hawkins-Difficulty=Moderate

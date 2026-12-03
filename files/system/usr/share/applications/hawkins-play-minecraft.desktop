@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Play Minecraft
+GenericName=Prism Launcher
+Comment=Start Minecraft worlds and mods.
+Exec=gtk-launch org.prismlauncher.PrismLauncher
+Icon=org.prismlauncher.PrismLauncher
+Terminal=false
+StartupNotify=true
+Categories=X-Hawkins-Kids;
+Keywords=Prism Launcher;Easy;
+X-Hawkins-Difficulty=Easy

@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Explore the Night Sky
+GenericName=Stellarium
+Comment=Explore stars, planets, constellations and the night sky.
+Exec=flatpak run org.stellarium.Stellarium
+Icon=org.stellarium.Stellarium
+Terminal=false
+StartupNotify=true
+Categories=X-Hawkins-Kids;
+Keywords=Stellarium;Easy;
+X-Hawkins-Difficulty=Easy

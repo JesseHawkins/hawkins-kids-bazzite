@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Edit Pictures
+GenericName=GIMP
+Comment=Manipulate photographs, make memes and create composite images.
+Exec=flatpak run org.gimp.GIMP
+Icon=org.gimp.GIMP
+Terminal=false
+StartupNotify=true
+Categories=X-Hawkins-Kids;
+Keywords=GIMP;Advanced;
+X-Hawkins-Difficulty=Advanced

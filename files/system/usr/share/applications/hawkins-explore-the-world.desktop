@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Explore the World
+GenericName=Marble
+Comment=Explore the world using interactive globes and maps.
+Exec=flatpak run org.kde.marble
+Icon=org.kde.marble
+Terminal=false
+StartupNotify=true
+Categories=X-Hawkins-Kids;
+Keywords=Marble;Easy;
+X-Hawkins-Difficulty=Easy

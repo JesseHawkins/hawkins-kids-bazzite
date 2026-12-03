@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Type Faster
+GenericName=Keypunch
+Comment=Practice touch typing using a simple interface.
+Exec=flatpak run no.bragefuglseth.Keypunch
+Icon=no.bragefuglseth.Keypunch
+Terminal=false
+StartupNotify=true
+Categories=X-Hawkins-Kids;
+Keywords=Keypunch;Easy;
+X-Hawkins-Difficulty=Easy

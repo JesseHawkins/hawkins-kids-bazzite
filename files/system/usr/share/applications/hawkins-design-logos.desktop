@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Design Logos
+GenericName=Inkscape
+Comment=Design logos, stickers, posters and vector artwork.
+Exec=flatpak run org.inkscape.Inkscape
+Icon=org.inkscape.Inkscape
+Terminal=false
+StartupNotify=true
+Categories=X-Hawkins-Kids;
+Keywords=Inkscape;Moderate;
+X-Hawkins-Difficulty=Moderate

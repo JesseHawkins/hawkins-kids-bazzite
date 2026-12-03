@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Open Zip Files
+GenericName=Ark
+Comment=Pack files into a zip or open one.
+Exec=gtk-launch org.kde.ark
+Icon=ark
+Terminal=false
+StartupNotify=true
+Categories=X-Hawkins-Kids;
+Keywords=Ark;Easy;
+X-Hawkins-Difficulty=Easy

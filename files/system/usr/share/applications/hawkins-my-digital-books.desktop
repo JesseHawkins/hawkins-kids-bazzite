@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=My Digital Books
+GenericName=Koodo Reader
+Comment=Read and organize ebooks and digital documents.
+Exec=flatpak run io.github.troyeguo.koodo-reader
+Icon=io.github.troyeguo.koodo-reader
+Terminal=false
+StartupNotify=true
+Categories=X-Hawkins-Kids;
+Keywords=Koodo Reader;Easy;
+X-Hawkins-Difficulty=Easy

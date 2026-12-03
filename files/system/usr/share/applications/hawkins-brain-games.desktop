@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Brain Games
+GenericName=GCompris
+Comment=Play educational games and solve puzzles.
+Exec=flatpak run org.kde.gcompris
+Icon=org.kde.gcompris
+Terminal=false
+StartupNotify=true
+Categories=X-Hawkins-Kids;
+Keywords=GCompris;Very Easy;
+X-Hawkins-Difficulty=Very Easy

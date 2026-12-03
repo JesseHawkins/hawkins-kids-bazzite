@@ -1,6 +1,8 @@
-# Kid software catalog. Source of truth for menu folders, icons and the Flatpak list.
+# Kid software catalog. Source of truth for menu folders, wrapper launchers and the Flatpak list.
 # Flathub IDs checked Dec 3, 2026 via the Flathub search API.
-# 'icon' is a text description for the icon artist, not a file name.
+# 'icon' is a text description for the icon artist; 'theme_icon' is the icon name used today (Breeze).
+# source.type: flatpak | web | desktop (already on the PC, launched by its desktop id) | rpm | unresolved
+# Generate the menu with: python3 catalog/gen_menu.py
 categories:
 - name: Art
   subfolders:
@@ -39,6 +41,7 @@ categories:
         type: flatpak
         id: org.kde.krita
     icon: Paintbrush
+    theme_icon: draw-brush
   - name: Design
     items:
     - name: Make Pixel Art
@@ -58,6 +61,7 @@ categories:
         type: flatpak
         id: org.inkscape.Inkscape
     icon: Pencil and ruler
+    theme_icon: draw-bezier-curves
   - name: Photo Editing
     items:
     - name: Edit Pictures
@@ -69,7 +73,9 @@ categories:
         type: flatpak
         id: org.gimp.GIMP
     icon: Photograph and pencil
+    theme_icon: image-x-generic
   icon: Artist palette
+  theme_icon: applications-graphics
 - name: Pictures & Movies
   subfolders:
   - name: Camera
@@ -99,6 +105,7 @@ categories:
         type: flatpak
         id: org.kde.gwenview
     icon: Webcam
+    theme_icon: camera-photo
   - name: Video Editing
     items:
     - name: Make Movies
@@ -126,6 +133,7 @@ categories:
         type: flatpak
         id: org.shotcut.Shotcut
     icon: Filmstrip and scissors
+    theme_icon: video-x-generic
   - name: Recording
     items:
     - name: Record My Screen
@@ -137,6 +145,7 @@ categories:
         type: flatpak
         id: com.obsproject.Studio
     icon: Red recording button
+    theme_icon: media-record
   - name: Watching
     items:
     - name: Watch Movies
@@ -147,8 +156,19 @@ categories:
       source:
         type: flatpak
         id: org.videolan.VLC
+    - name: Simple Movie Player
+      app: Haruna
+      icon: Play button on a screen
+      difficulty: Very Easy
+      description: Play video files with a clean, simple player.
+      source:
+        type: desktop
+        id: org.kde.haruna
+      launcher_icon: org.kde.haruna
     icon: Play button
+    theme_icon: media-playback-start
   icon: Movie camera
+  theme_icon: applications-multimedia
 - name: Music & Sound
   subfolders:
   - name: Listen to Music
@@ -162,6 +182,7 @@ categories:
         type: flatpak
         id: org.kde.elisa
     icon: Headphones
+    theme_icon: audio-headphones
   - name: Beat Making
     items:
     - name: Make Beats
@@ -189,6 +210,7 @@ categories:
         type: web
         url: https://www.incredibox.com
     icon: Drum
+    theme_icon: folder-music
   - name: Make Music
     items:
     - name: Music Playground
@@ -248,6 +270,7 @@ categories:
         type: flatpak
         id: net.sonic_pi.SonicPi
     icon: Musical keyboard
+    theme_icon: folder-music
   - name: Voice Recording & Editing
     items:
     - name: Funny Voices
@@ -259,6 +282,7 @@ categories:
         type: flatpak
         id: org.audacityteam.Audacity
     icon: Microphone
+    theme_icon: audio-input-microphone
   - name: Musical Toys
     items:
     - name: Musical Colors
@@ -278,6 +302,7 @@ categories:
         type: web
         url: https://typatone.com
     icon: Colorful musical notes
+    theme_icon: folder-music
   - name: DJ Mixing
     items:
     - name: Be a DJ
@@ -289,7 +314,9 @@ categories:
         type: flatpak
         id: org.mixxx.Mixxx
     icon: Turntable
+    theme_icon: media-optical-audio
   icon: Musical notes
+  theme_icon: audio-x-generic
 - name: Animation
   subfolders:
   - name: Cartoons
@@ -303,6 +330,7 @@ categories:
         type: flatpak
         id: org.pencil2d.Pencil2D
     icon: Pencil and filmstrip
+    theme_icon: draw-freehand
   - name: 3D Animation
     items:
     - name: 3D Movie Studio
@@ -314,7 +342,9 @@ categories:
         type: flatpak
         id: org.blender.Blender
     icon: Rotating cube
+    theme_icon: draw-cuboid
   icon: Moving cartoon character
+  theme_icon: applications-multimedia
 - name: Building & Designing
   subfolders:
   - name: Construction
@@ -336,6 +366,7 @@ categories:
         type: flatpak
         id: com.sweethome3d.Sweethome3d
     icon: Stack of bricks
+    theme_icon: applications-engineering
   - name: 3D Modeling
     items:
     - name: Make 3D Shapes
@@ -355,6 +386,7 @@ categories:
         type: flatpak
         id: net.blockbench.Blockbench
     icon: Three-dimensional cube
+    theme_icon: draw-cuboid
   - name: Machines & Physics
     items:
     - name: Build Machines
@@ -366,9 +398,33 @@ categories:
         type: unresolved
         note: Windows only. Needs Wine or Bottles and a license check. Park.
     icon: Interlocking gears
+    theme_icon: applications-science
   icon: Colorful building blocks
+  theme_icon: applications-engineering
 - name: Games & Coding
   subfolders:
+  - name: Play Games
+    icon: Game controller
+    theme_icon: applications-games
+    items:
+    - name: Play Steam Games
+      app: Steam
+      icon: Steam logo and game controller
+      difficulty: Easy
+      description: Play your Steam games.
+      source:
+        type: desktop
+        id: steam
+      launcher_icon: steam
+    - name: Play Minecraft
+      app: Prism Launcher
+      icon: Pickaxe and block
+      difficulty: Easy
+      description: Start Minecraft worlds and mods.
+      source:
+        type: desktop
+        id: org.prismlauncher.PrismLauncher
+      launcher_icon: org.prismlauncher.PrismLauncher
   - name: Make Games
     items:
     - name: Make My Own Game
@@ -404,6 +460,7 @@ categories:
         type: flatpak
         id: org.godotengine.Godot
     icon: Game controller and pencil
+    theme_icon: applications-games
   - name: Learn Coding
     items:
     - name: Code a Turtle
@@ -414,7 +471,17 @@ categories:
       source:
         type: flatpak
         id: org.kde.kturtle
+    - name: Code Editor
+      app: Kate
+      icon: Pencil and code brackets
+      difficulty: Advanced
+      description: Write and edit programs and text files.
+      source:
+        type: desktop
+        id: org.kde.kate
+      launcher_icon: kate
     icon: Code brackets
+    theme_icon: applications-development
   - name: Interactive Stories
     items:
     - name: Make an Adventure
@@ -426,7 +493,9 @@ categories:
         type: flatpak
         id: org.twinery.Twine
     icon: Open book with branching arrows
+    theme_icon: x-office-document
   icon: Game controller
+  theme_icon: applications-games
 - name: Explore & Discover
   subfolders:
   - name: Space
@@ -450,6 +519,7 @@ categories:
         note: Not on Flathub (checked Dec 3). Fedora package to verify; layer in image only if it exists
           for F45.
     icon: Ringed planet
+    theme_icon: applications-science
   - name: Earth
     items:
     - name: Explore the World
@@ -460,7 +530,26 @@ categories:
       source:
         type: flatpak
         id: org.kde.marble
+    - name: Find a Place
+      app: Marble Maps
+      icon: Map pin
+      difficulty: Easy
+      description: Look up places and find your way on a map.
+      source:
+        type: desktop
+        id: org.kde.marble.maps
+      launcher_icon: org.kde.marble.maps
+    - name: Spin the Old Globe
+      app: Marble Behaim
+      icon: Antique globe
+      difficulty: Easy
+      description: Spin a virtual globe copied from a famous 1492 map.
+      source:
+        type: desktop
+        id: org.kde.marble.behaim
+      launcher_icon: org.kde.marble.behaim
     icon: Globe
+    theme_icon: map-globe
   - name: Learning Games
     items:
     - name: Brain Games
@@ -472,6 +561,7 @@ categories:
         type: flatpak
         id: org.kde.gcompris
     icon: Puzzle piece
+    theme_icon: applications-education
   - name: Typing
     items:
     - name: Typing Games
@@ -491,7 +581,22 @@ categories:
         type: flatpak
         id: no.bragefuglseth.Keypunch
     icon: Computer keyboard
+    theme_icon: input-keyboard
+  - name: The Web
+    icon: Globe with a cursor
+    theme_icon: applications-internet
+    items:
+    - name: Browse the Web
+      app: Firefox
+      icon: Fox around a globe
+      difficulty: Very Easy
+      description: Visit websites and look things up.
+      source:
+        type: desktop
+        id: org.mozilla.firefox
+      launcher_icon: org.mozilla.firefox
   icon: Compass
+  theme_icon: applications-education
 - name: Books & Writing
   subfolders:
   - name: Reading
@@ -520,7 +625,35 @@ categories:
       source:
         type: flatpak
         id: com.calibre_ebook.calibre
+    - name: Read PDFs
+      app: Okular
+      icon: Open book and page
+      difficulty: Very Easy
+      description: Open PDF files, books and documents.
+      source:
+        type: desktop
+        id: org.kde.okular
+      launcher_icon: org.kde.okular
+    - name: Open Any Ebook
+      app: Calibre E-book viewer
+      icon: Open book with a glow
+      difficulty: Easy
+      description: Read ebooks in almost any format.
+      source:
+        type: desktop
+        id: com.calibre_ebook.calibre.ebook-viewer
+      launcher_icon: com.calibre_ebook.calibre.ebook-viewer
+    - name: Edit an Ebook
+      app: Calibre E-book editor
+      icon: Book with a pencil
+      difficulty: Moderate
+      description: Fix and change the text inside an ebook.
+      source:
+        type: desktop
+        id: com.calibre_ebook.calibre.ebook-edit
+      launcher_icon: com.calibre_ebook.calibre.ebook-edit
     icon: Bookshelf
+    theme_icon: accessories-dictionary
   - name: Writing & Schoolwork
     items:
     - name: Write & Create
@@ -547,5 +680,212 @@ categories:
       source:
         type: flatpak
         id: com.github.xournalpp.xournalpp
+    - name: Write Documents
+      app: LibreOffice Writer
+      icon: Page with text lines
+      difficulty: Easy
+      description: Write letters, reports and stories.
+      source:
+        type: desktop
+        id: org.libreoffice.LibreOffice.writer
+      launcher_icon: org.libreoffice.LibreOffice.writer
+    - name: Make Spreadsheets
+      app: LibreOffice Calc
+      icon: Grid of cells
+      difficulty: Easy to Moderate
+      description: Sort numbers, make tables and charts.
+      source:
+        type: desktop
+        id: org.libreoffice.LibreOffice.calc
+      launcher_icon: org.libreoffice.LibreOffice.calc
+    - name: Make Presentations
+      app: LibreOffice Impress
+      icon: Slide with a pointer
+      difficulty: Easy
+      description: Build slideshows with pictures and text.
+      source:
+        type: desktop
+        id: org.libreoffice.LibreOffice.impress
+      launcher_icon: org.libreoffice.LibreOffice.impress
+    - name: Draw Diagrams
+      app: LibreOffice Draw
+      icon: Shapes joined by arrows
+      difficulty: Easy to Moderate
+      description: Draw diagrams, posters and flow charts.
+      source:
+        type: desktop
+        id: org.libreoffice.LibreOffice.draw
+      launcher_icon: org.libreoffice.LibreOffice.draw
+    - name: Write Math Formulas
+      app: LibreOffice Math
+      icon: Square root symbol
+      difficulty: Moderate
+      description: Type math formulas and equations.
+      source:
+        type: desktop
+        id: org.libreoffice.LibreOffice.math
+      launcher_icon: org.libreoffice.LibreOffice.math
+    - name: Make Databases
+      app: LibreOffice Base
+      icon: Stack of tables
+      difficulty: Advanced
+      description: Store and look up lists of information.
+      source:
+        type: desktop
+        id: org.libreoffice.LibreOffice.base
+      launcher_icon: org.libreoffice.LibreOffice.base
+    - name: Simple Notepad
+      app: KWrite
+      icon: Sticky note
+      difficulty: Very Easy
+      description: Type quick notes in plain text.
+      source:
+        type: desktop
+        id: org.kde.kwrite
+      launcher_icon: kwrite
     icon: Notebook and pencil
+    theme_icon: applications-office
   icon: Open book
+  theme_icon: accessories-dictionary
+- name: Handy Tools
+  icon: Toolbox
+  theme_icon: applications-utilities
+  subfolders:
+  - name: Files
+    icon: Folder with a magnifying glass
+    theme_icon: folder
+    items:
+    - name: My Files
+      app: Dolphin
+      icon: Folder
+      difficulty: Very Easy
+      description: Look at, copy and organize your files and folders.
+      source:
+        type: desktop
+        id: org.kde.dolphin
+      launcher_icon: org.kde.dolphin
+    - name: Find a File
+      app: KFind
+      icon: Magnifying glass over a page
+      difficulty: Easy
+      description: Search for a file by its name or what is inside it.
+      source:
+        type: desktop
+        id: org.kde.kfind
+      launcher_icon: kfind
+    - name: Open Zip Files
+      app: Ark
+      icon: Box with a zipper
+      difficulty: Easy
+      description: Pack files into a zip or open one.
+      source:
+        type: desktop
+        id: org.kde.ark
+      launcher_icon: ark
+  - name: Everyday Helpers
+    icon: Hand holding a wrench
+    theme_icon: preferences-other
+    items:
+    - name: Calculator
+      app: KCalc
+      icon: Calculator
+      difficulty: Very Easy
+      description: Add, subtract and do harder math.
+      source:
+        type: desktop
+        id: org.kde.kcalc
+      launcher_icon: org.kde.kcalc
+    - name: Pick an Emoji
+      app: Emoji Selector
+      icon: Smiley face
+      difficulty: Very Easy
+      description: Find an emoji and paste it anywhere.
+      source:
+        type: desktop
+        id: org.kde.plasma.emojier
+      launcher_icon: preferences-desktop-emoticons
+    - name: Take a Screenshot
+      app: Spectacle
+      icon: Camera frame around a screen
+      difficulty: Easy
+      description: Take a picture of your screen.
+      source:
+        type: desktop
+        id: org.kde.spectacle
+      launcher_icon: spectacle
+system_administration:
+  name: System Administration
+  icon: Wrench and gear
+  theme_icon: preferences-system
+  description: Tools for grown-ups. Settings, updates, disks, remote access and anything new.
+  subfolders:
+  - name: Settings and Rules
+    theme_icon: preferences-system
+    description: Change how the computer and screen time work.
+    ids:
+    - systemsettings
+    - kdesystemsettings
+    - timekpr-admin
+    - timekpr-admin-su
+    - firewall-config
+    - org.kde.kwalletmanager
+    - input-remapper-gtk
+    - cardwire-gui
+    - com.gerbilsoft.rom-properties.rp-config
+    - org.kde.kmenuedit
+  - name: Updates and Software
+    theme_icon: system-software-update
+    description: Update and manage apps and the system.
+    ids:
+    - io.github.rfrench3.bazzite-updater
+    - io.github.kolunmi.Bazaar
+    - io.github.flattool.Warehouse
+    - com.github.tchx84.Flatseal
+    - bbrew
+    - io.github.ublue_os.yafti_gtk
+    - org.gnome.Firmware
+    - webapp-manager
+    - io.github.DenysMb.Kontainer
+  - name: Disks and Monitoring
+    theme_icon: drive-harddisk
+    description: Check disks, logs and how the computer is doing.
+    ids:
+    - btrfs-assistant
+    - org.gnome.DiskUtility
+    - org.kde.filelight
+    - org.kde.plasma-systemmonitor
+    - org.kde.kjournaldbrowser
+    - org.kde.kinfocenter
+    - org.kde.kdebugsettings
+  - name: Remote and Network
+    theme_icon: preferences-system-network
+    description: Connect to and share other computers.
+    ids:
+    - org.kde.krdc
+    - org.kde.krfb
+    - org.kde.kdeconnect.app
+    - org.kde.kdeconnect.nonplasma
+    - org.kde.kdeconnect.sms
+  - name: Game Tools
+    theme_icon: applications-games
+    description: Game launchers and compatibility tools.
+    ids:
+    - net.lutris.Lutris
+    - com.vysp3r.ProtonPlus
+    - com.github.Matoking.protontricks
+    - bazzite-steam-bpm
+    - Waydroid
+    - waydroid-container-restart
+  - name: Terminal and Help
+    theme_icon: utilities-terminal
+    description: Command line and documentation.
+    ids:
+    - org.kde.konsole
+    - bazzite-documentation
+    - org.kde.khelpcenter
+    - discourse
+    - com.calibre_ebook.calibre.lrfviewer
+  catch_all:
+    name: More
+    theme_icon: applications-other
+    description: Anything new or not sorted yet lands here, never in the kids' folders.

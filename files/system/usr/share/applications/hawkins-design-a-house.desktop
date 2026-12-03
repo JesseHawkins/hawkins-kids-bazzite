@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Design a House
+GenericName=Sweet Home 3D
+Comment=Design and furnish bedrooms, houses and other buildings.
+Exec=flatpak run com.sweethome3d.Sweethome3d
+Icon=com.sweethome3d.Sweethome3d
+Terminal=false
+StartupNotify=true
+Categories=X-Hawkins-Kids;
+Keywords=Sweet Home 3D;Easy to Moderate;
+X-Hawkins-Difficulty=Easy to Moderate

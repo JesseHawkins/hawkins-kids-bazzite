@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Take a Screenshot
+GenericName=Spectacle
+Comment=Take a picture of your screen.
+Exec=gtk-launch org.kde.spectacle
+Icon=spectacle
+Terminal=false
+StartupNotify=true
+Categories=X-Hawkins-Kids;
+Keywords=Spectacle;Easy;
+X-Hawkins-Difficulty=Easy

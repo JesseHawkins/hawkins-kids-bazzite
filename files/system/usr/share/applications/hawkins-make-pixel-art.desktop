@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Make Pixel Art
+GenericName=Pixelorama
+Comment=Create pixel art, game characters and animated sprites.
+Exec=flatpak run com.orama_interactive.Pixelorama
+Icon=com.orama_interactive.Pixelorama
+Terminal=false
+StartupNotify=true
+Categories=X-Hawkins-Kids;
+Keywords=Pixelorama;Easy;
+X-Hawkins-Difficulty=Easy

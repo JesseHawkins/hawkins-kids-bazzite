@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Make Presentations
+GenericName=LibreOffice Impress
+Comment=Build slideshows with pictures and text.
+Exec=gtk-launch org.libreoffice.LibreOffice.impress
+Icon=org.libreoffice.LibreOffice.impress
+Terminal=false
+StartupNotify=true
+Categories=X-Hawkins-Kids;
+Keywords=LibreOffice Impress;Easy;
+X-Hawkins-Difficulty=Easy

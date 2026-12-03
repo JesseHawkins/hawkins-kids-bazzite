@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Make Beats
+GenericName=Drum Machine
+Comment=Click squares to create repeating beats and rhythms.
+Exec=flatpak run io.github.revisto.drum-machine
+Icon=io.github.revisto.drum-machine
+Terminal=false
+StartupNotify=true
+Categories=X-Hawkins-Kids;
+Keywords=Drum Machine;Very Easy;
+X-Hawkins-Difficulty=Very Easy

@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Read a Book
+GenericName=Foliate
+Comment=Read ebooks using a comfortable, uncluttered interface.
+Exec=flatpak run com.github.johnfactotum.Foliate
+Icon=com.github.johnfactotum.Foliate
+Terminal=false
+StartupNotify=true
+Categories=X-Hawkins-Kids;
+Keywords=Foliate;Very Easy;
+X-Hawkins-Difficulty=Very Easy

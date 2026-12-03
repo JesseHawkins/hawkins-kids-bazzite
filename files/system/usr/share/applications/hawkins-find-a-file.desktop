@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Find a File
+GenericName=KFind
+Comment=Search for a file by its name or what is inside it.
+Exec=gtk-launch org.kde.kfind
+Icon=kfind
+Terminal=false
+StartupNotify=true
+Categories=X-Hawkins-Kids;
+Keywords=KFind;Easy;
+X-Hawkins-Difficulty=Easy

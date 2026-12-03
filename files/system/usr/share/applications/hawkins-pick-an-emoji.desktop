@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Pick an Emoji
+GenericName=Emoji Selector
+Comment=Find an emoji and paste it anywhere.
+Exec=gtk-launch org.kde.plasma.emojier
+Icon=preferences-desktop-emoticons
+Terminal=false
+StartupNotify=true
+Categories=X-Hawkins-Kids;
+Keywords=Emoji Selector;Very Easy;
+X-Hawkins-Difficulty=Very Easy

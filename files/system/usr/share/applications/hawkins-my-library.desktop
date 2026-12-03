@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=My Library
+GenericName=Calibre
+Comment=Build, organize and manage a personal ebook library.
+Exec=flatpak run com.calibre_ebook.calibre
+Icon=com.calibre_ebook.calibre
+Terminal=false
+StartupNotify=true
+Categories=X-Hawkins-Kids;
+Keywords=Calibre;Easy to Moderate;
+X-Hawkins-Difficulty=Easy to Moderate

@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Game Studio
+GenericName=Godot
+Comment=Develop fully featured 2D and 3D video games.
+Exec=flatpak run org.godotengine.Godot
+Icon=org.godotengine.Godot
+Terminal=false
+StartupNotify=true
+Categories=X-Hawkins-Kids;
+Keywords=Godot;Advanced;
+X-Hawkins-Difficulty=Advanced

@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Build Minecraft Models
+GenericName=Blockbench
+Comment=Create Minecraft-style characters, creatures and 3D objects.
+Exec=flatpak run net.blockbench.Blockbench
+Icon=net.blockbench.Blockbench
+Terminal=false
+StartupNotify=true
+Categories=X-Hawkins-Kids;
+Keywords=Blockbench;Easy to Moderate;
+X-Hawkins-Difficulty=Easy to Moderate
