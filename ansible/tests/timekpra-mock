@@ -1,0 +1,38 @@
+#!/usr/bin/env python3
+# Mock timekpra. State in $TK_STATE; also writes the saved-file format to
+# $TK_DIR/timekpr.<user>.conf. Reproduces 0.5.11 bug: --userinfo shows
+# PLAYTIME_* booleans as False.
+import json, os, sys
+st = os.environ["TK_STATE"]; d = json.load(open(st))
+open(st + ".log", "a").write(" ".join(sys.argv[1:]) + "\n")
+a = sys.argv[1:]; flag, user = a[0], a[1]
+BUG = {"PLAYTIME_ENABLED", "PLAYTIME_LIMIT_OVERRIDE_ENABLED", "PLAYTIME_UNACCOUNTED_INTERVALS_ENABLED"}
+def save():
+    json.dump(d, open(st, "w"))
+    with open(f'{os.environ["TK_DIR"]}/timekpr.{user}.conf', "w") as f:
+        f.write(f"[{user}]\n# comment = not a key\n")
+        for k, v in d.items():
+            if k == "PLAYTIME_ACTIVITIES":
+                f.write("##PLAYTIME_ACTIVITIES## Do NOT remove or alter this line!\n")
+                for i, x in enumerate([x for x in v.split(";") if x], 1):
+                    f.write(f"PLAYTIME_ACTIVITY_{i:03d} = {x}\n")
+            elif not k.startswith(("TIME_", "ACTUAL_")):
+                f.write(f"{k} = {v}\n")
+if flag == "--userinfo":
+    print(f"# Configuration for user {user}:")
+    for k, v in d.items():
+        print(f"{k}: {'False' if k in BUG else v}")
+    sys.exit(0)
+B = lambda v: {"true": "True", "false": "False"}[v]
+m = {"--setalloweddays": "ALLOWED_WEEKDAYS", "--settimelimits": "LIMITS_PER_WEEKDAYS",
+     "--settrackinactive": ("TRACK_INACTIVE", B), "--sethidetrayicon": ("HIDE_TRAY_ICON", B),
+     "--setlockouttype": "LOCKOUT_TYPE", "--setplaytimeenabled": ("PLAYTIME_ENABLED", B),
+     "--setplaytimelimitoverride": ("PLAYTIME_LIMIT_OVERRIDE_ENABLED", B),
+     "--setplaytimeunaccountedintervalsflag": ("PLAYTIME_UNACCOUNTED_INTERVALS_ENABLED", B),
+     "--setplaytimealloweddays": "PLAYTIME_ALLOWED_WEEKDAYS", "--setplaytimelimits": "PLAYTIME_LIMITS_PER_WEEKDAYS",
+     "--setplaytimeactivities": "PLAYTIME_ACTIVITIES"}
+if flag == "--setallowedhours":
+    d[f"ALLOWED_HOURS_{a[2]}"] = a[3]
+else:
+    t = m[flag]; k, f = (t, str) if isinstance(t, str) else t; d[k] = f(a[2])
+save()

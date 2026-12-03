@@ -1,0 +1,160 @@
+# Kids' Linux PCs: plan
+
+Three identical HP ProDesk 600 G3 SFF desktops (board 82B4, BIOS P07 02.47, read from
+firmware, not the case label) run Bazzite KDE from a custom BlueBuild image. Goal: works
+for the kids, stays patched, needs no daily admin.
+
+This file is the source of truth for design and decisions. Open work lives in
+[GitHub issues and milestones](https://github.com/JesseHawkins/hawkins-kids-bazzite/milestones).
+It replaces the "Kids Linux PCs: Plan of Attack" Claude Doc (frozen Dec 2, 2026).
+
+## How it works
+
+| Layer | What goes there | How it changes |
+| --- | --- | --- |
+| Image (`recipes/`, `files/`) | OS, system packages and services, defaults, lock-downs, Flatpak list, timers | Commit, green build, `admin/kidpc-sync.sh` (or Bazzite's own daily update) |
+| Ansible (`ansible/`) | Per-PC and per-kid settings: Timekpr limits, KRdp, accounts, secrets, one-off fixes | `ansible-playbook` from homelab |
+| By hand, per PC | BIOS, account icons, wallpaper, Night Color, brightness, Steam logins | Recorded in this file |
+| Never in the repo (public) | Passwords, private keys, tokens | Ansible Vault or prompts |
+
+The image is rebuilt on every push (except `**.md`, `admin/**`, `ansible/**`) and nightly at
+06:00 UTC to pick up upstream Bazzite. Each PC follows `ghcr.io/jessehawkins/hawkins-kids-bazzite:latest`
+(signed). `rpm-ostree upgrade` stages the new build; it takes effect at reboot; the previous
+deployment is kept for rollback.
+
+**ostree rule (learned Dec 2):** a package's files under `/var` and groups made by its `%post`
+reach a PC only on a fresh install. For such packages, ship a factory copy under
+`/usr/share/factory` restored by `tmpfiles.d` (`C`), and groups via `sysusers.d`. See
+`files/scripts/timekpr-ostree.sh`.
+
+**/etc rule:** an image update replaces a file in `/etc` only if it is unchanged locally. For
+config a daemon rewrites (for example `/etc/timekpr/timekpr.conf`), manage it with Ansible.
+
+## Admin routine
+
+Image change:
+
+1. Branch, commit, open a PR. The PR build must be green.
+2. Merge to `main`, wait for the green build.
+3. From homelab: `bash admin/kidpc-sync.sh` (or one PC: `bash admin/kidpc-sync.sh kidpc-leo`).
+4. Expected summary: `All PCs in lockstep with the latest image.`
+
+The sync script reboots any PC that received an update, which logs the kid out.
+
+Per-PC change: `cd ansible && ansible-playbook <playbook>.yml --check -l kidpc-leo`, then without
+`--check`, then all PCs. A second run must report `changed=0`.
+
+| Tool | Use when | What it does |
+| --- | --- | --- |
+| `admin/kidpc-sync.sh` | After every green build | Pulls latest image, reboots only updated PCs, confirms new version booted. Re-runnable |
+| `admin/kidpc-rebase.sh` | New or rebuilt PC on stock Bazzite | Stock to unverified to signed, rebooting as needed. Re-runnable |
+| `admin/kidpc-wake.sh` | A PC is off | Wake-on-LAN with each PC's MAC |
+| `provision-kidpcs.sh` (not in repo) | New or rebuilt PC, after rebase | Kid password, guest account, kid out of wheel, Homebrew to jesse, homes 700. Holds passwords: fill in, run, `shred -u`. To be replaced by Ansible |
+| `ansible/timekpr.yml` | Limits change | Timekpr global settings and each kid's limits; reads, changes only differences, verifies |
+
+Scripts run from homelab as `jesse`, not with sudo; each asks for the sudo password once.
+
+Rebuild order for one PC: stock Bazzite with `jesse` as first account, `kidpc-rebase.sh`,
+`provision-kidpcs.sh`, remote desktop (below), Ansible playbooks, restore home from the NAS.
+
+## Decisions
+
+| Area | Decision |
+| --- | --- |
+| Distro | Bazzite KDE desktop (Fedora Atomic), currently Fedora 45, Python 3.15 |
+| Image | Custom BlueBuild image, public on ghcr.io, no secrets baked in |
+| Per-PC config | Ansible (`ansible-core` 2.22 from Fedora) from homelab over SSH |
+| Firmware | Latest BIOS, UEFI only, Secure Boot on, BIOS password, USB and network boot off |
+| Disks | 512 GB NVMe holds everything. HDD: local backups and overflow Steam library |
+| Encryption | None |
+| Accounts | `jesse` admin (wheel), one standard account per kid on their own PC, `guest` on every PC (reset on logout: planned) |
+| Installs | Admin only. Steam game installs allowed |
+| Steam | Steam Families. One guest Steam account in the 6th slot. Visiting adults use their own login |
+| Steam downloads | LanCache on the NAS plus Steam Local Network Game Transfers |
+| Filtering | Homelab DNS filtering, per-client schedules, always-allowed school list. Browser DoH off by policy |
+| Screen time | Timekpr-nExT 0.5.11 (johanh COPR, pinned). PlayTime **override** mode: only game time counts; homework free inside allowed hours. Lockout: **lock**. `jesse` excluded |
+| Tracking | ActivityWatch with force-installed browser extension, into Grafana |
+| Monitoring | Central dashboard (Uptime Kuma or Grafana). Alerts via ntfy or email |
+| Updates | Automatic. Image rebuilt daily |
+| Reboots | Nightly 3 AM with Wake-on-LAN; postpone once if in use, alert, force next night |
+| Backups | Restic nightly to NAS, second copy on local HDD |
+| Remote access | SSH: `jesse` only, key only, root off (in image; key at `/usr/share/hawkins/ssh/jesse.pub`). KRdp per kid, viewed with Remmina. PCs never sleep; screen locks after 5 min |
+| Minecraft | Java via Prism Launcher. Homelab Java server with Geyser and Floodgate, whitelist on |
+| Printing | Existing driverless network printer and scanner |
+
+## Status
+
+- **Dec 1:** Section 1 (baseline) complete. All three PCs boot the signed image; accounts,
+  BIOS lockdown, Steam (Portal 2 verified), KRdp, no sleep, WOL, SSH lockdown verified.
+  Set by hand per PC: account icons, wallpaper, Night Color sunset/sunrise, brightness 70%,
+  admin full name Jesse Hawkins.
+- **Dec 2:** Timekpr-nExT 0.5.11 in the image with ostree fixes; daemon running on kidpc-leo.
+  Ansible playbook applied to kidpc-leo: hours, lock, game limits, activities live.
+  Open: `--getuserinfo` vs saved-file mismatch (#2), finish leo (#3), game mask and lockout tests (#4, #5), rollout to ruby and juno (#9).
+
+## Lessons from the build
+
+- The first account created at install gets `wheel` and owns Homebrew. Create `jesse` first.
+- The cosign key must have no password, or the build fails with `decrypt: encrypted: decryption failed`.
+- `timekpr-next` is not in Fedora's repos; it comes from COPR `johanh/timekpr-next`.
+- BlueBuild `dnf` module `cleanup: true` only disables a COPR repo; delete the file in a script.
+- `timekpra --getuserinfo` (0.5.11 on Python 3.15) shows `PLAYTIME_ENABLED`,
+  `PLAYTIME_LIMIT_OVERRIDE_ENABLED` and `PLAYTIME_UNACCOUNTED_INTERVALS_ENABLED` as `False`
+  while the saved file `/var/lib/timekpr/config/timekpr.<user>.conf` and the daemon log have
+  the real values. Cause not yet found. The playbook trusts the saved file.
+- Read hardware and state from the system, not labels or assumptions.
+
+## Remote desktop (KRdp), per kid, per PC
+
+Works only while the kid is logged in **and** a monitor (or dummy plug) is attached. The
+approval must exist before KRdp starts; if it was running, log the kid out and in.
+
+1. Sleep is blocked and the screen locks after 5 minutes (both in the image). Verify sleep is
+   blocked; expected `s "no"`:
+   `busctl call org.freedesktop.login1 /org/freedesktop/login1 org.freedesktop.login1.Manager CanSuspend`
+2. Open the port: `sudo firewall-cmd --permanent --add-port=3389/tcp && sudo firewall-cmd --reload`
+3. With the kid logged in, pre-approve (prints nothing on success):
+   `sudo machinectl shell KIDNAME@ /usr/bin/flatpak permission-set kde-authorized remote-desktop "" yes`
+4. Verify: `sudo ls -l /var/home/KIDNAME/.local/share/flatpak/db/kde-authorized` (323 bytes, owned by the kid).
+5. As the kid: System Settings, Remote Desktop: enable, add username and password, tick Autostart.
+6. Check: `ss -tln | grep 3389`. Connect from homelab with Remmina (RDP, server `kidpc-NAME`).
+
+Troubleshooting:
+
+- Connects then drops in about 20 ms: `sudo journalctl -b --since "-5 min" | grep -i krdp`.
+- `Could not start screencast session, error code 2`: approval missing or KRdp started first.
+- Dropped after idle: the PC slept; check the sleep config.
+- `pam_unix ... setuid failed`: harmless.
+- `flatpak permission-show` through `machinectl shell` prints nothing even when set; check the db file.
+
+## Notes: terminal pins (parked)
+
+Hiding the Konsole menu entry does not remove its pins. Parked until the final start menu and
+taskbar layout is set. Drafts (tested offline only) in `admin/drafts/`.
+
+| Pin | Default for new profiles (in /usr) | Per-user copy |
+| --- | --- | --- |
+| Taskbar | `/usr/share/plasma/layout-templates/org.kde.plasma.desktop.defaultPanel/contents/layout.js`. `bazzite-pins.js` only fills an empty taskbar, once per user | `launchers=` in `~/.config/plasma-org.kde.plasma.desktop-appletsrc` |
+| Start menu Favorites | `/usr/share/kde-settings/kde-profile/default/xdg/kicker-extra-favoritesrc` | `ResourceLink` rows in `~/.local/share/kactivitymanagerd/resources/database`, plus `ordering=` in `~/.config/kactivitymanagerd-statsrc` |
+
+Leo's profile has `test-backup/` and `working-backup/` copies of the activity database from an
+earlier attempt. Konsole was launched from Leo's start menu on Nov 30 at 5:10 PM.
+
+## Notes: Timekpr-nExT
+
+- Maintained upstream (0.5.11, Oct 17 2026), single maintainer, KDE Wayland supported.
+  Alternatives checked: LiFE Parental Control (beta, poor fit for an immutable image), GNOME 50
+  screen time (GNOME only), limit-computer-time (no per-game limits).
+- Needs 0.5.9+ (older crashes on Python 3.14+).
+- Daemon `timekpr.service`; tray client `timekprc` (autostart); admin CLI `timekpra`.
+  Global config `/etc/timekpr/timekpr.conf`; per-user `/var/lib/timekpr/config/`, usage `/var/lib/timekpr/work/`.
+- KDE counts a locked screen as inactive; the 5-minute autolock caps idle counting.
+- Game masks (enhanced monitor, full command line): Steam games run under
+  `reaper SteamLaunch AppId=<id> -- <game>`; Prism and Lutris masks are unverified.
+
+## Recovery
+
+1. Install stock Bazzite from USB (temporarily re-enable USB boot).
+2. `admin/kidpc-rebase.sh`.
+3. Ansible playbooks.
+4. Restore the kid's home folder from the NAS.
