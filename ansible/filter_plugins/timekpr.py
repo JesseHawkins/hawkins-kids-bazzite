@@ -3,8 +3,11 @@
 tk_parse:      `timekpra --userinfo` output ("KEY: value" lines).
 tk_parse_conf: the saved user file /var/lib/timekpr/config/timekpr.<user>.conf
                ("KEY = value" lines; activities as PLAYTIME_ACTIVITY_NNN).
-`timekpra --userinfo` in 0.5.11 misreports the PLAYTIME_* booleans (shows
-False while the saved file and daemon have True), so the file wins.
+`timekpra --userinfo` in 0.5.11 prints the PLAYTIME_* booleans as False even
+when they are True. Cause (read from the installed code, issue #2): the server
+sends them over dbus as dbus.Boolean, and the client tests
+str(value).lower() == "true" (client/admin/adminprocessor.py:407). The string
+of dbus.Boolean(True) is "1", so the test fails. The saved file wins.
 """
 import re
 
