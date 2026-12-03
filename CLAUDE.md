@@ -50,7 +50,11 @@ on their next daily update even without `kidpc-sync.sh`. Treat `main` as product
 1. One branch per issue: `<issue>-<short-slug>` (for example `2-getuserinfo-mismatch`).
 2. Small commits; message says what and why. Reference the issue (`Refs #2`).
 3. Push and open a PR with `Closes #N`. For image changes, the PR build must be green.
-4. **Jesse merges.** Do not merge or push to `main` yourself.
+4. **Merge rule (Dec 3, Jesse's OK):** `main` is protected (PR plus green build; admins can bypass).
+   Claude may merge a PR with `gh pr merge N --merge` only when ALL hold: the build check is green,
+   the PR touches only `docs/`, `ansible/`, `catalog/`, `admin/` or `CLAUDE.md`, and it is not a
+   rule change that widens Claude's own permissions (Jesse merges those). Anything under
+   `recipes/` or `files/`: Jesse merges. Never push to `main` directly.
 5. After merge: image changes go to kidpc-leo first (`bash admin/kidpc-sync.sh kidpc-leo`, with Jesse's OK).
 6. Update `docs/plan.md` (Status, Decisions, Lessons) in the same PR when behavior or a decision changes.
 
