@@ -101,7 +101,13 @@ Rebuild order for one PC: stock Bazzite with `jesse` as first account, `kidpc-re
 - `timekpra --getuserinfo` (0.5.11 on Python 3.15) shows `PLAYTIME_ENABLED`,
   `PLAYTIME_LIMIT_OVERRIDE_ENABLED` and `PLAYTIME_UNACCOUNTED_INTERVALS_ENABLED` as `False`
   while the saved file `/var/lib/timekpr/config/timekpr.<user>.conf` and the daemon log have
-  the real values. Cause not yet found. The playbook trusts the saved file.
+  the real values. Cause (#2, from the installed code on leo): the server sends the values as
+  `dbus.Boolean`; the client tests `str(value).lower() == "true"`
+  (`client/admin/adminprocessor.py:407`); `str(dbus.Boolean(True))` is `"1"`, so it prints
+  `False`. Shown on leo with python3-dbus 1.5.1 and Python 3.15.2. Not yet run against a live
+  `--getuserinfo` with a `False` value, and not checked on other Python versions. The
+  display is wrong; the daemon and saved file are right. TRACK_INACTIVE and HIDE_TRAY_ICON
+  use the same code, so expect the same display error. The playbook trusts the saved file.
 - Read hardware and state from the system, not labels or assumptions.
 
 ## Remote desktop (KRdp), per kid, per PC

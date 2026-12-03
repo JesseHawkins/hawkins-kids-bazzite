@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Mock timekpra. State in $TK_STATE; also writes the saved-file format to
-# $TK_DIR/timekpr.<user>.conf. Reproduces 0.5.11 bug: --userinfo shows
-# PLAYTIME_* booleans as False.
+# $TK_DIR/timekpr.<user>.conf. Reproduces 0.5.11 behavior (issue #2): --userinfo
+# prints PLAYTIME_* booleans as False (str(dbus.Boolean(True)) is "1").
 import json, os, sys
 st = os.environ["TK_STATE"]; d = json.load(open(st))
 open(st + ".log", "a").write(" ".join(sys.argv[1:]) + "\n")
