@@ -12,7 +12,7 @@ categories:
       app: Tux Paint
       icon: Paintbrush and rainbow
       difficulty: Very Easy
-      description: Paint with stamps, special effects, sounds and silly brushes.
+      description: Paint with stamps and silly brushes.
       source:
         type: flatpak
         id: org.tuxpaint.Tuxpaint
@@ -20,7 +20,7 @@ categories:
       app: Pinta
       icon: Paintbrush and canvas
       difficulty: Easy
-      description: Draw, paint, manipulate photos, add text and effects.
+      description: Draw, paint and add text and effects.
       source:
         type: flatpak
         id: com.github.PintaProject.Pinta
@@ -28,7 +28,7 @@ categories:
       app: MyPaint
       icon: Pencil and squiggly line
       difficulty: Easy
-      description: Freehand drawing on an unlimited canvas.
+      description: Sketch on a canvas that never ends.
       source:
         type: flatpak
         id: org.mypaint.MyPaint
@@ -36,7 +36,7 @@ categories:
       app: Krita
       icon: Paintbrush and color wheel
       difficulty: Moderate
-      description: Create digital paintings, illustrations and comics.
+      description: Paint and make comics like a pro.
       source:
         type: flatpak
         id: org.kde.krita
@@ -48,7 +48,7 @@ categories:
       app: Pixelorama
       icon: Pixelated heart
       difficulty: Easy
-      description: Create pixel art, game characters and animated sprites.
+      description: Make pixel art and tiny animated heroes.
       source:
         type: flatpak
         id: com.orama_interactive.Pixelorama
@@ -56,7 +56,7 @@ categories:
       app: Inkscape
       icon: Pen tip and geometric shapes
       difficulty: Moderate
-      description: Design logos, stickers, posters and vector artwork.
+      description: Design logos, stickers and posters.
       source:
         type: flatpak
         id: org.inkscape.Inkscape
@@ -68,7 +68,7 @@ categories:
       app: GIMP
       icon: Photograph and paintbrush
       difficulty: Advanced
-      description: Manipulate photographs, make memes and create composite images.
+      description: Fix photos and make memes.
       source:
         type: flatpak
         id: org.gimp.GIMP
@@ -84,7 +84,7 @@ categories:
       app: Kamoso
       icon: Camera
       difficulty: Very Easy
-      description: Quickly take webcam pictures and record videos.
+      description: Snap webcam photos and videos.
       source:
         type: flatpak
         id: org.kde.kamoso
@@ -92,7 +92,7 @@ categories:
       app: Webcamoid
       icon: Camera with a silly face
       difficulty: Easy
-      description: Take silly pictures and videos with real-time webcam effects.
+      description: Silly webcam photos with live effects.
       source:
         type: flatpak
         id: io.github.webcamoid.Webcamoid
@@ -100,7 +100,7 @@ categories:
       app: Gwenview
       icon: Stack of photographs
       difficulty: Very Easy
-      description: Browse, crop, rotate and view photographs.
+      description: Look at, turn and crop your photos.
       source:
         type: flatpak
         id: org.kde.gwenview
@@ -112,7 +112,7 @@ categories:
       app: OpenShot
       icon: Movie clapperboard
       difficulty: Easy
-      description: Combine video clips, music, transitions, titles and effects.
+      description: Join clips, music and titles into a movie.
       source:
         type: flatpak
         id: org.openshot.OpenShot
@@ -120,7 +120,7 @@ categories:
       app: Kdenlive
       icon: Filmstrip and editing timeline
       difficulty: Moderate
-      description: Produce sophisticated videos with multiple tracks and effects.
+      description: Edit big videos with many tracks.
       source:
         type: flatpak
         id: org.kde.kdenlive
@@ -128,7 +128,7 @@ categories:
       app: Shotcut
       icon: Filmstrip and magic wand
       difficulty: Moderate
-      description: Edit videos using filters, transitions and special effects.
+      description: Add filters and effects to videos.
       source:
         type: flatpak
         id: org.shotcut.Shotcut
@@ -140,7 +140,7 @@ categories:
       app: OBS Studio
       icon: Monitor with recording button
       difficulty: Moderate
-      description: Record gameplay, make videos and overlay webcam footage.
+      description: Record your screen and your webcam.
       source:
         type: flatpak
         id: com.obsproject.Studio
@@ -152,7 +152,7 @@ categories:
       app: VLC
       icon: Television with play button
       difficulty: Very Easy
-      description: Play movies, music and virtually any audio or video file.
+      description: Play almost any video or music file.
       source:
         type: flatpak
         id: org.videolan.VLC
@@ -160,7 +160,7 @@ categories:
       app: Haruna
       icon: Play button on a screen
       difficulty: Very Easy
-      description: Play video files with a clean, simple player.
+      description: Play videos with a clean, simple player.
       source:
         type: desktop
         id: org.kde.haruna
@@ -177,7 +177,7 @@ categories:
       app: Elisa
       icon: Headphones and music note
       difficulty: Very Easy
-      description: Browse and play a local music collection.
+      description: Play the music on this computer.
       source:
         type: flatpak
         id: org.kde.elisa
@@ -189,7 +189,7 @@ categories:
       app: Drum Machine
       icon: Colorful drum pad grid
       difficulty: Very Easy
-      description: Click squares to create repeating beats and rhythms.
+      description: Click squares to build a beat.
       source:
         type: flatpak
         id: io.github.revisto.drum-machine
@@ -197,7 +197,7 @@ categories:
       app: Hydrogen
       icon: Drum kit
       difficulty: Easy
-      description: Build drum patterns and percussion tracks.
+      description: Build drum patterns and rhythms.
       source:
         type: flatpak
         id: org.hydrogenmusic.Hydrogen
@@ -205,7 +205,7 @@ categories:
       app: Incredibox
       icon: Singing cartoon faces
       difficulty: Very Easy
-      description: Create music by arranging beatboxing characters.
+      description: Mix beatbox characters into a song.
       source:
         type: web
         url: https://www.incredibox.com
@@ -217,7 +217,7 @@ categories:
       app: Chrome Music Lab
       icon: Colorful musical notes
       difficulty: Very Easy
-      description: Explore music through interactive experiments and activities.
+      description: Try music experiments and games.
       source:
         type: web
         url: https://musiclab.chromeexperiments.com
@@ -225,7 +225,7 @@ categories:
       app: Virtual MIDI Piano Keyboard
       icon: Piano keys
       difficulty: Easy
-      description: Use the computer keyboard as a musical instrument.
+      description: Play notes with your computer keyboard.
       source:
         type: flatpak
         id: net.sourceforge.VMPK
@@ -233,7 +233,7 @@ categories:
       app: Virtual Piano
       icon: Grand piano
       difficulty: Easy
-      description: Play piano using the computer keyboard.
+      description: Play a piano with your keys.
       source:
         type: web
         url: https://virtualpiano.net
@@ -241,7 +241,7 @@ categories:
       app: BeepBox
       icon: Pixelated musical note
       difficulty: Easy
-      description: Create video game music using a visual music sequencer.
+      description: Compose video game tunes.
       source:
         type: web
         url: https://www.beepbox.co
@@ -249,7 +249,7 @@ categories:
       app: LMMS
       icon: Synthesizer and music tracks
       difficulty: Moderate
-      description: Compose electronic music using instruments, loops and samples.
+      description: Make songs with beats and instruments.
       source:
         type: flatpak
         id: io.lmms.LMMS
@@ -257,7 +257,7 @@ categories:
       app: MuseScore
       icon: Sheet music
       difficulty: Moderate
-      description: Write sheet music and hear it played back.
+      description: Write sheet music and hear it play.
       source:
         type: flatpak
         id: org.musescore.MuseScore
@@ -265,7 +265,7 @@ categories:
       app: Sonic Pi
       icon: Musical note and code brackets
       difficulty: Moderate
-      description: Make music by writing simple programming instructions.
+      description: Make music by writing simple code.
       source:
         type: flatpak
         id: net.sonic_pi.SonicPi
@@ -277,7 +277,7 @@ categories:
       app: Audacity
       icon: Microphone and sound wave
       difficulty: Easy
-      description: Record voices, make sound effects and change pitch.
+      description: Record voices and change the sound.
       source:
         type: flatpak
         id: org.audacityteam.Audacity
@@ -289,7 +289,7 @@ categories:
       app: Patatap
       icon: Colorful circles and keyboard
       difficulty: Very Easy
-      description: Create sounds and animations by pressing keyboard keys.
+      description: Press keys for sounds and colors.
       source:
         type: web
         url: https://patatap.com
@@ -297,7 +297,7 @@ categories:
       app: Typatone
       icon: Letters and musical notes
       difficulty: Very Easy
-      description: Turn typed words and sentences into music.
+      description: Type words and hear them as music.
       source:
         type: web
         url: https://typatone.com
@@ -309,7 +309,7 @@ categories:
       app: Mixxx
       icon: Two turntables
       difficulty: Moderate
-      description: Mix songs, create transitions and scratch virtual records.
+      description: Mix songs and scratch records.
       source:
         type: flatpak
         id: org.mixxx.Mixxx
@@ -325,7 +325,7 @@ categories:
       app: Pencil2D
       icon: Animated stick figure
       difficulty: Easy
-      description: Draw frame-by-frame cartoons and animated stories.
+      description: Draw cartoons frame by frame.
       source:
         type: flatpak
         id: org.pencil2d.Pencil2D
@@ -337,7 +337,7 @@ categories:
       app: Blender
       icon: 3D character and movie camera
       difficulty: Advanced
-      description: Create 3D models, animated movies and rendered scenes.
+      description: Make 3D models and animated movies.
       source:
         type: flatpak
         id: org.blender.Blender
@@ -353,7 +353,7 @@ categories:
       app: LeoCAD
       icon: Colorful LEGO-style bricks
       difficulty: Easy to Moderate
-      description: Build virtual creations using LEGO-style bricks.
+      description: Build with virtual LEGO-style bricks.
       source:
         type: flatpak
         id: org.leocad.LeoCAD
@@ -361,7 +361,7 @@ categories:
       app: Sweet Home 3D
       icon: House with furniture
       difficulty: Easy to Moderate
-      description: Design and furnish bedrooms, houses and other buildings.
+      description: Design and furnish a house.
       source:
         type: flatpak
         id: com.sweethome3d.Sweethome3d
@@ -373,7 +373,7 @@ categories:
       app: Tinkercad
       icon: Cube, cylinder and sphere
       difficulty: Easy
-      description: Create 3D models using simple shapes.
+      description: Build 3D models from simple shapes.
       source:
         type: web
         url: https://www.tinkercad.com
@@ -381,7 +381,7 @@ categories:
       app: Blockbench
       icon: Blocky Minecraft-style character
       difficulty: Easy to Moderate
-      description: Create Minecraft-style characters, creatures and 3D objects.
+      description: Make Minecraft-style 3D creations.
       source:
         type: flatpak
         id: net.blockbench.Blockbench
@@ -393,7 +393,7 @@ categories:
       app: Algodoo
       icon: Gears and rolling ball
       difficulty: Easy
-      description: Draw objects, build machines and experiment with physics.
+      description: Build machines and test physics.
       source:
         type: unresolved
         note: Windows only. Needs Wine or Bottles and a license check. Park.
@@ -431,7 +431,7 @@ categories:
       app: Scratch
       icon: Colorful puzzle blocks
       difficulty: Easy
-      description: Create games, animated stories and interactive cartoons.
+      description: Make games and animated stories.
       source:
         type: flatpak
         id: edu.mit.Scratch
@@ -439,7 +439,7 @@ categories:
       app: TurboWarp
       icon: Puzzle blocks and lightning bolt
       difficulty: Easy to Moderate
-      description: Create Scratch-style projects with additional capabilities.
+      description: Make Scratch games with extra power.
       source:
         type: flatpak
         id: org.turbowarp.TurboWarp
@@ -447,7 +447,7 @@ categories:
       app: GDevelop
       icon: Game controller and gears
       difficulty: Moderate
-      description: Build polished 2D games without traditional programming.
+      description: Build 2D games without code.
       source:
         type: flatpak
         id: io.gdevelop.ide
@@ -455,7 +455,7 @@ categories:
       app: Godot
       icon: Game controller and code brackets
       difficulty: Advanced
-      description: Develop fully featured 2D and 3D video games.
+      description: Build full 2D and 3D games.
       source:
         type: flatpak
         id: org.godotengine.Godot
@@ -467,7 +467,7 @@ categories:
       app: KTurtle
       icon: Turtle leaving a colorful trail
       difficulty: Easy to Moderate
-      description: Program a virtual turtle to draw shapes, pictures and patterns.
+      description: Program a turtle to draw pictures.
       source:
         type: flatpak
         id: org.kde.kturtle
@@ -475,7 +475,7 @@ categories:
       app: Kate
       icon: Pencil and code brackets
       difficulty: Advanced
-      description: Write and edit programs and text files.
+      description: Write and edit programs.
       source:
         type: desktop
         id: org.kde.kate
@@ -488,7 +488,7 @@ categories:
       app: Twine
       icon: Book with branching paths
       difficulty: Easy
-      description: Write interactive choose-your-own-adventure stories.
+      description: Write choose-your-own-adventure stories.
       source:
         type: flatpak
         id: org.twinery.Twine
@@ -504,7 +504,7 @@ categories:
       app: Stellarium
       icon: Telescope and stars
       difficulty: Easy
-      description: Explore stars, planets, constellations and the night sky.
+      description: Find stars, planets and constellations.
       source:
         type: flatpak
         id: org.stellarium.Stellarium
@@ -512,7 +512,7 @@ categories:
       app: Celestia
       icon: Rocket and planets
       difficulty: Easy
-      description: Fly through a three-dimensional representation of the universe.
+      description: Fly through space and visit planets.
       source:
         type: rpm
         package: celestia
@@ -526,7 +526,7 @@ categories:
       app: Marble
       icon: Globe and magnifying glass
       difficulty: Easy
-      description: Explore the world using interactive globes and maps.
+      description: Spin a globe and explore maps.
       source:
         type: flatpak
         id: org.kde.marble
@@ -534,7 +534,7 @@ categories:
       app: Marble Maps
       icon: Map pin
       difficulty: Easy
-      description: Look up places and find your way on a map.
+      description: Look up places and find your way.
       source:
         type: desktop
         id: org.kde.marble.maps
@@ -543,7 +543,7 @@ categories:
       app: Marble Behaim
       icon: Antique globe
       difficulty: Easy
-      description: Spin a virtual globe copied from a famous 1492 map.
+      description: Spin a globe from a 1492 map.
       source:
         type: desktop
         id: org.kde.marble.behaim
@@ -556,7 +556,7 @@ categories:
       app: GCompris
       icon: Colorful puzzle pieces
       difficulty: Very Easy
-      description: Play educational games and solve puzzles.
+      description: Play learning games and puzzles.
       source:
         type: flatpak
         id: org.kde.gcompris
@@ -568,7 +568,7 @@ categories:
       app: Tux Typing+
       icon: Penguin and keyboard
       difficulty: Easy
-      description: Learn keyboard skills through games.
+      description: Learn to type by playing games.
       source:
         type: flatpak
         id: lol.siembra.tuxtypeplus
@@ -576,7 +576,7 @@ categories:
       app: Keypunch
       icon: Keyboard and speedometer
       difficulty: Easy
-      description: Practice touch typing using a simple interface.
+      description: Practice typing, one step at a time.
       source:
         type: flatpak
         id: no.bragefuglseth.Keypunch
@@ -605,7 +605,7 @@ categories:
       app: Foliate
       icon: Open book
       difficulty: Very Easy
-      description: Read ebooks using a comfortable, uncluttered interface.
+      description: Read ebooks in a calm, clean view.
       source:
         type: flatpak
         id: com.github.johnfactotum.Foliate
@@ -613,7 +613,7 @@ categories:
       app: Koodo Reader
       icon: Tablet displaying a book
       difficulty: Easy
-      description: Read and organize ebooks and digital documents.
+      description: Read and organize your ebooks.
       source:
         type: flatpak
         id: io.github.troyeguo.koodo-reader
@@ -621,7 +621,7 @@ categories:
       app: Calibre
       icon: Shelf full of books
       difficulty: Easy to Moderate
-      description: Build, organize and manage a personal ebook library.
+      description: Keep all your ebooks in one library.
       source:
         type: flatpak
         id: com.calibre_ebook.calibre
@@ -629,7 +629,7 @@ categories:
       app: Okular
       icon: Open book and page
       difficulty: Very Easy
-      description: Open PDF files, books and documents.
+      description: Open PDFs, books and documents.
       source:
         type: desktop
         id: org.kde.okular
@@ -647,7 +647,7 @@ categories:
       app: Calibre E-book editor
       icon: Book with a pencil
       difficulty: Moderate
-      description: Fix and change the text inside an ebook.
+      description: Fix the text inside an ebook.
       source:
         type: desktop
         id: com.calibre_ebook.calibre.ebook-edit
@@ -660,7 +660,7 @@ categories:
       app: LibreOffice
       icon: Document and pencil
       difficulty: Easy to Moderate
-      description: Create documents, presentations, posters and school projects.
+      description: Documents, slides and school projects.
       source:
         type: flatpak
         id: org.libreoffice.LibreOffice
@@ -668,7 +668,7 @@ categories:
       app: Rnote
       icon: Spiral notebook and pencil
       difficulty: Easy
-      description: Create handwritten notes, sketches and digital notebooks.
+      description: Handwritten notes and sketches.
       source:
         type: flatpak
         id: com.github.flxzt.rnote
@@ -676,7 +676,7 @@ categories:
       app: Xournal++
       icon: Paper and handwritten marks
       difficulty: Easy
-      description: Draw, annotate PDFs and complete digital worksheets.
+      description: Write on PDFs and fill in worksheets.
       source:
         type: flatpak
         id: com.github.xournalpp.xournalpp
@@ -693,7 +693,7 @@ categories:
       app: LibreOffice Calc
       icon: Grid of cells
       difficulty: Easy to Moderate
-      description: Sort numbers, make tables and charts.
+      description: Sort numbers and make charts.
       source:
         type: desktop
         id: org.libreoffice.LibreOffice.calc
@@ -702,7 +702,7 @@ categories:
       app: LibreOffice Impress
       icon: Slide with a pointer
       difficulty: Easy
-      description: Build slideshows with pictures and text.
+      description: Build slideshows with pictures.
       source:
         type: desktop
         id: org.libreoffice.LibreOffice.impress
@@ -711,7 +711,7 @@ categories:
       app: LibreOffice Draw
       icon: Shapes joined by arrows
       difficulty: Easy to Moderate
-      description: Draw diagrams, posters and flow charts.
+      description: Draw diagrams, posters and charts.
       source:
         type: desktop
         id: org.libreoffice.LibreOffice.draw
@@ -729,7 +729,7 @@ categories:
       app: LibreOffice Base
       icon: Stack of tables
       difficulty: Advanced
-      description: Store and look up lists of information.
+      description: Store and look up lists of facts.
       source:
         type: desktop
         id: org.libreoffice.LibreOffice.base
@@ -759,7 +759,7 @@ categories:
       app: Dolphin
       icon: Folder
       difficulty: Very Easy
-      description: Look at, copy and organize your files and folders.
+      description: Find, copy and organize your files.
       source:
         type: desktop
         id: org.kde.dolphin
@@ -768,7 +768,7 @@ categories:
       app: KFind
       icon: Magnifying glass over a page
       difficulty: Easy
-      description: Search for a file by its name or what is inside it.
+      description: Search for a file by name or content.
       source:
         type: desktop
         id: org.kde.kfind
@@ -799,7 +799,7 @@ categories:
       app: Emoji Selector
       icon: Smiley face
       difficulty: Very Easy
-      description: Find an emoji and paste it anywhere.
+      description: Find an emoji and paste it.
       source:
         type: desktop
         id: org.kde.plasma.emojier

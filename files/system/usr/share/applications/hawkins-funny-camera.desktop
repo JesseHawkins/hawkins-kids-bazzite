@@ -2,7 +2,7 @@
 Type=Application
 Name=Funny Camera
 GenericName=Webcamoid
-Comment=Take silly pictures and videos with real-time webcam effects.
+Comment=Silly webcam photos with live effects.
 Exec=flatpak run io.github.webcamoid.Webcamoid
 Icon=io.github.webcamoid.Webcamoid
 Terminal=false

@@ -2,7 +2,7 @@
 Type=Application
 Name=Play Piano
 GenericName=Virtual Piano
-Comment=Play piano using the computer keyboard.
+Comment=Play a piano with your keys.
 Exec=xdg-open https://virtualpiano.net
 Icon=internet-web-browser
 Terminal=false

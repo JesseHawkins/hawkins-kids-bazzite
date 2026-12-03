@@ -2,7 +2,7 @@
 Type=Application
 Name=View Pictures
 GenericName=Gwenview
-Comment=Browse, crop, rotate and view photographs.
+Comment=Look at, turn and crop your photos.
 Exec=flatpak run org.kde.gwenview
 Icon=org.kde.gwenview
 Terminal=false

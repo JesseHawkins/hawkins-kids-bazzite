@@ -2,7 +2,7 @@
 Type=Application
 Name=Record My Screen
 GenericName=OBS Studio
-Comment=Record gameplay, make videos and overlay webcam footage.
+Comment=Record your screen and your webcam.
 Exec=flatpak run com.obsproject.Studio
 Icon=com.obsproject.Studio
 Terminal=false

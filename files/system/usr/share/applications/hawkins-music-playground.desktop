@@ -2,7 +2,7 @@
 Type=Application
 Name=Music Playground
 GenericName=Chrome Music Lab
-Comment=Explore music through interactive experiments and activities.
+Comment=Try music experiments and games.
 Exec=xdg-open https://musiclab.chromeexperiments.com
 Icon=internet-web-browser
 Terminal=false

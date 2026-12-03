@@ -2,7 +2,7 @@
 Type=Application
 Name=3D Movie Studio
 GenericName=Blender
-Comment=Create 3D models, animated movies and rendered scenes.
+Comment=Make 3D models and animated movies.
 Exec=flatpak run org.blender.Blender
 Icon=org.blender.Blender
 Terminal=false

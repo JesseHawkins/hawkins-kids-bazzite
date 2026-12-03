@@ -2,7 +2,7 @@
 Type=Application
 Name=Edit an Ebook
 GenericName=Calibre E-book editor
-Comment=Fix and change the text inside an ebook.
+Comment=Fix the text inside an ebook.
 Exec=gtk-launch com.calibre_ebook.calibre.ebook-edit
 Icon=com.calibre_ebook.calibre.ebook-edit
 Terminal=false

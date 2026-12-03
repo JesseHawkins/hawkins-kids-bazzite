@@ -2,7 +2,7 @@
 Type=Application
 Name=Make My Own Game
 GenericName=Scratch
-Comment=Create games, animated stories and interactive cartoons.
+Comment=Make games and animated stories.
 Exec=flatpak run edu.mit.Scratch
 Icon=edu.mit.Scratch
 Terminal=false

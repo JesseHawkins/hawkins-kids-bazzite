@@ -2,7 +2,7 @@
 Type=Application
 Name=Musical Words
 GenericName=Typatone
-Comment=Turn typed words and sentences into music.
+Comment=Type words and hear them as music.
 Exec=xdg-open https://typatone.com
 Icon=internet-web-browser
 Terminal=false

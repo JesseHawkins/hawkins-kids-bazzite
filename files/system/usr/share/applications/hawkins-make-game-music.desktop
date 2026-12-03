@@ -2,7 +2,7 @@
 Type=Application
 Name=Make Game Music
 GenericName=BeepBox
-Comment=Create video game music using a visual music sequencer.
+Comment=Compose video game tunes.
 Exec=xdg-open https://www.beepbox.co
 Icon=internet-web-browser
 Terminal=false

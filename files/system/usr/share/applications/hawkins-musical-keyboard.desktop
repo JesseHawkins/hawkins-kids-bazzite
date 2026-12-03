@@ -2,7 +2,7 @@
 Type=Application
 Name=Musical Keyboard
 GenericName=Virtual MIDI Piano Keyboard
-Comment=Use the computer keyboard as a musical instrument.
+Comment=Play notes with your computer keyboard.
 Exec=flatpak run net.sourceforge.VMPK
 Icon=net.sourceforge.VMPK
 Terminal=false

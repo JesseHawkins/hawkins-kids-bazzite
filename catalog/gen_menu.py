@@ -22,6 +22,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "files" / "system"
+MAX_DESC = 42  # longest text that fits one line under a name in the start menu
 
 
 def slug(text):
@@ -36,6 +37,8 @@ def launcher(item):
     """Return (filename, text) for an item, or None if it is not installable."""
     src = item["source"]
     t = src["type"]
+    if len(item["description"]) > MAX_DESC:
+        raise SystemExit(f"description too long ({len(item['description'])} > {MAX_DESC}): {item['name']}")
     if t == "flatpak":
         exec_, icon = f"flatpak run {src['id']}", src["id"]
     elif t == "desktop":
@@ -75,6 +78,7 @@ def build(doc):
     menus = []
     top_layout = []
     used = set()
+    placed = {}  # source id -> item name; an app lives in exactly one place
     for cat in doc["categories"]:
         ck = slug(cat["name"])
         cdir = add_dir(ck, cat["name"], cat.get("description", ""), cat["theme_icon"])
@@ -92,6 +96,10 @@ def build(doc):
                 if fn in used:
                     raise SystemExit(f"duplicate launcher name: {fn}")
                 used.add(fn)
+                key = item["source"].get("id") or item["source"].get("url")
+                if key in placed:
+                    raise SystemExit(f"{key} is in two places: {placed[key]} and {item['name']}")
+                placed[key] = item["name"]
                 files[f"usr/share/applications/{fn}"] = text
                 fns.append(fn)
                 src = item["source"]

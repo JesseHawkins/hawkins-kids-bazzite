@@ -2,7 +2,7 @@
 Type=Application
 Name=Write Songs
 GenericName=MuseScore
-Comment=Write sheet music and hear it played back.
+Comment=Write sheet music and hear it play.
 Exec=flatpak run org.musescore.MuseScore
 Icon=org.musescore.MuseScore
 Terminal=false

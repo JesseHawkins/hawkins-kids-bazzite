@@ -2,7 +2,7 @@
 Type=Application
 Name=Type Faster
 GenericName=Keypunch
-Comment=Practice touch typing using a simple interface.
+Comment=Practice typing, one step at a time.
 Exec=flatpak run no.bragefuglseth.Keypunch
 Icon=no.bragefuglseth.Keypunch
 Terminal=false

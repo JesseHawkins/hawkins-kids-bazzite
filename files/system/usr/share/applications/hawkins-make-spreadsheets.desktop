@@ -2,7 +2,7 @@
 Type=Application
 Name=Make Spreadsheets
 GenericName=LibreOffice Calc
-Comment=Sort numbers, make tables and charts.
+Comment=Sort numbers and make charts.
 Exec=gtk-launch org.libreoffice.LibreOffice.calc
 Icon=org.libreoffice.LibreOffice.calc
 Terminal=false

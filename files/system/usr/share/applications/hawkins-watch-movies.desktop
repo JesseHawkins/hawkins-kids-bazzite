@@ -2,7 +2,7 @@
 Type=Application
 Name=Watch Movies
 GenericName=VLC
-Comment=Play movies, music and virtually any audio or video file.
+Comment=Play almost any video or music file.
 Exec=flatpak run org.videolan.VLC
 Icon=org.videolan.VLC
 Terminal=false

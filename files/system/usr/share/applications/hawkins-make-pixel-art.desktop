@@ -2,7 +2,7 @@
 Type=Application
 Name=Make Pixel Art
 GenericName=Pixelorama
-Comment=Create pixel art, game characters and animated sprites.
+Comment=Make pixel art and tiny animated heroes.
 Exec=flatpak run com.orama_interactive.Pixelorama
 Icon=com.orama_interactive.Pixelorama
 Terminal=false

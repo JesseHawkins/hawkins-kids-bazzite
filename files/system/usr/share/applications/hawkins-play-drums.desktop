@@ -2,7 +2,7 @@
 Type=Application
 Name=Play Drums
 GenericName=Hydrogen
-Comment=Build drum patterns and percussion tracks.
+Comment=Build drum patterns and rhythms.
 Exec=flatpak run org.hydrogenmusic.Hydrogen
 Icon=org.hydrogenmusic.Hydrogen
 Terminal=false

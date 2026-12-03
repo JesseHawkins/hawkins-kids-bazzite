@@ -2,7 +2,7 @@
 Type=Application
 Name=Build Minecraft Models
 GenericName=Blockbench
-Comment=Create Minecraft-style characters, creatures and 3D objects.
+Comment=Make Minecraft-style 3D creations.
 Exec=flatpak run net.blockbench.Blockbench
 Icon=net.blockbench.Blockbench
 Terminal=false

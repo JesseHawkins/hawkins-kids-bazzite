@@ -2,7 +2,7 @@
 Type=Application
 Name=Spin the Old Globe
 GenericName=Marble Behaim
-Comment=Spin a virtual globe copied from a famous 1492 map.
+Comment=Spin a globe from a 1492 map.
 Exec=gtk-launch org.kde.marble.behaim
 Icon=org.kde.marble.behaim
 Terminal=false

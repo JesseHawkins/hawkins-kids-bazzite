@@ -2,7 +2,7 @@
 Type=Application
 Name=Write & Create
 GenericName=LibreOffice
-Comment=Create documents, presentations, posters and school projects.
+Comment=Documents, slides and school projects.
 Exec=flatpak run org.libreoffice.LibreOffice
 Icon=org.libreoffice.LibreOffice
 Terminal=false

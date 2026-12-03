@@ -2,7 +2,7 @@
 Type=Application
 Name=Edit Pictures
 GenericName=GIMP
-Comment=Manipulate photographs, make memes and create composite images.
+Comment=Fix photos and make memes.
 Exec=flatpak run org.gimp.GIMP
 Icon=org.gimp.GIMP
 Terminal=false

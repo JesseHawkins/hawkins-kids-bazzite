@@ -2,7 +2,7 @@
 Type=Application
 Name=Explore the Night Sky
 GenericName=Stellarium
-Comment=Explore stars, planets, constellations and the night sky.
+Comment=Find stars, planets and constellations.
 Exec=flatpak run org.stellarium.Stellarium
 Icon=org.stellarium.Stellarium
 Terminal=false

@@ -2,7 +2,7 @@
 Type=Application
 Name=My Files
 GenericName=Dolphin
-Comment=Look at, copy and organize your files and folders.
+Comment=Find, copy and organize your files.
 Exec=gtk-launch org.kde.dolphin
 Icon=org.kde.dolphin
 Terminal=false

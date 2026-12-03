@@ -2,7 +2,7 @@
 Type=Application
 Name=Music Studio
 GenericName=LMMS
-Comment=Compose electronic music using instruments, loops and samples.
+Comment=Make songs with beats and instruments.
 Exec=flatpak run io.lmms.LMMS
 Icon=io.lmms.LMMS
 Terminal=false

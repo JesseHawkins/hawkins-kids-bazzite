@@ -2,7 +2,7 @@
 Type=Application
 Name=Read PDFs
 GenericName=Okular
-Comment=Open PDF files, books and documents.
+Comment=Open PDFs, books and documents.
 Exec=gtk-launch org.kde.okular
 Icon=org.kde.okular
 Terminal=false

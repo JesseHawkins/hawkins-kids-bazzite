@@ -2,7 +2,7 @@
 Type=Application
 Name=Code Music
 GenericName=Sonic Pi
-Comment=Make music by writing simple programming instructions.
+Comment=Make music by writing simple code.
 Exec=flatpak run net.sonic_pi.SonicPi
 Icon=net.sonic_pi.SonicPi
 Terminal=false

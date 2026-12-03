@@ -2,7 +2,7 @@
 Type=Application
 Name=My Library
 GenericName=Calibre
-Comment=Build, organize and manage a personal ebook library.
+Comment=Keep all your ebooks in one library.
 Exec=flatpak run com.calibre_ebook.calibre
 Icon=com.calibre_ebook.calibre
 Terminal=false

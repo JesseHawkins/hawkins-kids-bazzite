@@ -2,7 +2,7 @@
 Type=Application
 Name=Read a Book
 GenericName=Foliate
-Comment=Read ebooks using a comfortable, uncluttered interface.
+Comment=Read ebooks in a calm, clean view.
 Exec=flatpak run com.github.johnfactotum.Foliate
 Icon=com.github.johnfactotum.Foliate
 Terminal=false

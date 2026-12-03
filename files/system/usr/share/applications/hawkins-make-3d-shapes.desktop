@@ -2,7 +2,7 @@
 Type=Application
 Name=Make 3D Shapes
 GenericName=Tinkercad
-Comment=Create 3D models using simple shapes.
+Comment=Build 3D models from simple shapes.
 Exec=xdg-open https://www.tinkercad.com
 Icon=internet-web-browser
 Terminal=false

@@ -2,7 +2,7 @@
 Type=Application
 Name=Brain Games
 GenericName=GCompris
-Comment=Play educational games and solve puzzles.
+Comment=Play learning games and puzzles.
 Exec=flatpak run org.kde.gcompris
 Icon=org.kde.gcompris
 Terminal=false

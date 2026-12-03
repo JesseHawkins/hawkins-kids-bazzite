@@ -2,7 +2,7 @@
 Type=Application
 Name=Take Pictures
 GenericName=Kamoso
-Comment=Quickly take webcam pictures and record videos.
+Comment=Snap webcam photos and videos.
 Exec=flatpak run org.kde.kamoso
 Icon=org.kde.kamoso
 Terminal=false

@@ -2,7 +2,7 @@
 Type=Application
 Name=Design Logos
 GenericName=Inkscape
-Comment=Design logos, stickers, posters and vector artwork.
+Comment=Design logos, stickers and posters.
 Exec=flatpak run org.inkscape.Inkscape
 Icon=org.inkscape.Inkscape
 Terminal=false

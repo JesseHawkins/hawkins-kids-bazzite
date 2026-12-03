@@ -2,7 +2,7 @@
 Type=Application
 Name=Make an Adventure
 GenericName=Twine
-Comment=Write interactive choose-your-own-adventure stories.
+Comment=Write choose-your-own-adventure stories.
 Exec=flatpak run org.twinery.Twine
 Icon=org.twinery.Twine
 Terminal=false

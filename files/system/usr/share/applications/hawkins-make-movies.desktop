@@ -2,7 +2,7 @@
 Type=Application
 Name=Make Movies
 GenericName=OpenShot
-Comment=Combine video clips, music, transitions, titles and effects.
+Comment=Join clips, music and titles into a movie.
 Exec=flatpak run org.openshot.OpenShot
 Icon=org.openshot.OpenShot
 Terminal=false

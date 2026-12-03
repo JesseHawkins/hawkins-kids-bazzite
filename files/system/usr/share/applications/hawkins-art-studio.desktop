@@ -2,7 +2,7 @@
 Type=Application
 Name=Art Studio
 GenericName=Krita
-Comment=Create digital paintings, illustrations and comics.
+Comment=Paint and make comics like a pro.
 Exec=flatpak run org.kde.krita
 Icon=org.kde.krita
 Terminal=false

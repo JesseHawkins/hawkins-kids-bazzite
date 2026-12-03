@@ -2,7 +2,7 @@
 Type=Application
 Name=My Notebook
 GenericName=Rnote
-Comment=Create handwritten notes, sketches and digital notebooks.
+Comment=Handwritten notes and sketches.
 Exec=flatpak run com.github.flxzt.rnote
 Icon=com.github.flxzt.rnote
 Terminal=false

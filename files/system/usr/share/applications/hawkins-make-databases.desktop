@@ -2,7 +2,7 @@
 Type=Application
 Name=Make Databases
 GenericName=LibreOffice Base
-Comment=Store and look up lists of information.
+Comment=Store and look up lists of facts.
 Exec=gtk-launch org.libreoffice.LibreOffice.base
 Icon=org.libreoffice.LibreOffice.base
 Terminal=false

@@ -2,7 +2,7 @@
 Type=Application
 Name=Make Cartoons
 GenericName=Pencil2D
-Comment=Draw frame-by-frame cartoons and animated stories.
+Comment=Draw cartoons frame by frame.
 Exec=flatpak run org.pencil2d.Pencil2D
 Icon=org.pencil2d.Pencil2D
 Terminal=false

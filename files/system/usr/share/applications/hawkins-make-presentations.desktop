@@ -2,7 +2,7 @@
 Type=Application
 Name=Make Presentations
 GenericName=LibreOffice Impress
-Comment=Build slideshows with pictures and text.
+Comment=Build slideshows with pictures.
 Exec=gtk-launch org.libreoffice.LibreOffice.impress
 Icon=org.libreoffice.LibreOffice.impress
 Terminal=false

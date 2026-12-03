@@ -2,7 +2,7 @@
 Type=Application
 Name=Movie Studio
 GenericName=Kdenlive
-Comment=Produce sophisticated videos with multiple tracks and effects.
+Comment=Edit big videos with many tracks.
 Exec=flatpak run org.kde.kdenlive
 Icon=org.kde.kdenlive
 Terminal=false

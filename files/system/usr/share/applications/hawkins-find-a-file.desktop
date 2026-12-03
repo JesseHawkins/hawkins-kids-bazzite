@@ -2,7 +2,7 @@
 Type=Application
 Name=Find a File
 GenericName=KFind
-Comment=Search for a file by its name or what is inside it.
+Comment=Search for a file by name or content.
 Exec=gtk-launch org.kde.kfind
 Icon=kfind
 Terminal=false

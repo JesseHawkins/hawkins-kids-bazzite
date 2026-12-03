@@ -2,7 +2,7 @@
 Type=Application
 Name=Draw Diagrams
 GenericName=LibreOffice Draw
-Comment=Draw diagrams, posters and flow charts.
+Comment=Draw diagrams, posters and charts.
 Exec=gtk-launch org.libreoffice.LibreOffice.draw
 Icon=org.libreoffice.LibreOffice.draw
 Terminal=false

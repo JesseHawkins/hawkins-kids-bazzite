@@ -2,7 +2,7 @@
 Type=Application
 Name=Freehand Drawing
 GenericName=MyPaint
-Comment=Freehand drawing on an unlimited canvas.
+Comment=Sketch on a canvas that never ends.
 Exec=flatpak run org.mypaint.MyPaint
 Icon=org.mypaint.MyPaint
 Terminal=false

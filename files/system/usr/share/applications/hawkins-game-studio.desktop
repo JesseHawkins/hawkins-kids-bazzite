@@ -2,7 +2,7 @@
 Type=Application
 Name=Game Studio
 GenericName=Godot
-Comment=Develop fully featured 2D and 3D video games.
+Comment=Build full 2D and 3D games.
 Exec=flatpak run org.godotengine.Godot
 Icon=org.godotengine.Godot
 Terminal=false

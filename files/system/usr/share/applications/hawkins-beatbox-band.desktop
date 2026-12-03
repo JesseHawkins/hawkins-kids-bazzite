@@ -2,7 +2,7 @@
 Type=Application
 Name=Beatbox Band
 GenericName=Incredibox
-Comment=Create music by arranging beatboxing characters.
+Comment=Mix beatbox characters into a song.
 Exec=xdg-open https://www.incredibox.com
 Icon=internet-web-browser
 Terminal=false

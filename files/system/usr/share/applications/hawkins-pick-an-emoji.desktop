@@ -2,7 +2,7 @@
 Type=Application
 Name=Pick an Emoji
 GenericName=Emoji Selector
-Comment=Find an emoji and paste it anywhere.
+Comment=Find an emoji and paste it.
 Exec=gtk-launch org.kde.plasma.emojier
 Icon=preferences-desktop-emoticons
 Terminal=false

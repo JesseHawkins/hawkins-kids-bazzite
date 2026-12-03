@@ -2,7 +2,7 @@
 Type=Application
 Name=Find a Place
 GenericName=Marble Maps
-Comment=Look up places and find your way on a map.
+Comment=Look up places and find your way.
 Exec=gtk-launch org.kde.marble.maps
 Icon=org.kde.marble.maps
 Terminal=false

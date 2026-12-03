@@ -2,7 +2,7 @@
 Type=Application
 Name=Funny Voices
 GenericName=Audacity
-Comment=Record voices, make sound effects and change pitch.
+Comment=Record voices and change the sound.
 Exec=flatpak run org.audacityteam.Audacity
 Icon=org.audacityteam.Audacity
 Terminal=false

@@ -2,7 +2,7 @@
 Type=Application
 Name=Musical Colors
 GenericName=Patatap
-Comment=Create sounds and animations by pressing keyboard keys.
+Comment=Press keys for sounds and colors.
 Exec=xdg-open https://patatap.com
 Icon=internet-web-browser
 Terminal=false

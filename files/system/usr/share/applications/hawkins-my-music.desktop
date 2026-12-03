@@ -2,7 +2,7 @@
 Type=Application
 Name=My Music
 GenericName=Elisa
-Comment=Browse and play a local music collection.
+Comment=Play the music on this computer.
 Exec=flatpak run org.kde.elisa
 Icon=org.kde.elisa
 Terminal=false

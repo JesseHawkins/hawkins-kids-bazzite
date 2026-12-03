@@ -2,7 +2,7 @@
 Type=Application
 Name=Code a Turtle
 GenericName=KTurtle
-Comment=Program a virtual turtle to draw shapes, pictures and patterns.
+Comment=Program a turtle to draw pictures.
 Exec=flatpak run org.kde.kturtle
 Icon=org.kde.kturtle
 Terminal=false

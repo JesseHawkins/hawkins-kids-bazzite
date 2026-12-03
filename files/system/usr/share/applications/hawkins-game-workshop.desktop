@@ -2,7 +2,7 @@
 Type=Application
 Name=Game Workshop
 GenericName=GDevelop
-Comment=Build polished 2D games without traditional programming.
+Comment=Build 2D games without code.
 Exec=flatpak run io.gdevelop.ide
 Icon=io.gdevelop.ide
 Terminal=false

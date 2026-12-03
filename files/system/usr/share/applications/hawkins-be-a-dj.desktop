@@ -2,7 +2,7 @@
 Type=Application
 Name=Be a DJ
 GenericName=Mixxx
-Comment=Mix songs, create transitions and scratch virtual records.
+Comment=Mix songs and scratch records.
 Exec=flatpak run org.mixxx.Mixxx
 Icon=org.mixxx.Mixxx
 Terminal=false

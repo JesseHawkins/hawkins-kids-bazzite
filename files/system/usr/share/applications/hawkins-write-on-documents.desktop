@@ -2,7 +2,7 @@
 Type=Application
 Name=Write on Documents
 GenericName=Xournal++
-Comment=Draw, annotate PDFs and complete digital worksheets.
+Comment=Write on PDFs and fill in worksheets.
 Exec=flatpak run com.github.xournalpp.xournalpp
 Icon=com.github.xournalpp.xournalpp
 Terminal=false

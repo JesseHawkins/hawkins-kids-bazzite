@@ -2,7 +2,7 @@
 Type=Application
 Name=Simple Movie Player
 GenericName=Haruna
-Comment=Play video files with a clean, simple player.
+Comment=Play videos with a clean, simple player.
 Exec=gtk-launch org.kde.haruna
 Icon=org.kde.haruna
 Terminal=false

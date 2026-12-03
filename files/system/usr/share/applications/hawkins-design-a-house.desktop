@@ -2,7 +2,7 @@
 Type=Application
 Name=Design a House
 GenericName=Sweet Home 3D
-Comment=Design and furnish bedrooms, houses and other buildings.
+Comment=Design and furnish a house.
 Exec=flatpak run com.sweethome3d.Sweethome3d
 Icon=com.sweethome3d.Sweethome3d
 Terminal=false

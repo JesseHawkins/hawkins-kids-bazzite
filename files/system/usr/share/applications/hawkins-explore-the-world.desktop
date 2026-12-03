@@ -2,7 +2,7 @@
 Type=Application
 Name=Explore the World
 GenericName=Marble
-Comment=Explore the world using interactive globes and maps.
+Comment=Spin a globe and explore maps.
 Exec=flatpak run org.kde.marble
 Icon=org.kde.marble
 Terminal=false

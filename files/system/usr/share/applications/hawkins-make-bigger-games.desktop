@@ -2,7 +2,7 @@
 Type=Application
 Name=Make Bigger Games
 GenericName=TurboWarp
-Comment=Create Scratch-style projects with additional capabilities.
+Comment=Make Scratch games with extra power.
 Exec=flatpak run org.turbowarp.TurboWarp
 Icon=org.turbowarp.TurboWarp
 Terminal=false

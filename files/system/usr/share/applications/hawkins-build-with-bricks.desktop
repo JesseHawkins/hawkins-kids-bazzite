@@ -2,7 +2,7 @@
 Type=Application
 Name=Build with Bricks
 GenericName=LeoCAD
-Comment=Build virtual creations using LEGO-style bricks.
+Comment=Build with virtual LEGO-style bricks.
 Exec=flatpak run org.leocad.LeoCAD
 Icon=org.leocad.LeoCAD
 Terminal=false

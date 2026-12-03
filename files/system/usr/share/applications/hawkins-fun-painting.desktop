@@ -2,7 +2,7 @@
 Type=Application
 Name=Fun Painting
 GenericName=Tux Paint
-Comment=Paint with stamps, special effects, sounds and silly brushes.
+Comment=Paint with stamps and silly brushes.
 Exec=flatpak run org.tuxpaint.Tuxpaint
 Icon=org.tuxpaint.Tuxpaint
 Terminal=false
