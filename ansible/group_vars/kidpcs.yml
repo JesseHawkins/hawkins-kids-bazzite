@@ -14,8 +14,9 @@ timekpr_global:
 timekpr_lockout: lock
 
 # Two schedules, same for all kids (Jesse, Dec 3): in_school and out_of_school.
-# Switch with:  ansible-playbook timekpr.yml -e timekpr_schedule=out_of_school
-timekpr_schedule: in_school
+# Picked from ansible/school-calendar.txt for today (every day is in school unless the file says otherwise).
+# Force one by hand:  ansible-playbook timekpr.yml -e timekpr_schedule=out_of_school
+timekpr_schedule: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/school-calendar.txt') | school_schedule }}"
 
 # Per ISO weekday (1 = Monday ... 7 = Sunday):
 #   hours: PC usable window "HHMM-HHMM" (homework included). Locked outside it. End on the hour.

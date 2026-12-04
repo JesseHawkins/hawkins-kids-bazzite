@@ -36,4 +36,5 @@ out=$(ansible-playbook timekpr.yml "${X[@]}" --check 2>&1); echo "$out" | grep -
 r1=$(ansible-playbook timekpr.yml "${X[@]}" 2>&1 | recap); echo "run 1: $r1"; [[ $r1 == *"failed=0"* ]] || fail "run 1"
 r2=$(ansible-playbook timekpr.yml "${X[@]}" 2>&1 | recap); echo "run 2: $r2"; [[ $r2 == *"changed=0"* && $r2 == *"failed=0"* ]] || fail "run 2 not idempotent"
 grep -q '^TIMEKPR_USERS_EXCL = .*;jesse$' "$T/timekpr.conf" || fail "jesse not excluded"
+python3 -I tests/test_school_calendar.py
 echo "PASS"
