@@ -209,6 +209,10 @@ categories:
       source:
         type: web
         url: https://www.incredibox.com
+        domains:
+        - www.incredibox.com
+        optional_domains:
+        - analytics.incredibox.com
     icon: Drum
     theme_icon: folder-music
   - name: Make Music
@@ -221,6 +225,15 @@ categories:
       source:
         type: web
         url: https://musiclab.chromeexperiments.com
+        domains:
+        - musiclab.chromeexperiments.com
+        - gweb-musiclab-site.appspot.com
+        - ajax.googleapis.com
+        - fonts.googleapis.com
+        - fonts.gstatic.com
+        optional_domains:
+        - www.google-analytics.com
+        - www.googletagmanager.com
     - name: Musical Keyboard
       app: Virtual MIDI Piano Keyboard
       icon: Piano keys
@@ -237,6 +250,11 @@ categories:
       source:
         type: web
         url: https://virtualpiano.net
+        domains:
+        - virtualpiano.net
+        - challenges.cloudflare.com
+        optional_domains:
+        - a.nel.cloudflare.com
     - name: Make Game Music
       app: BeepBox
       icon: Pixelated musical note
@@ -245,6 +263,12 @@ categories:
       source:
         type: web
         url: https://www.beepbox.co
+        domains:
+        - www.beepbox.co
+        - cdn.jsdelivr.net
+        - fonts.googleapis.com
+        - fonts.gstatic.com
+        optional_domains: []
     - name: Music Studio
       app: LMMS
       icon: Synthesizer and music tracks
@@ -293,6 +317,10 @@ categories:
       source:
         type: web
         url: https://patatap.com
+        domains:
+        - patatap.com
+        optional_domains:
+        - storage.googleapis.com (unverified)
     - name: Musical Words
       app: Typatone
       icon: Letters and musical notes
@@ -301,6 +329,12 @@ categories:
       source:
         type: web
         url: https://typatone.com
+        domains:
+        - typatone.com
+        - use.typekit.net
+        - p.typekit.net
+        optional_domains:
+        - storage.googleapis.com (unverified)
     icon: Colorful musical notes
     theme_icon: folder-music
   - name: DJ Mixing
@@ -377,6 +411,15 @@ categories:
       source:
         type: web
         url: https://www.tinkercad.com
+        domains:
+        - www.tinkercad.com
+        - static.tinkercad.com
+        - editor.tinkercad.com
+        - api-reader-prd.tinkercad.com
+        - swc.autodesk.com
+        - www.recaptcha.net
+        optional_domains:
+        - kidsafe.com
     - name: Build Minecraft Models
       app: Blockbench
       icon: Blocky Minecraft-style character
