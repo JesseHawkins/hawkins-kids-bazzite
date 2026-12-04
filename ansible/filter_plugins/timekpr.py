@@ -42,6 +42,59 @@ def tk_parse_conf(text):
     return out
 
 
+def _hm(text):
+    """'0730' -> (7, 30)."""
+    text = str(text).strip()
+    if not re.fullmatch(r"\d{4}", text) or int(text[:2]) > 24 or int(text[2:]) > 59:
+        raise ValueError("bad time %r, want HHMM" % text)
+    return int(text[:2]), int(text[2:])
+
+
+def _window(text):
+    a, b = str(text).split("-")
+    return _hm(a), _hm(b)
+
+
+def tk_hours(hours, game, rounding="inward"):
+    """Build an ALLOWED_HOURS_n string.
+
+    hours: PC usable window "HHMM-HHMM" (end must be on the hour).
+    game:  game window "HHMM-HHMM". Timekpr can only mark whole hours as game hours
+           (unaccounted hours are written "!H"; with PLAYTIME_UNACCOUNTED_INTERVALS_ENABLED
+           False, game processes are killed there). The window is rounded to whole hours:
+           inward (start up, end down: never allows games outside the window) or outward.
+    """
+    (sh, sm), (eh, em) = _window(hours)
+    if em:
+        raise ValueError("usable window must end on the hour: %s" % hours)
+    gs, ge = tk_game_hours(game, rounding)
+    out = []
+    for h in range(sh, eh):
+        name = "%d[%02d-59]" % (h, sm) if h == sh and sm else str(h)
+        out.append(name if gs <= h < ge else "!" + name)
+    return ";".join(out)
+
+
+def tk_game_hours(game, rounding="inward"):
+    (gh, gm), (ge_h, ge_m) = _window(game)
+    if rounding == "inward":
+        return gh + (1 if gm else 0), ge_h
+    if rounding == "outward":
+        return gh, ge_h + (1 if ge_m else 0)
+    raise ValueError("rounding must be inward or outward")
+
+
+def tk_game_seconds(game, rounding="inward"):
+    """Game seconds per day: length of the rounded game window."""
+    a, b = tk_game_hours(game, rounding)
+    return max(0, b - a) * 3600
+
+
 class FilterModule:
     def filters(self):
-        return {"tk_parse": tk_parse, "tk_parse_conf": tk_parse_conf}
+        return {
+            "tk_parse": tk_parse,
+            "tk_parse_conf": tk_parse_conf,
+            "tk_hours": tk_hours,
+            "tk_game_seconds": tk_game_seconds,
+        }

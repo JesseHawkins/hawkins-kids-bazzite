@@ -21,6 +21,7 @@ d.update({"ALLOWED_WEEKDAYS": "1;2;3;4;5;6;7", "LIMITS_PER_WEEKDAYS": ";".join([
 json.dump(d, open(st, "w"))
 PY
 "$PWD/tests/timekpra-mock" --setlockouttype leo terminate   # writes the saved file
+"$PWD/tests/timekpra-mock" --setlockouttype guest terminate
 : > "$TK_STATE.log"
 printf '[SESSION]\nTIMEKPR_USERS_EXCL = testtimekpr;gdm;gdm3;kdm;lightdm;mdm;lxdm;xdm;sddm;cdm\n[PLAYTIME]\nTIMEKPR_PLAYTIME_ENABLED = False\nTIMEKPR_PLAYTIME_ENHANCED_ACTIVITY_MONITOR_ENABLED = False\n' > "$T/timekpr.conf"
 printf '[kidpcs]\nlocalhost ansible_connection=local kid=leo ansible_python_interpreter=%s\n' "$(command -v python3)" > "$T/inv.ini"

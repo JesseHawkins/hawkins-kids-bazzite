@@ -66,7 +66,7 @@ Per-PC change: `cd ansible && ansible-playbook <playbook>.yml --check -l kidpc-l
 | `ansible/lockdown.yml` | M4 (#18) | Blocks `flatpak --user` installs for the kid and guest: root-owned read-only `~/.local/share/flatpak` with user-owned `db/` and `overrides/`. Stops if install data exists. Re-run after adding a kid |
 | `ansible/firefox-policy.yml` | M4 (#20) | Writes `policies/policies.json` into the Firefox Flatpak systemconfig extension folder (in `/var`). DoH off and locked. ActivityWatch extension comes with #31 |
 | `ansible/principia.yml` | Principia version change | Pinned AppImage in `/usr/local/lib/principia/`, sha256 checked. Change `principia_version` and `principia_sha256`, re-run |
-| `ansible/timekpr.yml` | Limits change | Timekpr global settings and each kid's limits; reads, changes only differences, verifies |
+| `ansible/timekpr.yml` | Limits change or school/break switch | Timekpr global settings and each kid's limits; reads, changes only differences, verifies |
 
 Scripts run from homelab as `jesse`, not with sudo; each asks for the sudo password once.
 
@@ -88,7 +88,7 @@ Rebuild order for one PC: stock Bazzite with `jesse` as first account, `kidpc-re
 | Steam | Steam Families. One guest Steam account in the 6th slot. Visiting adults use their own login |
 | Steam downloads | LanCache on the NAS plus Steam Local Network Game Transfers |
 | Filtering | Homelab DNS filtering, per-client schedules, always-allowed school list. Browser DoH off by policy |
-| Screen time | Timekpr-nExT 0.5.11 (johanh COPR, pinned). PlayTime with override **off**: only games are limited (the game process is killed when its time is used up, the session stays open); homework is free inside allowed hours. Override ON is wrong for this goal: it never kills the game (proven on leo, #5). Lockout: **lock**. `jesse` excluded |
+| Screen time | Timekpr-nExT 0.5.11 (johanh COPR, pinned). PlayTime with override **off**: only games are limited (the game process is killed when its time is used up, the session stays open); homework is free inside allowed hours. Override ON is wrong for this goal: it never kills the game (proven on leo, #5). Lockout: **lock**. `jesse` excluded. Two schedules, same for all kids (in school, out of school; switch with `-e timekpr_schedule=...`); `guest` has the kids' limits. PC hours use minute precision; game windows are enforced as whole hours (unaccounted `!` hours kill game processes, proven on leo Dec 3) and rounded inward |
 | Tracking | ActivityWatch with force-installed browser extension, into Grafana |
 | Monitoring | Central dashboard (Uptime Kuma or Grafana). Alerts via ntfy or email |
 | Updates | Automatic. Image rebuilt daily |
@@ -201,3 +201,10 @@ earlier attempt. Konsole was launched from Leo's start menu on Nov 30 at 5:10 PM
 - Lesson: locking only `~/.local/share/flatpak/repo` breaks `flatpak run` for system apps (opens the broken user repo). Lock the parent folder and keep `db/` and `overrides/` user-owned.
 - Lesson: malcontent app filters are not usable here. `malcontent-client` reports "App filtering is globally disabled" and the package is not in the image.
 - Firefox policy lives in `/var/lib/flatpak/extension/org.mozilla.firefox.systemconfig/x86_64/stable/policies/`. Proven on leo: headless `about:policies` shows DNSOverHTTPS Enabled false, Locked true. Only Firefox is installed; no Chromium policies needed.
+
+## Screen-time schedules (Dec 3)
+
+- Source of truth: `timekpr_schedule_sets` in `ansible/group_vars/kidpcs.yml`. Times as `HHMM-HHMM`. Switch: `ansible-playbook timekpr.yml -e timekpr_schedule=out_of_school`.
+- Timekpr marks hours, not minutes, as game hours. An hour is either normal or unaccounted (`!`), never both. So a game window like 16:15 to 19:30 becomes 17:00 to 19:00 (rounded inward, `timekpr_game_rounding`). PC hours (07:30 start) keep minute precision (`7[30-59]`).
+- Lesson: with `PLAYTIME_UNACCOUNTED_INTERVALS_ENABLED` False, game processes are killed in `!` hours within 5 seconds and the session stays open (leo, Dec 3).
+- Switching schedules by date is manual until Jesse gives the school calendar (Q15 in local/questions.md).
