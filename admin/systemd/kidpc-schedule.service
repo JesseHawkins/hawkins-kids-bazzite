@@ -1,0 +1,9 @@
+[Unit]
+Description=Apply the kid PC screen-time schedule (reads ansible/school-calendar.txt)
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/ai-root/claude/hawkins-kids-bazzite/hawkins-kids-bazzite/ansible
+ExecStart=/usr/bin/ansible-playbook timekpr.yml
+# PCs that are off are skipped; the next day's run or kidpc-sync.sh catches them up.
+SuccessExitStatus=0 4
