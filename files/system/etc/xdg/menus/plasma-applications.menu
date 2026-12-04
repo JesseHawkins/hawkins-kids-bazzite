@@ -354,9 +354,11 @@
       <Directory>hawkins-explore-discover-space.directory</Directory>
       <Include>
         <Filename>hawkins-explore-the-night-sky.desktop</Filename>
+        <Filename>hawkins-fly-through-space.desktop</Filename>
       </Include>
       <Layout>
       <Filename>hawkins-explore-the-night-sky.desktop</Filename>
+      <Filename>hawkins-fly-through-space.desktop</Filename>
       </Layout>
     </Menu>
     <Menu>
@@ -662,6 +664,7 @@
         <Filename>org.tuxpaint.Tuxpaint.desktop</Filename>
         <Filename>org.twinery.Twine.desktop</Filename>
         <Filename>org.videolan.VLC.desktop</Filename>
+        <Filename>space.gaiasky.GaiaSky.desktop</Filename>
         <Filename>steam.desktop</Filename>
       </Exclude>
     </Menu>

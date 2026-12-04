@@ -50,3 +50,8 @@ kid account first (age and consent), then observe the sign-in hosts.
 @@||www.recaptcha.net^
 @@||www.tinkercad.com^
 ```
+
+## Gaia Sky first run (not a web tool)
+
+Gaia Sky downloads about 200 MB of star data into each user's home on first run from
+`gaia.ari.uni-heidelberg.de`. Allow that host, or the app opens empty. Seen on kidpc-leo, Dec 3.

@@ -554,15 +554,15 @@ categories:
         type: flatpak
         id: org.stellarium.Stellarium
     - name: Fly Through Space
-      app: Celestia
-      icon: Rocket and planets
-      difficulty: Easy
+      app: Gaia Sky
+      icon: Rocket flying past a galaxy
+      difficulty: Easy to Moderate
       description: Fly through space and visit planets.
       source:
-        type: rpm
-        package: celestia
-        note: Not on Flathub (checked Dec 3). Fedora package to verify; layer in image only if it exists
-          for F45.
+        type: flatpak
+        id: space.gaiasky.GaiaSky
+        first_run_domains:
+        - gaia.ari.uni-heidelberg.de
     icon: Ringed planet
     theme_icon: applications-science
   - name: Earth
