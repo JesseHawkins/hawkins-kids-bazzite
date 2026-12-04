@@ -15,7 +15,8 @@ timekpr_lockout: lock
 
 # Schedule per ISO weekday (1 = Monday ... 7 = Sunday).
 #   start/end: PC usable from start:00 until end:00 (homework included).
-#   playtime:  game seconds per day. Override mode: the only time that counts.
+#   playtime:  game seconds per day. Game processes are killed when it is used up.
+#              (Override mode must stay off: with it on, Timekpr never kills the game; see #5.)
 timekpr_schedule_default:
   1: {start: 7, end: 21, playtime: 3600}
   2: {start: 7, end: 21, playtime: 3600}
