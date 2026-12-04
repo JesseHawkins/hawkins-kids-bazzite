@@ -86,7 +86,7 @@ Rebuild order for one PC: stock Bazzite with `jesse` as first account, `kidpc-re
 | Steam | Steam Families. One guest Steam account in the 6th slot. Visiting adults use their own login |
 | Steam downloads | LanCache on the NAS plus Steam Local Network Game Transfers |
 | Filtering | Homelab DNS filtering, per-client schedules, always-allowed school list. Browser DoH off by policy |
-| Screen time | Timekpr-nExT 0.5.11 (johanh COPR, pinned). PlayTime **override** mode: only game time counts; homework free inside allowed hours. Lockout: **lock**. `jesse` excluded |
+| Screen time | Timekpr-nExT 0.5.11 (johanh COPR, pinned). PlayTime with override **off**: only games are limited (the game process is killed when its time is used up, the session stays open); homework is free inside allowed hours. Override ON is wrong for this goal: it never kills the game (proven on leo, #5). Lockout: **lock**. `jesse` excluded |
 | Tracking | ActivityWatch with force-installed browser extension, into Grafana |
 | Monitoring | Central dashboard (Uptime Kuma or Grafana). Alerts via ntfy or email |
 | Updates | Automatic. Image rebuilt daily |
@@ -123,6 +123,18 @@ Rebuild order for one PC: stock Bazzite with `jesse` as first account, `kidpc-re
   `--getuserinfo` with a `False` value, and not checked on other Python versions. The
   display is wrong; the daemon and saved file are right. TRACK_INACTIVE and HIDE_TRAY_ICON
   use the same code, so expect the same display error. The playbook trusts the saved file.
+- Timekpr PlayTime **override** means "account PlayTime instead of normal activity". In the daemon
+  (`server/interface/dbus/daemon.py`) a game is killed only when `isPTAccounted` is true, and
+  `isPTAccounted = not override`. With override on, an exhausted PlayTime limit kills nothing.
+  Proven on kidpc-leo Dec 3 with a surrogate process named like a Lutris wrapper: override on, spent
+  60 s of a 40 s limit, process alive; override off, daemon logged `killing 1 PT processes`, process
+  gone, session still unlocked. Lock lockout outside allowed hours also proven (leo locked at 21:33,
+  Thursday hours end at 20:00).
+- PlayTime activity masks: Steam `reaper SteamLaunch AppId=`, Prism `org.prismlauncher.EntryPoint`
+  (main class in `LauncherPartLaunch.cpp`), Lutris `lutris-wrapper` (`setproctitle` in
+  `share/lutris/bin/lutris-wrapper`). Prism UI alone is not counted (tested on leo).
+- Testing Timekpr over ssh: a locked screen counts as inactive and the 5-minute autolock relocks at
+  once with no input. Disable autolock for the test user, then remove the override (see #5).
 - Read hardware and state from the system, not labels or assumptions.
 
 ## Remote desktop (KRdp), per kid, per PC
