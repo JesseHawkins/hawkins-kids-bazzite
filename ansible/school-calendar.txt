@@ -1,0 +1,17 @@
+# School calendar for the kid PCs. Plain text. Edit by hand.
+#
+# Every day is "in school" unless a line below says otherwise.
+# One rule per line:
+#
+#   out of school: 2026-12-19 to 2027-01-03   # winter break
+#   out of school: 2027-02-15                 # one day (Presidents Day)
+#
+# Rules:
+#   - Dates are YYYY-MM-DD. Both ends of a range count.
+#   - Everything after # is a note.
+#   - Blank lines are fine. Keep the words "out of school:" exactly as written.
+#
+# ansible-playbook timekpr.yml reads this file on every run and picks the schedule for today.
+# Force one by hand:  ansible-playbook timekpr.yml -e timekpr_schedule=out_of_school
+#
+# Add your breaks below (none yet, so every day is in school):
