@@ -1,0 +1,18 @@
+// Kid PCs: only members of wheel may install, remove or reconfigure Flatpaks.
+// Updates run as root (uupd), so kids do not need these actions. Refs #18.
+polkit.addRule(function(action, subject) {
+    var denied = [
+        "org.freedesktop.Flatpak.app-install",
+        "org.freedesktop.Flatpak.runtime-install",
+        "org.freedesktop.Flatpak.app-uninstall",
+        "org.freedesktop.Flatpak.runtime-uninstall",
+        "org.freedesktop.Flatpak.app-update",
+        "org.freedesktop.Flatpak.runtime-update",
+        "org.freedesktop.Flatpak.modify-repo",
+        "org.freedesktop.Flatpak.configure-remote",
+        "org.freedesktop.Flatpak.override-parental-controls"
+    ];
+    if (denied.indexOf(action.id) >= 0 && !subject.isInGroup("wheel")) {
+        return polkit.Result.NO;
+    }
+});
