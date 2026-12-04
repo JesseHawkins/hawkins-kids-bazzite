@@ -1,0 +1,77 @@
+---
+# Block user-scope Flatpak installs (#18). Polkit cannot stop them: they need no authorization.
+# ~/.local/share/flatpak is root-owned and read-only, so "flatpak --user" cannot create its repo.
+# Its db/ and overrides/ stay user-owned: portals and Plasma keep saving permissions there.
+# Do NOT lock only repo/: a broken repo makes "flatpak run" fail for system apps too (tested).
+# System apps keep working. Deletes nothing: if repo, app, runtime or exports hold data, the run stops.
+# Run from this folder:  ansible-playbook lockdown.yml [-l kidpc-leo] [--check]
+- name: Kid lockdown (user Flatpak installs)
+  hosts: kidpcs
+  become: true
+  gather_facts: false
+  vars:
+    locked_users: ["{{ kid }}", guest]
+  tasks:
+    - name: Find the home folder of each locked user
+      ansible.builtin.stat:
+        path: "/var/home/{{ item }}"
+      loop: "{{ locked_users }}"
+      register: homes
+
+    - name: Users that have a home folder
+      ansible.builtin.set_fact:
+        present_users: "{{ homes.results | selectattr('stat.exists') | map(attribute='item') | list }}"
+
+    - name: Share folder owned by the user
+      ansible.builtin.file:
+        path: "/var/home/{{ item }}/.local/share"
+        state: directory
+        owner: "{{ item }}"
+        group: "{{ item }}"
+        mode: "0755"
+      loop: "{{ present_users }}"
+
+    - name: Find existing install data
+      ansible.builtin.find:
+        paths: "/var/home/{{ item.0 }}/.local/share/flatpak/{{ item.1 }}"
+        file_type: any
+        recurse: false
+      loop: "{{ present_users | product(['repo', 'app', 'runtime', 'exports']) | list }}"
+      loop_control:
+        label: "{{ item.0 }} {{ item.1 }}"
+      register: existing
+      check_mode: false
+
+    - name: Refuse to lock a folder that already holds installs
+      ansible.builtin.fail:
+        msg: "{{ item.item.0 }} has data in flatpak/{{ item.item.1 }}. Look at it, then clean it by hand."
+      loop: "{{ existing.results }}"
+      loop_control:
+        label: "{{ item.item.0 }} {{ item.item.1 }}"
+      when: (item.matched | default(0)) > 0
+
+    - name: Remove the empty repo folder left by earlier tests
+      ansible.builtin.file:
+        path: "/var/home/{{ item }}/.local/share/flatpak/repo"
+        state: absent
+      loop: "{{ present_users }}"
+
+    - name: User-owned db and overrides inside the locked folder
+      ansible.builtin.file:
+        path: "/var/home/{{ item.0 }}/.local/share/flatpak/{{ item.1 }}"
+        state: directory
+        owner: "{{ item.0 }}"
+        group: "{{ item.0 }}"
+        mode: "0755"
+      loop: "{{ present_users | product(['db', 'overrides']) | list }}"
+      loop_control:
+        label: "{{ item.0 }} {{ item.1 }}"
+
+    - name: Root-owned read-only Flatpak user folder
+      ansible.builtin.file:
+        path: "/var/home/{{ item }}/.local/share/flatpak"
+        state: directory
+        owner: root
+        group: root
+        mode: "0555"
+      loop: "{{ present_users }}"
