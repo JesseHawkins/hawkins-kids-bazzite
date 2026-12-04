@@ -63,6 +63,7 @@ Per-PC change: `cd ansible && ansible-playbook <playbook>.yml --check -l kidpc-l
 | `admin/kidpc-wake.sh` | A PC is off | Wake-on-LAN with each PC's MAC |
 | `provision-kidpcs.sh` (not in repo) | New or rebuilt PC, after rebase | Kid password, guest account, kid out of wheel, Homebrew to jesse, homes 700. Holds passwords: fill in, run, `shred -u`. To be replaced by Ansible |
 | `ansible/build-sudo.yml` | Build phase (#11) | Adds or removes `/etc/sudoers.d/90-jesse-build` (passwordless sudo for `jesse` only). Remove with `-e state=absent` when the build ends |
+| `ansible/principia.yml` | Principia version change | Pinned AppImage in `/usr/local/lib/principia/`, sha256 checked. Change `principia_version` and `principia_sha256`, re-run |
 | `ansible/timekpr.yml` | Limits change | Timekpr global settings and each kid's limits; reads, changes only differences, verifies |
 
 Scripts run from homelab as `jesse`, not with sudo; each asks for the sudo password once.
@@ -93,7 +94,7 @@ Rebuild order for one PC: stock Bazzite with `jesse` as first account, `kidpc-re
 | Backups | Restic nightly to NAS, second copy on local HDD |
 | Remote access | SSH: `jesse` only, key only, root off (in image; key at `/usr/share/hawkins/ssh/jesse.pub`). KRdp per kid, viewed with Remmina. PCs never sleep; screen locks after 5 min |
 | Minecraft | Java via Prism Launcher. Homelab Java server with Geyser and Floodgate, whitelist on |
-| Kid software | Catalog in `catalog/software.yml`: 8 categories, 27 folders, 55 apps, named by what they do. 46 Flatpaks (Flathub), 7 web tools, Celestia (rpm, to verify), Algodoo (parked). Work in milestone M8 (#43 to #46). Measured on leo Dec 3: all 46 Flatpaks add about 13.5 GB (9.7 to 23.2 GB in `/var/lib/flatpak`) |
+| Kid software | Catalog in `catalog/software.yml`: 8 categories, 27 folders, 55 apps, named by what they do. 46 Flatpaks (Flathub), 7 web tools, Celestia (rpm, to verify), Principia (pinned AppImage via `ansible/principia.yml`; replaces Algodoo, which has no Linux build and only a fragile Wine route). Work in milestone M8 (#43 to #46). Measured on leo Dec 3: all 46 Flatpaks add about 13.5 GB (9.7 to 23.2 GB in `/var/lib/flatpak`) |
 | Printing | Existing driverless network printer and scanner |
 
 ## Status

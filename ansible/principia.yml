@@ -1,0 +1,37 @@
+---
+# Principia (physics sandbox, open source) as a pinned AppImage, outside the image (#46).
+# Run from this folder:  ansible-playbook principia.yml [-l kidpc-leo] [--check]
+# Upgrade: change principia_version and principia_sha256 (sha256 of the release asset), re-run.
+- name: Principia physics sandbox
+  hosts: kidpcs
+  become: true
+  gather_facts: false
+  vars:
+    principia_version: "2026.10.22"
+    principia_sha256: "e9e79efaeeb75ab943d15e5b64a6437352a463f47b8436e7d00c49ded92fb813"
+    principia_dir: /usr/local/lib/principia
+  tasks:
+    - name: Principia folder
+      ansible.builtin.file:
+        path: "{{ principia_dir }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Principia {{ principia_version }} AppImage (checksum pinned)
+      ansible.builtin.get_url:
+        url: "https://github.com/Bithack/principia/releases/download/{{ principia_version }}/principia_{{ principia_version }}_x86_64.AppImage"
+        dest: "{{ principia_dir }}/principia-{{ principia_version }}.AppImage"
+        checksum: "sha256:{{ principia_sha256 }}"
+        owner: root
+        group: root
+        mode: "0755"
+      # In --check the folder above does not exist yet, so the download cannot be planned.
+      ignore_errors: "{{ ansible_check_mode }}"
+
+    - name: Stable name the menu launcher uses
+      ansible.builtin.file:
+        src: "{{ principia_dir }}/principia-{{ principia_version }}.AppImage"
+        dest: "{{ principia_dir }}/principia.AppImage"
+        state: link
