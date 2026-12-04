@@ -1,7 +1,7 @@
 # Kid software catalog. Source of truth for menu folders, wrapper launchers and the Flatpak list.
 # Flathub IDs checked Dec 3, 2026 via the Flathub search API.
 # 'icon' is a text description for the icon artist; 'theme_icon' is the icon name used today (Breeze).
-# source.type: flatpak | web | desktop (already on the PC, launched by its desktop id) | rpm | unresolved
+# source.type: flatpak | web | desktop (already on the PC, launched by its desktop id) | command (installed by Ansible) | rpm | unresolved
 # Generate the menu with: python3 catalog/gen_menu.py
 categories:
 - name: Art
@@ -390,13 +390,15 @@ categories:
   - name: Machines & Physics
     items:
     - name: Build Machines
-      app: Algodoo
-      icon: Gears and rolling ball
-      difficulty: Easy
+      app: Principia
+      icon: Gears, motor and rolling ball
+      difficulty: Easy to Moderate
       description: Build machines and test physics.
       source:
-        type: unresolved
-        note: Windows only. Needs Wine or Bottles and a license check. Park.
+        type: command
+        exec: /usr/local/lib/principia/principia.AppImage
+        install: ansible/principia.yml (pinned AppImage, outside the image)
+      launcher_icon: applications-engineering
     icon: Interlocking gears
     theme_icon: applications-science
   icon: Colorful building blocks

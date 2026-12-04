@@ -270,9 +270,20 @@
       <Filename>hawkins-build-minecraft-models.desktop</Filename>
       </Layout>
     </Menu>
+    <Menu>
+      <Name>building-designing-machines-physics</Name>
+      <Directory>hawkins-building-designing-machines-physics.directory</Directory>
+      <Include>
+        <Filename>hawkins-build-machines.desktop</Filename>
+      </Include>
+      <Layout>
+      <Filename>hawkins-build-machines.desktop</Filename>
+      </Layout>
+    </Menu>
     <Layout>
       <Menuname>building-designing-construction</Menuname>
       <Menuname>building-designing-3d-modeling</Menuname>
+      <Menuname>building-designing-machines-physics</Menuname>
     </Layout>
   </Menu>
   <Menu>

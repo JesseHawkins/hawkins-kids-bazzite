@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Build Machines
+GenericName=Principia
+Comment=Build machines and test physics.
+Exec=/usr/local/lib/principia/principia.AppImage
+Icon=applications-engineering
+Terminal=false
+StartupNotify=true
+Categories=X-Hawkins-Kids;
+Keywords=Principia;Easy to Moderate;
+X-Hawkins-Difficulty=Easy to Moderate

@@ -43,6 +43,8 @@ def launcher(item):
         exec_, icon = f"flatpak run {src['id']}", src["id"]
     elif t == "desktop":
         exec_, icon = f"gtk-launch {src['id']}", item.get("launcher_icon", "application-x-executable")
+    elif t == "command":
+        exec_, icon = src["exec"], item.get("launcher_icon", "application-x-executable")
     elif t == "web":
         exec_, icon = f"xdg-open {src['url']}", "internet-web-browser"
     else:
@@ -96,7 +98,7 @@ def build(doc):
                 if fn in used:
                     raise SystemExit(f"duplicate launcher name: {fn}")
                 used.add(fn)
-                key = item["source"].get("id") or item["source"].get("url")
+                key = item["source"].get("id") or item["source"].get("url") or item["source"].get("exec")
                 if key in placed:
                     raise SystemExit(f"{key} is in two places: {placed[key]} and {item['name']}")
                 placed[key] = item["name"]
