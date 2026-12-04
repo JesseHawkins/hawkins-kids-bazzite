@@ -403,23 +403,6 @@ categories:
     theme_icon: applications-engineering
   - name: 3D Modeling
     items:
-    - name: Make 3D Shapes
-      app: Tinkercad
-      icon: Cube, cylinder and sphere
-      difficulty: Easy
-      description: Build 3D models from simple shapes.
-      source:
-        type: web
-        url: https://www.tinkercad.com
-        domains:
-        - www.tinkercad.com
-        - static.tinkercad.com
-        - editor.tinkercad.com
-        - api-reader-prd.tinkercad.com
-        - swc.autodesk.com
-        - www.recaptcha.net
-        optional_domains:
-        - kidsafe.com
     - name: Build Minecraft Models
       app: Blockbench
       icon: Blocky Minecraft-style character

@@ -6,8 +6,10 @@ removing Chrome's own background hosts. Source of truth: `source.domains` in `ca
 **Limits:** front page only. A tool may fetch more after a click (sound files, sign-in). Test each one
 on a PC once deny-by-default is on (#33), and add what breaks.
 
-**Current state:** every required domain below already resolves from kidpc-leo through the PC DNS
-(10.42.67.251, .250). The filter already blocks `doubleclick` and `google-analytics` (0.0.0.0) and the
+**Current state (Dec 3):** every required domain below resolves from kidpc-leo through the PC DNS
+(10.42.67.251, .250). The allow rules are applied in AdGuard Home (SECTION 3 of the custom rules on .250,
+synced to .251), scoped to the three kid PC addresses. Tinkercad was removed from the menu (Jesse, Q9).
+Also allowed: `principia-web.se` (Jesse, Q3) and `gaia.ari.uni-heidelberg.de` (Gaia Sky data). The filter already blocks `doubleclick` and `google-analytics` (0.0.0.0) and the
 sites still load their pages. Nothing to change until #33 turns on deny-by-default.
 
 | Menu name | Site | Required domains | Optional (leave blocked) |
@@ -18,37 +20,31 @@ sites still load their pages. Nothing to change until #33 turns on deny-by-defau
 | Make Game Music | BeepBox | www.beepbox.co, cdn.jsdelivr.net, fonts.googleapis.com, fonts.gstatic.com | none |
 | Musical Colors | Patatap | patatap.com | storage.googleapis.com (unverified) |
 | Musical Words | Typatone | typatone.com, use.typekit.net, p.typekit.net | storage.googleapis.com (unverified) |
-| Make 3D Shapes | Tinkercad | www.tinkercad.com, static.tinkercad.com, editor.tinkercad.com, api-reader-prd.tinkercad.com, swc.autodesk.com, www.recaptcha.net | kidsafe.com |
 
 Not allowed on purpose: the Spotify, YouTube and doubleclick hosts that Patatap and Typatone pull in
 for embeds and ads. They are not needed for the tool.
 
-Tinkercad needs a sign-in (Autodesk). Its sign-in hosts were not seen on the front page. Decide on a
-kid account first (age and consent), then observe the sign-in hosts.
 
-## Rules to paste (AdGuard syntax, unverified for the PC DNS product)
+## Rules (applied; AdGuard Home syntax, verified with check_host)
+
+The live lines carry `$client=10.42.67.20|10.42.67.21|10.42.67.22`. Tested: kid PCs match the allow,
+other clients stay blocked.
 
 ```
 @@||ajax.googleapis.com^
-@@||api-reader-prd.tinkercad.com^
 @@||cdn.jsdelivr.net^
 @@||challenges.cloudflare.com^
-@@||editor.tinkercad.com^
 @@||fonts.googleapis.com^
 @@||fonts.gstatic.com^
 @@||gweb-musiclab-site.appspot.com^
 @@||musiclab.chromeexperiments.com^
 @@||p.typekit.net^
 @@||patatap.com^
-@@||static.tinkercad.com^
-@@||swc.autodesk.com^
 @@||typatone.com^
 @@||use.typekit.net^
 @@||virtualpiano.net^
 @@||www.beepbox.co^
 @@||www.incredibox.com^
-@@||www.recaptcha.net^
-@@||www.tinkercad.com^
 ```
 
 ## Gaia Sky first run (not a web tool)
