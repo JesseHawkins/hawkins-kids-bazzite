@@ -14,7 +14,7 @@ in GitHub issues, grouped by milestone (M2 to M7); parked ideas carry the `parki
   Run sudo over `ssh jesse@kidpc-<name> 'sudo -n ...'`. Remove it when the build ends:
   `ansible-playbook build-sudo.yml -e state=absent`.
 
-## Autonomy (Jesse, Dec 3, 2026)
+## Autonomy (Jesse, Dec 3, 2026). This project only, for now.
 
 The PCs have no users yet and kids get them only when the build is done. Claude owns the build.
 Do not wait for approval on: PRs and merges (including `recipes/` and `files/` once the PR build is
