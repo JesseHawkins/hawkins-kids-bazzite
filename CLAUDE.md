@@ -11,13 +11,31 @@ in GitHub issues, grouped by milestone (M2 to M7); parked ideas carry the `parki
   same image. Accounts on each: `jesse` (admin, wheel), the kid, `guest`.
 - SSH: `ssh jesse@kidpc-<name>`, key only. Root login is off.
 - **sudo on the PCs is passwordless for `jesse` during the build** (`ansible/build-sudo.yml`, #11).
-  Run sudo commands yourself over `ssh jesse@kidpc-<name> 'sudo -n ...'`. Remove it at the end of
-  the build: `ansible-playbook build-sudo.yml -e state=absent`. Passwordless sudo does not lift the
-  rules below: leo first, nothing disruptive while kids may be on.
-- **kidpc-leo is the test PC.** Do not change kidpc-ruby or kidpc-juno until the change has
-  passed on leo and Jesse says go.
-- Kids may be using the PCs. Never reboot, run `admin/kidpc-sync.sh`, log anyone out, or apply
-  Timekpr limits without Jesse's OK in this session.
+  Run sudo over `ssh jesse@kidpc-<name> 'sudo -n ...'`. Remove it when the build ends:
+  `ansible-playbook build-sudo.yml -e state=absent`.
+
+## Autonomy (Jesse, Dec 3, 2026)
+
+The PCs have no users yet and kids get them only when the build is done. Claude owns the build.
+Do not wait for approval on: PRs and merges (including `recipes/` and `files/` once the PR build is
+green), image syncs, reboots, kid-session tests, Timekpr changes, per-PC config, installs. Test on
+leo first, then roll out to ruby and juno without asking. Prove it on the PC, not just in CI.
+
+Ask Jesse only for things Claude cannot do or should not decide:
+- Purchases, accounts and credentials (Steam, Google, Microsoft, Autodesk, NAS, DNS filter login).
+- Physical work (BIOS, dummy plugs, hardware, cables).
+- Policy on the kids themselves (screen-time numbers, guest rules, what content is allowed).
+- Anything outside this project's folder on homelab, and anything on the NAS or homelab server.
+
+Hard limits:
+- Never delete or change data on the NAS or on homelab outside this project's folder and its files.
+- Never reboot, suspend or power off homelab. PCs may be rebooted at will.
+- Never put secrets in the repo (it is public).
+- No force pushes, no rewriting `main`.
+
+When something looks odd: stop, step back, research how others solve it (docs, upstream issues,
+distro defaults), and pick the simple, maintainable, off-the-shelf fix. Do not build a clever hack
+Jesse must support forever. Say what is proven and what is not.
 
 ## How Jesse works
 
@@ -51,12 +69,10 @@ on their next daily update even without `kidpc-sync.sh`. Treat `main` as product
 1. One branch per issue: `<issue>-<short-slug>` (for example `2-getuserinfo-mismatch`).
 2. Small commits; message says what and why. Reference the issue (`Refs #2`).
 3. Push and open a PR with `Closes #N`. For image changes, the PR build must be green.
-4. **Merge rule (Dec 3, Jesse's OK):** `main` is protected (PR plus green build; admins can bypass).
-   Claude may merge a PR with `gh pr merge N --merge` only when ALL hold: the build check is green,
-   the PR touches only `docs/`, `ansible/`, `catalog/`, `admin/` or `CLAUDE.md`, and it is not a
-   rule change that widens Claude's own permissions (Jesse merges those). Anything under
-   `recipes/` or `files/`: Jesse merges. Never push to `main` directly.
-5. After merge: image changes go to kidpc-leo first (`bash admin/kidpc-sync.sh kidpc-leo`, with Jesse's OK).
+4. Claude merges its own PRs with `gh pr merge N --merge` once the PR build is green. `main` is
+   protected (PR plus green build; admins can bypass). Never push to `main` directly.
+5. After merge: wait for the build of the MERGE commit (match the run's head SHA), then
+   `bash admin/kidpc-sync.sh kidpc-leo`, verify on leo, then `bash admin/kidpc-sync.sh`.
 6. Update `docs/plan.md` (Status, Decisions, Lessons) in the same PR when behavior or a decision changes.
 
 Issues: new work gets an issue with a "Done when" checklist, a milestone, and labels
@@ -86,16 +102,10 @@ Issues: new work gets an issue with a "Done when" checklist, a milestone, and la
 
 - Secrets in the repo (it is public): passwords, keys, tokens, Wi-Fi keys. Use prompts or Ansible Vault.
 - `provision-kidpcs.sh` in the repo (it holds passwords).
-- Changes to ruby or juno before leo passes.
 - Force pushes, rewriting `main`, or deleting branches you didn't create.
 
-## Current focus (Dec 2, 2026)
+## Current focus (Dec 3, 2026)
 
-Milestone **M2 Screen time**. Next actions, in order:
-
-1. #2: read how `timekpra` prints the PLAYTIME keys (command in the issue; no sudo needed).
-2. #3: Jesse re-runs `timekpr.yml` on leo (needs sudo password).
-3. #4, #5, #6: tests on leo with a kid session (needs Jesse and Leo).
-4. #8 limits, #7 guest decision, then #9 rollout.
-
-Workflow setup in M3: #10 Claude Code setup, #11 sudo decision, #12 protect `main`.
+Done: catalog, kid menu, Flatpaks, Principia, Gaia Sky, branch protection, build sudo.
+Milestone **M2 Screen time** is next (#3 to #9), then M4 lockdown, M5 accounts and Steam, M6
+reliability, M7 homelab side. Open issues hold the "Done when" lists. Work them in milestone order.
