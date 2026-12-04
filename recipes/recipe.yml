@@ -42,7 +42,7 @@ modules:
         scope: system
         # If no repo information is specified, Flathub will be used by default
         install: # system flatpaks we want all users to have and not remove
-          # Generated from catalog/software.yml (46 apps) plus Prism Launcher (Minecraft).
+          # Generated from catalog/software.yml (47 apps) plus Prism Launcher (Minecraft).
           - com.calibre_ebook.calibre
           - com.github.flxzt.rnote
           - com.github.johnfactotum.Foliate
@@ -90,6 +90,7 @@ modules:
           - org.tuxpaint.Tuxpaint
           - org.twinery.Twine
           - org.videolan.VLC
+          - space.gaiasky.GaiaSky
       # no user-scope Flathub remote: kids must not install apps
 
   - type: systemd

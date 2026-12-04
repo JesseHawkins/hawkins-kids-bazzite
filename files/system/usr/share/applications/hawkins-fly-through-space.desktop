@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Fly Through Space
+GenericName=Gaia Sky
+Comment=Fly through space and visit planets.
+Exec=flatpak run space.gaiasky.GaiaSky
+Icon=space.gaiasky.GaiaSky
+Terminal=false
+StartupNotify=true
+Categories=X-Hawkins-Kids;
+Keywords=Gaia Sky;Easy to Moderate;
+X-Hawkins-Difficulty=Easy to Moderate
