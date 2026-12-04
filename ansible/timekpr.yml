@@ -54,6 +54,9 @@
       loop_control:
         loop_var: tk_user
 
+    - name: Game windows (per-minute timer)
+      ansible.builtin.include_tasks: tasks/screentime-timer.yml
+
     - name: Warning levels in each user's client config
       ansible.builtin.include_tasks: tasks/timekpr-client.yml
       loop: "{{ [kid] + timekpr_extra_users }}"

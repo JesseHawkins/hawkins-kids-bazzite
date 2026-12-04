@@ -1,0 +1,93 @@
+---
+# Exact game windows (issue #8, Jesse Q24 C). Installs the per-minute script, its schedule file and
+# the systemd timer. The script only adjusts today's remaining PlayTime; see files/hawkins-screentime.py.
+- name: Script folder
+  ansible.builtin.file:
+    path: "{{ screentime_bin | dirname }}"
+    state: directory
+    owner: "{{ screentime_owner }}"
+    group: "{{ screentime_owner }}"
+    mode: "0755"
+
+- name: Game window script
+  ansible.builtin.copy:
+    src: hawkins-screentime.py
+    dest: "{{ screentime_bin }}"
+    owner: "{{ screentime_owner }}"
+    group: "{{ screentime_owner }}"
+    mode: "0755"
+
+- name: Config folder
+  ansible.builtin.file:
+    path: "{{ screentime_conf | dirname }}"
+    state: directory
+    owner: "{{ screentime_owner }}"
+    group: "{{ screentime_owner }}"
+    mode: "0755"
+
+- name: Game windows for today's schedule set
+  ansible.builtin.copy:
+    dest: "{{ screentime_conf }}"
+    content: "{{ {'users': screentime_users} | to_nice_json }}\n"
+    owner: "{{ screentime_owner }}"
+    group: "{{ screentime_owner }}"
+    mode: "0644"
+  vars:
+    screentime_users: >-
+      {{ dict(([kid] + timekpr_extra_users) | zip(
+           ([kid] + timekpr_extra_users) | map('extract_windows', timekpr_schedules, timekpr_schedule_sets, timekpr_schedule))) }}
+
+- name: Unit folder
+  ansible.builtin.file:
+    path: "{{ screentime_unit_dir }}"
+    state: directory
+    owner: "{{ screentime_owner }}"
+    group: "{{ screentime_owner }}"
+    mode: "0755"
+
+- name: Service unit
+  ansible.builtin.copy:
+    dest: "{{ screentime_unit_dir }}/hawkins-screentime.service"
+    content: |
+      # Managed by ansible/tasks/screentime-timer.yml
+      [Unit]
+      Description=Game windows for Timekpr-nExT PlayTime
+      After=timekpr.service
+      Wants=timekpr.service
+
+      [Service]
+      Type=oneshot
+      ExecStart={{ screentime_bin }}
+      Environment=HAWKINS_SCREENTIME_CONF={{ screentime_conf }}
+    owner: "{{ screentime_owner }}"
+    group: "{{ screentime_owner }}"
+    mode: "0644"
+  register: screentime_service
+
+- name: Timer unit (every minute, and 30 s after boot)
+  ansible.builtin.copy:
+    dest: "{{ screentime_unit_dir }}/hawkins-screentime.timer"
+    content: |
+      # Managed by ansible/tasks/screentime-timer.yml
+      [Unit]
+      Description=Game windows every minute
+
+      [Timer]
+      OnBootSec=30
+      OnCalendar=*-*-* *:*:00
+      AccuracySec=1s
+
+      [Install]
+      WantedBy=timers.target
+    owner: "{{ screentime_owner }}"
+    group: "{{ screentime_owner }}"
+    mode: "0644"
+  register: screentime_timer
+
+- name: Enable and start the timer
+  ansible.builtin.systemd_service:
+    name: hawkins-screentime.timer
+    enabled: true
+    state: started
+    daemon_reload: "{{ screentime_service is changed or screentime_timer is changed }}"
+  when: screentime_manage_systemd | bool
