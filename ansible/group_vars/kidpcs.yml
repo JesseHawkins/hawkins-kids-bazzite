@@ -13,23 +13,41 @@ timekpr_global:
 # Lockout when game time runs out: lock (keeps open work).
 timekpr_lockout: lock
 
-# Schedule per ISO weekday (1 = Monday ... 7 = Sunday).
-#   start/end: PC usable from start:00 until end:00 (homework included).
-#   playtime:  game seconds per day. Game processes are killed when it is used up.
-#              (Override mode must stay off: with it on, Timekpr never kills the game; see #5.)
-timekpr_schedule_default:
-  1: {start: 7, end: 21, playtime: 3600}
-  2: {start: 7, end: 21, playtime: 3600}
-  3: {start: 7, end: 21, playtime: 3600}
-  4: {start: 7, end: 21, playtime: 3600}
-  5: {start: 7, end: 22, playtime: 7200}
-  6: {start: 8, end: 22, playtime: 7200}
-  7: {start: 8, end: 22, playtime: 7200}
+# Two schedules, same for all kids (Jesse, Dec 3): in_school and out_of_school.
+# Switch with:  ansible-playbook timekpr.yml -e timekpr_schedule=out_of_school
+timekpr_schedule: in_school
 
-# Per-kid schedule, if different from the default. Example:
-#   timekpr_schedules:
-#     juno: { 1: {start: 7, end: 20, playtime: 1800}, ... all 7 days ... }
+# Per ISO weekday (1 = Monday ... 7 = Sunday):
+#   hours: PC usable window "HHMM-HHMM" (homework included). Locked outside it. End on the hour.
+#   game:  window when games may run "HHMM-HHMM". Timekpr only knows whole hours, so the window is
+#          rounded (timekpr_game_rounding). Game processes are killed outside it and when the
+#          day's game seconds (the rounded window length) are used up. Proven on leo, Dec 3.
+# Override mode must stay off (see #5).
+timekpr_game_rounding: inward   # inward: never outside Jesse's window. outward: never shorter.
+timekpr_schedule_sets:
+  in_school:
+    1: {hours: "0730-2000", game: "1615-1930"}
+    2: {hours: "0730-2000", game: "1615-1930"}
+    3: {hours: "0730-2000", game: "1345-1930"}
+    4: {hours: "0730-2000", game: "1615-1930"}
+    5: {hours: "0730-2000", game: "1615-1930"}
+    6: {hours: "0830-2000", game: "0930-1930"}
+    7: {hours: "0830-2000", game: "0930-1930"}
+  out_of_school:
+    1: {hours: "0830-2000", game: "0930-1930"}
+    2: {hours: "0830-2000", game: "0930-1930"}
+    3: {hours: "0830-2000", game: "0930-1930"}
+    4: {hours: "0830-2000", game: "0930-1930"}
+    5: {hours: "0830-2000", game: "0930-1930"}
+    6: {hours: "0830-2000", game: "0930-1930"}
+    7: {hours: "0830-2000", game: "0930-1930"}
+
+# Per-user override of both sets, if needed:
+#   timekpr_schedules: {juno: {in_school: {...7 days...}, out_of_school: {...7 days...}}}
 timekpr_schedules: {}
+
+# Accounts Timekpr limits besides the kid (guest has the same limits as the kids; Jesse, Q1).
+timekpr_extra_users: [guest]
 
 # Game processes (PlayTime activities). Regex, matched against the full
 # command line (enhanced monitor). No ";" or "[" "]" inside a mask.

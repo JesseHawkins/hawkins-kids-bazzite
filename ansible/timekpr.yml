@@ -48,5 +48,8 @@
     - name: Restart daemon now if global settings changed
       ansible.builtin.meta: flush_handlers
 
-    - name: Kid's limits
+    - name: Limits for the kid and the extra users (guest)
       ansible.builtin.include_tasks: tasks/timekpr-user.yml
+      loop: "{{ [kid] + timekpr_extra_users }}"
+      loop_control:
+        loop_var: tk_user
