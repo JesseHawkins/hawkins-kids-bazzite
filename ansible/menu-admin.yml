@@ -1,0 +1,26 @@
+---
+# Admin menu for jesse (Q13). Kids and guest use the default kid menu (no System Administration).
+# jesse's Plasma session reads hawkins-admin-applications.menu (shipped in the image) via XDG_MENU_PREFIX.
+# Takes effect at jesse's next login. Run from this folder:  ansible-playbook menu-admin.yml [-l kidpc-leo] [--check]
+- name: Admin menu for jesse
+  hosts: kidpcs
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Plasma env folder
+      ansible.builtin.file:
+        path: /var/home/jesse/.config/plasma-workspace/env
+        state: directory
+        owner: jesse
+        group: jesse
+        mode: "0755"
+
+    - name: Use the admin menu
+      ansible.builtin.copy:
+        dest: /var/home/jesse/.config/plasma-workspace/env/hawkins-admin-menu.sh
+        content: |
+          # Managed by ansible/menu-admin.yml
+          export XDG_MENU_PREFIX=hawkins-admin-
+        owner: jesse
+        group: jesse
+        mode: "0644"
