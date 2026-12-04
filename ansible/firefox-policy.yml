@@ -1,0 +1,32 @@
+---
+# Firefox (Flatpak) enterprise policy (#20). Lives in /var, so the image cannot ship it.
+# Bazzite already uses this extension folder for 01-bazzite-global.js; policies/ is the supported place.
+# DoH off keeps the homelab DNS filter in charge. ActivityWatch extension: add with #31.
+# Run from this folder:  ansible-playbook firefox-policy.yml [-l kidpc-leo] [--check]
+- name: Firefox policy
+  hosts: kidpcs
+  become: true
+  gather_facts: false
+  vars:
+    ff_ext_dir: /var/lib/flatpak/extension/org.mozilla.firefox.systemconfig/x86_64/stable
+    ff_policies:
+      policies:
+        DNSOverHTTPS:
+          Enabled: false
+          Locked: true
+  tasks:
+    - name: Policies folder
+      ansible.builtin.file:
+        path: "{{ ff_ext_dir }}/policies"
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: policies.json
+      ansible.builtin.copy:
+        dest: "{{ ff_ext_dir }}/policies/policies.json"
+        content: "{{ ff_policies | to_nice_json }}\n"
+        owner: root
+        group: root
+        mode: "0644"
