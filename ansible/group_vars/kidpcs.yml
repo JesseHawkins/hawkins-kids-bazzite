@@ -9,6 +9,16 @@ timekpr_global:
   TIMEKPR_PLAYTIME_ENABLED: "True"
   TIMEKPR_PLAYTIME_ENHANCED_ACTIVITY_MONITOR_ENABLED: "True"
   TIMEKPR_USERS_EXCL: "testtimekpr;gdm;gdm3;kdm;lightdm;mdm;lxdm;xdm;sddm;cdm;jesse"
+  # Seconds. At 0 time left the server sends one critical "0 seconds left" message every this many
+  # seconds, all night while the PC is locked out. 60 (default) meant 60 per hour. 3600 means 1 per hour.
+  TIMEKPR_FINAL_NOTIFICATION_TIME: "3600"
+
+# Warnings before time or game time runs out (Jesse, Dec 4): 15, 10, 5, 2 and 1 minutes.
+# Client setting, seconds[priority]: 3 low, 2 warning, 1 important, 0 critical.
+# Normal time: the first level after login is silent in Timekpr, so a silent 3600 level comes first.
+# Written into each kid's ~/.config/timekpr/timekpr.conf; takes effect at the next login.
+timekpr_client_levels: "3600[3];900[2];600[2];300[1];120[1];60[0]"
+timekpr_client_playtime_levels: "900[2];600[2];300[1];120[1];60[0]"
 
 # Lockout when game time runs out: lock (keeps open work).
 timekpr_lockout: lock

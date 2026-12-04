@@ -1,0 +1,20 @@
+---
+# Warning levels in the user's Timekpr client config (issue #57). Only if the user has logged in
+# before (the client creates the file). New accounts get it from /etc/skel (image).
+- name: Client config of {{ tk_user }}
+  ansible.builtin.stat:
+    path: "/var/home/{{ tk_user }}/.config/timekpr/timekpr.conf"
+  register: tk_client_conf
+
+- name: Notification levels for {{ tk_user }}
+  ansible.builtin.lineinfile:
+    path: "/var/home/{{ tk_user }}/.config/timekpr/timekpr.conf"
+    regexp: "^{{ item.key }} = "
+    line: "{{ item.key }} = {{ item.value }}"
+  loop:
+    - {key: NOTIFICATION_LEVELS, value: "{{ timekpr_client_levels }}"}
+    - {key: PLAYTIME_NOTIFICATION_LEVELS, value: "{{ timekpr_client_playtime_levels }}"}
+    - {key: LOG_LEVEL, value: "1"}
+  loop_control:
+    label: "{{ tk_user }} {{ item.key }}"
+  when: tk_client_conf.stat.exists

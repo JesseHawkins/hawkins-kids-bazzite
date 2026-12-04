@@ -208,3 +208,12 @@ earlier attempt. Konsole was launched from Leo's start menu on Nov 30 at 5:10 PM
 - Timekpr marks hours, not minutes, as game hours. An hour is either normal or unaccounted (`!`), never both. So a game window like 16:15 to 19:30 becomes 17:00 to 19:00 (rounded inward, `timekpr_game_rounding`). PC hours (07:30 start) keep minute precision (`7[30-59]`).
 - Lesson: with `PLAYTIME_UNACCOUNTED_INTERVALS_ENABLED` False, game processes are killed in `!` hours within 5 seconds and the session stays open (leo, Dec 3).
 - The schedule is picked from `ansible/school-calendar.txt` (plain text, `out of school: YYYY-MM-DD to YYYY-MM-DD`, everything else is in school) on every `timekpr.yml` run; force one with `-e timekpr_schedule=...`. Nothing runs the playbook daily yet: a timer on homelab is Jesse's call (M7). Until then, run `ansible-playbook timekpr.yml` when a break starts or ends. No break dates entered yet.
+
+## Warnings before time runs out (Dec 4)
+
+- Jesse wants warnings at 15, 10, 5, 2 and 1 minutes, for game time and for the day's clock. Timekpr does this itself: client settings `NOTIFICATION_LEVELS` and `PLAYTIME_NOTIFICATION_LEVELS` in each user's `~/.config/timekpr/timekpr.conf` (`seconds[priority]`, 3 low, 2 warning, 1 important, 0 critical). Set by `ansible/timekpr.yml`; new accounts get them from `/etc/skel`.
+- Lesson: for normal time the first level after login is silent (client code ignores the first level change), so the list starts with a silent `3600[3]`. Game time has no such gap. Proven on leo: 15-minute warning fired for both.
+- Lesson: this also answers #57. Game-time warnings do work. The old test never crossed the default 180 s level.
+- Lesson: at 0 time left the server sends a critical "0 seconds left" message every `TIMEKPR_FINAL_NOTIFICATION_TIME` seconds. Default 60 gave about 60 per hour all night while the PC was locked out. Now 3600. Measured on leo: 0 such messages in 3 minutes. Critical messages ignore the client's "show all" switch, so only the server value can fix it.
+- Plasma keeps notification history in memory. To clear a backlog: `systemctl --user restart plasma-plasmashell.service` as the kid.
+- A real Steam game is counted by the `reaper SteamLaunch` mask and killed at the limit (leo, Dec 4, Portal 2). Steam itself and the session stay up.
