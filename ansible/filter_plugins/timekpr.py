@@ -55,7 +55,7 @@ def _window(text):
     return _hm(a), _hm(b)
 
 
-def tk_hours(hours, game, rounding="inward"):
+def tk_hours(hours, game=None, rounding="inward"):
     """Build an ALLOWED_HOURS_n string.
 
     hours: PC usable window "HHMM-HHMM" (end must be on the hour).
@@ -67,7 +67,10 @@ def tk_hours(hours, game, rounding="inward"):
     (sh, sm), (eh, em) = _window(hours)
     if em:
         raise ValueError("usable window must end on the hour: %s" % hours)
-    gs, ge = tk_game_hours(game, rounding)
+    if not game:  # no hour-based game window: every usable hour is normal (the timer does the window)
+        gs, ge = sh, eh
+    else:
+        gs, ge = tk_game_hours(game, rounding)
     out = []
     for h in range(sh, eh):
         name = "%d[%02d-59]" % (h, sm) if h == sh and sm else str(h)
@@ -90,6 +93,18 @@ def tk_game_seconds(game, rounding="inward"):
     return max(0, b - a) * 3600
 
 
+def tk_window_seconds(game):
+    """Exact seconds in a game window "HHMM-HHMM" (the daily PlayTime allowance)."""
+    (gh, gm), (eh, em) = _window(game)
+    return max(0, (eh * 60 + em) - (gh * 60 + gm)) * 60
+
+
+def extract_windows(user, schedules, sets, name):
+    """{weekday: "HHMM-HHMM" or None} for one user from the schedule set chosen by name."""
+    days = (schedules.get(user) or sets)[name]
+    return {str(d): (days[d].get("game") or None) for d in range(1, 8)}
+
+
 class FilterModule:
     def filters(self):
         return {
@@ -97,4 +112,6 @@ class FilterModule:
             "tk_parse_conf": tk_parse_conf,
             "tk_hours": tk_hours,
             "tk_game_seconds": tk_game_seconds,
+            "tk_window_seconds": tk_window_seconds,
+            "extract_windows": extract_windows,
         }

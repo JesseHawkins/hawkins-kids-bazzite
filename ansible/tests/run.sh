@@ -26,6 +26,7 @@ PY
 printf '[SESSION]\nTIMEKPR_USERS_EXCL = testtimekpr;gdm;gdm3;kdm;lightdm;mdm;lxdm;xdm;sddm;cdm\n[PLAYTIME]\nTIMEKPR_PLAYTIME_ENABLED = False\nTIMEKPR_PLAYTIME_ENHANCED_ACTIVITY_MONITOR_ENABLED = False\n' > "$T/timekpr.conf"
 printf '[kidpcs]\nlocalhost ansible_connection=local kid=leo ansible_python_interpreter=%s\n' "$(command -v python3)" > "$T/inv.ini"
 X=(-i "$T/inv.ini" -e @group_vars/kidpcs.yml -e ansible_become=false -e timekpra_bin="$PWD/tests/timekpra-mock"
+   -e screentime_bin="$T/bin/hawkins-screentime" -e screentime_conf="$T/etc/screentime.json" -e screentime_unit_dir="$T/units" -e screentime_manage_systemd=false -e screentime_owner="$(id -un)"
    -e timekpr_conf="$T/timekpr.conf" -e timekpr_user_dir="$TK_DIR" -e timekpr_manage_service=false)
 recap() { grep -E '^localhost +:' | sed 's/  */ /g'; }
 fail() { echo "FAIL: $*"; exit 1; }
@@ -37,4 +38,6 @@ r1=$(ansible-playbook timekpr.yml "${X[@]}" 2>&1 | recap); echo "run 1: $r1"; [[
 r2=$(ansible-playbook timekpr.yml "${X[@]}" 2>&1 | recap); echo "run 2: $r2"; [[ $r2 == *"changed=0"* && $r2 == *"failed=0"* ]] || fail "run 2 not idempotent"
 grep -q '^TIMEKPR_USERS_EXCL = .*;jesse$' "$T/timekpr.conf" || fail "jesse not excluded"
 python3 -I tests/test_school_calendar.py
+python3 -I tests/test_screentime.py
+test -s "$T/etc/screentime.json" || fail "screentime.json not written"
 echo "PASS"

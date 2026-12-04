@@ -24,13 +24,13 @@
     tk_current: "{{ tk_info.stdout_lines | tk_parse | combine(tk_file.content | b64decode | tk_parse_conf) }}"
     tk_desired:
       ALLOWED_WEEKDAYS: "1;2;3;4;5;6;7"
-      ALLOWED_HOURS_1: "{{ tk_sched[1].hours | tk_hours(tk_sched[1].game, timekpr_game_rounding) }}"
-      ALLOWED_HOURS_2: "{{ tk_sched[2].hours | tk_hours(tk_sched[2].game, timekpr_game_rounding) }}"
-      ALLOWED_HOURS_3: "{{ tk_sched[3].hours | tk_hours(tk_sched[3].game, timekpr_game_rounding) }}"
-      ALLOWED_HOURS_4: "{{ tk_sched[4].hours | tk_hours(tk_sched[4].game, timekpr_game_rounding) }}"
-      ALLOWED_HOURS_5: "{{ tk_sched[5].hours | tk_hours(tk_sched[5].game, timekpr_game_rounding) }}"
-      ALLOWED_HOURS_6: "{{ tk_sched[6].hours | tk_hours(tk_sched[6].game, timekpr_game_rounding) }}"
-      ALLOWED_HOURS_7: "{{ tk_sched[7].hours | tk_hours(tk_sched[7].game, timekpr_game_rounding) }}"
+      ALLOWED_HOURS_1: "{{ tk_sched[1].hours | tk_hours }}"
+      ALLOWED_HOURS_2: "{{ tk_sched[2].hours | tk_hours }}"
+      ALLOWED_HOURS_3: "{{ tk_sched[3].hours | tk_hours }}"
+      ALLOWED_HOURS_4: "{{ tk_sched[4].hours | tk_hours }}"
+      ALLOWED_HOURS_5: "{{ tk_sched[5].hours | tk_hours }}"
+      ALLOWED_HOURS_6: "{{ tk_sched[6].hours | tk_hours }}"
+      ALLOWED_HOURS_7: "{{ tk_sched[7].hours | tk_hours }}"
       # Override OFF (proven on leo, #5): normal time is not capped, allowed hours bound the day,
       # and only game processes are limited (killed when the PlayTime limit is used up).
       LIMITS_PER_WEEKDAYS: "86400;86400;86400;86400;86400;86400;86400"
@@ -41,7 +41,7 @@
       PLAYTIME_LIMIT_OVERRIDE_ENABLED: "False"
       PLAYTIME_UNACCOUNTED_INTERVALS_ENABLED: "False"
       PLAYTIME_ALLOWED_WEEKDAYS: "1;2;3;4;5;6;7"
-      PLAYTIME_LIMITS_PER_WEEKDAYS: "{{ [1, 2, 3, 4, 5, 6, 7] | map('extract', tk_sched) | map(attribute='game') | map('tk_game_seconds', timekpr_game_rounding) | join(';') }}"
+      PLAYTIME_LIMITS_PER_WEEKDAYS: "{{ [1, 2, 3, 4, 5, 6, 7] | map('extract', tk_sched) | map(attribute='game') | map('tk_window_seconds') | join(';') }}"
       # "mask[Name];mask[Name]"
       PLAYTIME_ACTIVITIES: >-
         {{ timekpr_activities | map(attribute='mask')

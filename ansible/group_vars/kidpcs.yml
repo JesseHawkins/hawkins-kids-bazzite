@@ -31,10 +31,9 @@ timekpr_schedule: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/school-cal
 # Per ISO weekday (1 = Monday ... 7 = Sunday):
 #   hours: PC usable window "HHMM-HHMM" (homework included). Locked outside it. End on the hour.
 #   game:  window when games may run "HHMM-HHMM". Timekpr only knows whole hours, so the window is
-#          rounded (timekpr_game_rounding). Game processes are killed outside it and when the
-#          day's game seconds (the rounded window length) are used up. Proven on leo, Dec 3.
+#          exact to the minute: the per-minute script sets the remaining game time to 0 outside the window
+#          (Timekpr kills the game), and the day's allowance is the window length.
 # Override mode must stay off (see #5).
-timekpr_game_rounding: inward   # inward: never outside Jesse's window. outward: never shorter.
 timekpr_schedule_sets:
   in_school:
     1: {hours: "0730-2000", game: "1615-1930"}
@@ -52,6 +51,13 @@ timekpr_schedule_sets:
     5: {hours: "0830-2000", game: "0930-1930"}
     6: {hours: "0830-2000", game: "0930-1930"}
     7: {hours: "0830-2000", game: "0930-1930"}
+
+# Exact game windows: a per-minute script (ansible/files/hawkins-screentime.py) enforces them.
+screentime_bin: /usr/local/libexec/hawkins-screentime
+screentime_conf: /etc/hawkins/screentime.json
+screentime_unit_dir: /etc/systemd/system
+screentime_manage_systemd: true
+screentime_owner: root
 
 # Per-user override of both sets, if needed:
 #   timekpr_schedules: {juno: {in_school: {...7 days...}, out_of_school: {...7 days...}}}
