@@ -64,6 +64,7 @@ Per-PC change: `cd ansible && ansible-playbook <playbook>.yml --check -l kidpc-l
 | `provision-kidpcs.sh` (not in repo) | New or rebuilt PC, after rebase | Kid password, guest account, kid out of wheel, Homebrew to jesse, homes 700. Holds passwords: fill in, run, `shred -u`. To be replaced by Ansible |
 | `ansible/build-sudo.yml` | Build phase (#11) | Adds or removes `/etc/sudoers.d/90-jesse-build` (passwordless sudo for `jesse` only). Remove with `-e state=absent` when the build ends |
 | `ansible/lockdown.yml` | M4 (#18) | Blocks `flatpak --user` installs for the kid and guest: root-owned read-only `~/.local/share/flatpak` with user-owned `db/` and `overrides/`. Stops if install data exists. Re-run after adding a kid |
+| `ansible/firefox-policy.yml` | M4 (#20) | Writes `policies/policies.json` into the Firefox Flatpak systemconfig extension folder (in `/var`). DoH off and locked. ActivityWatch extension comes with #31 |
 | `ansible/principia.yml` | Principia version change | Pinned AppImage in `/usr/local/lib/principia/`, sha256 checked. Change `principia_version` and `principia_sha256`, re-run |
 | `ansible/timekpr.yml` | Limits change | Timekpr global settings and each kid's limits; reads, changes only differences, verifies |
 
@@ -199,3 +200,4 @@ earlier attempt. Konsole was launched from Leo's start menu on Nov 30 at 5:10 PM
 - Polkit cannot stop `flatpak --user` installs (no authorization needed). `ansible/lockdown.yml` blocks them by folder permissions.
 - Lesson: locking only `~/.local/share/flatpak/repo` breaks `flatpak run` for system apps (opens the broken user repo). Lock the parent folder and keep `db/` and `overrides/` user-owned.
 - Lesson: malcontent app filters are not usable here. `malcontent-client` reports "App filtering is globally disabled" and the package is not in the image.
+- Firefox policy lives in `/var/lib/flatpak/extension/org.mozilla.firefox.systemconfig/x86_64/stable/policies/`. Proven on leo: headless `about:policies` shows DNSOverHTTPS Enabled false, Locked true. Only Firefox is installed; no Chromium policies needed.
