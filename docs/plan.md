@@ -250,3 +250,13 @@ earlier attempt. Konsole was launched from Leo's start menu on Nov 30 at 5:10 PM
 - `python3 admin/kidpc-web-report.py [--hours 24] [--top 40] [--kid ruby] [--all]`: reads the AdGuard Home query log (read only, creds from the homelab env file, `-k` for the self-signed cert), maps client IPs .20/.21/.22 to juno/leo/ruby, and ranks sites by minutes seen. Sections: per kid, block-list hits, ask-list hits, top unlisted sites. AdGuard keeps 7 days.
 - Lesson: AdGuard's `oldest` field is the oldest entry in the whole log, not in the page. Do not stop paging on it.
 - Not done: the timed blocklist itself (AdGuard rule toggle at the game window edges). Blocklist goes into AdGuard only after Jesse reviews the list.
+
+### Dec 6: report reads both AdGuard servers and Firefox history
+- Why (Jesse): DNS alone misses sites. Proven on the PCs: each resolver caches lookups, so 29% (leo), 17% (ruby) and 40% (juno) of lookups never reach AdGuard (`resolvectl statistics`, since boot).
+- Gap found: the PCs use both AdGuard servers. Leo's recent lookups were on the replica (.251), which the first report never read. Reading both took leo from 5,179 to 12,556 queries in 24 hours.
+- Second source: Firefox `places.sqlite` (+ wal) per kid, read over ssh with sudo and deleted after. Path: `~/.var/app/org.mozilla.firefox/config/mozilla/firefox/*.default-release/`. `moz_places_metadata.total_view_time` (ms) is real time on page; `moz_historyvisits` gives page loads, titles and times.
+- Proven example: leo played Iron Snout on `ironsnoutonline.github.io` (14 min), Melon Sandbox (41 min), GameSnacks, Ragdoll Hit. DNS showed only `github.io` for the first. Hosting domains (`github.io`, `itch.io`, `netlify.app`, ...) are therefore kept to the subdomain.
+- Report also lists "LOOKS LIKE A GAME, NOT LISTED" (page title or name matches game words) to help tune the blocklist.
+- Blind spots: private windows, history the kid cleared, non-Firefox apps. Options not done yet: Firefox policy `DisablePrivateBrowsing`, a daily history snapshot outside the repo (the data is about the kids, keep it out of git).
+- Flaw: AdGuard's query log API sometimes ends early at a different point each run (empty page mid-log). The report rereads up to 4 times per server and prints a WARNING when the log does not reach the window start.
+- History needs `ssh jesse@kidpc-<kid>` with passwordless sudo, which goes away with `build-sudo.yml` (#30).
