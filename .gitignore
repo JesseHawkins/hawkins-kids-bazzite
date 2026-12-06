@@ -4,3 +4,4 @@ cosign.private
 *.iso
 *.iso-CHECKSUM
 local/
+__pycache__/
