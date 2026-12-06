@@ -218,3 +218,12 @@ earlier attempt. Konsole was launched from Leo's start menu on Nov 30 at 5:10 PM
 - Lesson: at 0 time left the server sends a critical "0 seconds left" message every `TIMEKPR_FINAL_NOTIFICATION_TIME` seconds. Default 60 gave about 60 per hour all night while the PC was locked out. Now 3600. Measured on leo: 0 such messages in 3 minutes. Critical messages ignore the client's "show all" switch, so only the server value can fix it.
 - Plasma keeps notification history in memory. To clear a backlog: `systemctl --user restart plasma-plasmashell.service` as the kid.
 - A real Steam game is counted by the `reaper SteamLaunch` mask and killed at the limit (leo, Dec 4, Portal 2). Steam itself and the session stay up.
+
+## Dec 5: go live, usage report, wall sheet
+
+- All three PCs are in service. Screen-time limits and the game-window timer are on for leo, ruby and juno (ruby's timer had been stopped at 08:20 and her hours were open until the 16:30 apply; `timekpr.yml` second run `changed=0`).
+- Wall sheet for the kids: `python3 admin/make-schedule-sheet.py`, then headless Chrome to `docs/house-schedule.pdf` (B&W, letter landscape). Times come from `kidpcs.yml`; re-run after any schedule change.
+- Usage report: `bash admin/kidpc-usage.sh` shows each PC's time today and each Steam game session.
+- Lesson: Timekpr `PLAYTIME_SPENT_DAY` is not true play time on PCs where `hawkins-screentime` runs. `--setplaytimeleft` rewrites spent. Leo showed 26 min spent against about 64 min of Factorio. The report sums Steam sessions instead. Minecraft and Lutris are not in that sum.
+- Lesson: ActivityWatch (#31) on Plasma Wayland needs a window watcher that supports KWin. The official `aw-watcher-window-wayland` does not (KDE closed the wlr-foreign-toplevel request as intended). The third-party `awatcher` lists a KWin feature; not tried yet.
+
