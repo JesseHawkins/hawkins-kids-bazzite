@@ -235,3 +235,10 @@ earlier attempt. Konsole was launched from Leo's start menu on Nov 30 at 5:10 PM
 - LMMS in the Flatpak uses `~/Documents/lmms` as its working folder (kid `.lmmsrc.xml`), not `~/lmms`.
 - Not proven: live input from the MPK Mini MK II. LMMS stores each track's MIDI input as the ALSA port name with the client number (for example `24:0 MPKmini2:MPKmini2 MIDI 1`). The number changes between PCs and plug orders, so a saved project cannot pick the controller reliably. Options: connect once in the GUI per project, or route the controller to the stable `14:0 Midi Through` port (udev rule) or use amidiminder. Needs a test with the controller.
 - Not proven: the controller's MIDI channels for keys and pads, and the knob CC numbers. Keys and pads currently listen on any channel.
+
+### Dec 5: MIDI README and Minecraft account on all PCs
+- `ansible/files/lmms/README.md` is installed as `~/Documents/lmms/projects/README - MIDI controller.md` by `lmms.yml` (always overwritten, so edits reach the PCs).
+- Minecraft (Prism Launcher): Jesse's wife's Microsoft account (profile `Pontouf1`) was set up on Juno. Copied by hand to leo and ruby (not in Ansible, tokens must stay out of the repo):
+  assets, libraries, java, meta, the `26.3` instance (no saves, no logs), metacache merged, `accounts.json` with the Microsoft account only (the offline `Juno` account was not copied). Backups: `accounts.json.bak-<date>`, `metacache.bak`.
+- Proven: on leo, as `leo`, Prism launched `26.3` and the game log shows `Setting user: Pontouf1`. No display, so the game stopped at the window step.
+- Not proven: launch with the network off; launch on ruby; Microsoft token refresh from three PCs at once.

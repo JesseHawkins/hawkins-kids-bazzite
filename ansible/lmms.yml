@@ -54,3 +54,11 @@
         # Kids may save over these. Keep their version after the first install.
         force: false
       loop: "{{ lmms_projects }}"
+
+    - name: README for the MIDI controller (always kept current)
+      ansible.builtin.copy:
+        src: "{{ playbook_dir }}/files/lmms/README.md"
+        dest: "{{ lmms_dir }}/projects/README - MIDI controller.md"
+        owner: "{{ kid }}"
+        group: "{{ kid }}"
+        mode: "0644"
