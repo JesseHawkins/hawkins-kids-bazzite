@@ -1,0 +1,56 @@
+---
+# LMMS starter projects for the kids (#73). Projects open ready to play; sounds come from the
+# GeneralUser GS SoundFont (free to use and copy, see its LICENSE.txt). LMMS in the Flatpak uses
+# ~/Documents/lmms as its working folder, so the files go there, owned by the kid.
+# Regenerate the projects: python3 admin/make-lmms-projects.py
+# Run from this folder:  ansible-playbook lmms.yml [-l kidpc-leo] [--check]
+- name: LMMS starter projects
+  hosts: kidpcs
+  become: true
+  gather_facts: false
+  vars:
+    lmms_home: "/home/{{ kid }}"
+    lmms_dir: "{{ lmms_home }}/Documents/lmms"
+    # mrbumpy409/GeneralUser-GS, file GeneralUser-GS.sf2 at this commit (v2.0.3).
+    sf2_commit: "97049183643d5fc5a9322a69c5b09efb667c6c3a"
+    sf2_sha256: "9575028c7a1f589f5770fccc8cff2734566af40cd26ed836944e9a5152688cfe"
+    lmms_projects:
+      - "1 Piano Keys.mmp"
+      - "2 Drum Pads.mmp"
+      - "3 Band.mmp"
+  tasks:
+    - name: LMMS folders
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        owner: "{{ kid }}"
+        group: "{{ kid }}"
+        mode: "0755"
+      loop:
+        - "{{ lmms_home }}/Documents"
+        - "{{ lmms_dir }}"
+        - "{{ lmms_dir }}/projects"
+        - "{{ lmms_dir }}/samples"
+        - "{{ lmms_dir }}/samples/soundfonts"
+
+    - name: GeneralUser GS SoundFont (checksum pinned)
+      ansible.builtin.get_url:
+        url: "https://raw.githubusercontent.com/mrbumpy409/GeneralUser-GS/{{ sf2_commit }}/GeneralUser-GS.sf2"
+        dest: "{{ lmms_dir }}/samples/soundfonts/GeneralUser-GS.sf2"
+        checksum: "sha256:{{ sf2_sha256 }}"
+        owner: "{{ kid }}"
+        group: "{{ kid }}"
+        mode: "0644"
+      # In --check the folders above do not exist yet, so the download cannot be planned.
+      ignore_errors: "{{ ansible_check_mode }}"
+
+    - name: Starter projects
+      ansible.builtin.copy:
+        dest: "{{ lmms_dir }}/projects/{{ item }}"
+        content: "{{ lookup('ansible.builtin.file', playbook_dir ~ '/files/lmms/' ~ item) | replace('@HOME@', lmms_home) }}"
+        owner: "{{ kid }}"
+        group: "{{ kid }}"
+        mode: "0644"
+        # Kids may save over these. Keep their version after the first install.
+        force: false
+      loop: "{{ lmms_projects }}"

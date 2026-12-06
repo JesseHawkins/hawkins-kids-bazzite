@@ -227,3 +227,11 @@ earlier attempt. Konsole was launched from Leo's start menu on Nov 30 at 5:10 PM
 - Lesson: Timekpr `PLAYTIME_SPENT_DAY` is not true play time on PCs where `hawkins-screentime` runs. `--setplaytimeleft` rewrites spent. Leo showed 26 min spent against about 64 min of Factorio. The report sums Steam sessions instead. Minecraft and Lutris are not in that sum.
 - Lesson: ActivityWatch (#31) on Plasma Wayland needs a window watcher that supports KWin. The official `aw-watcher-window-wayland` does not (KDE closed the wlr-foreign-toplevel request as intended). The third-party `awatcher` lists a KWin feature; not tried yet.
 
+
+## Dec 5: LMMS starter projects (#73)
+
+- Three projects in `~/Documents/lmms/projects/` on each PC: `1 Piano Keys`, `2 Drum Pads`, `3 Band` (pads = GM drum kit, keys = synth pad, a beat and bass play by themselves). Source: `python3 admin/make-lmms-projects.py` writes `ansible/files/lmms/`; `ansible/lmms.yml` installs them and the GeneralUser GS SoundFont (commit and sha256 pinned, free to use and copy). Kids' saves are never overwritten (`force: false`).
+- Proven: all three load in LMMS 1.2.2 and render sound headless. The installed Band renders as `leo` (rms 2706). A project with a wrong SoundFont path renders silence, so the sound really comes from the SoundFont.
+- LMMS in the Flatpak uses `~/Documents/lmms` as its working folder (kid `.lmmsrc.xml`), not `~/lmms`.
+- Not proven: live input from the MPK Mini MK II. LMMS stores each track's MIDI input as the ALSA port name with the client number (for example `24:0 MPKmini2:MPKmini2 MIDI 1`). The number changes between PCs and plug orders, so a saved project cannot pick the controller reliably. Options: connect once in the GUI per project, or route the controller to the stable `14:0 Midi Through` port (udev rule) or use amidiminder. Needs a test with the controller.
+- Not proven: the controller's MIDI channels for keys and pads, and the knob CC numbers. Keys and pads currently listen on any channel.
