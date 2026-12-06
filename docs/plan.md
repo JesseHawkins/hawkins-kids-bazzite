@@ -227,3 +227,26 @@ earlier attempt. Konsole was launched from Leo's start menu on Nov 30 at 5:10 PM
 - Lesson: Timekpr `PLAYTIME_SPENT_DAY` is not true play time on PCs where `hawkins-screentime` runs. `--setplaytimeleft` rewrites spent. Leo showed 26 min spent against about 64 min of Factorio. The report sums Steam sessions instead. Minecraft and Lutris are not in that sum.
 - Lesson: ActivityWatch (#31) on Plasma Wayland needs a window watcher that supports KWin. The official `aw-watcher-window-wayland` does not (KDE closed the wlr-foreign-toplevel request as intended). The third-party `awatcher` lists a KWin feature; not tried yet.
 
+
+## Dec 5: LMMS starter projects (#73)
+
+- Three projects in `~/Documents/lmms/projects/` on each PC: `1 Piano Keys`, `2 Drum Pads`, `3 Band` (pads = GM drum kit, keys = synth pad, a beat and bass play by themselves). Source: `python3 admin/make-lmms-projects.py` writes `ansible/files/lmms/`; `ansible/lmms.yml` installs them and the GeneralUser GS SoundFont (commit and sha256 pinned, free to use and copy). Kids' saves are never overwritten (`force: false`).
+- Proven: all three load in LMMS 1.2.2 and render sound headless. The installed Band renders as `leo` (rms 2706). A project with a wrong SoundFont path renders silence, so the sound really comes from the SoundFont.
+- LMMS in the Flatpak uses `~/Documents/lmms` as its working folder (kid `.lmmsrc.xml`), not `~/lmms`.
+- Not proven: live input from the MPK Mini MK II. LMMS stores each track's MIDI input as the ALSA port name with the client number (for example `24:0 MPKmini2:MPKmini2 MIDI 1`). The number changes between PCs and plug orders, so a saved project cannot pick the controller reliably. Options: connect once in the GUI per project, or route the controller to the stable `14:0 Midi Through` port (udev rule) or use amidiminder. Needs a test with the controller.
+- Not proven: the controller's MIDI channels for keys and pads, and the knob CC numbers. Keys and pads currently listen on any channel.
+
+### Dec 5: MIDI README and Minecraft account on all PCs
+- `ansible/files/lmms/README.md` is installed as `~/Documents/lmms/projects/README - MIDI controller.md` by `lmms.yml` (always overwritten, so edits reach the PCs).
+- Minecraft (Prism Launcher): Jesse's wife's Microsoft account (profile `Pontouf1`) was set up on Juno. Copied by hand to leo and ruby (not in Ansible, tokens must stay out of the repo):
+  assets, libraries, java, meta, the `26.3` instance (no saves, no logs), metacache merged, `accounts.json` with the Microsoft account only (the offline `Juno` account was not copied). Backups: `accounts.json.bak-<date>`, `metacache.bak`.
+- Proven: on leo, as `leo`, Prism launched `26.3` and the game log shows `Setting user: Pontouf1`. No display, so the game stopped at the window step.
+- Not proven: launch with the network off; launch on ruby; Microsoft token refresh from three PCs at once.
+
+### Dec 6: web game blocklist and web report (#33)
+- Decision (Jesse, Dec 6): all gaming counts against game time: web, Steam, Lutris, Flatpak. Web games get a timed blocklist (blocked outside the game window, allowed inside). No allowlist, no internet cutoff.
+- `admin/webgames-blocklist.txt`: starter list, about 95 domains. `[block]` = game portals, .io games, Roblox, cloud gaming, emulators. `[ask]` = learning sites that are also games (ABCya, Coolmath, Blooket, Kahoot, Scratch, chess). Every domain resolved on Dec 6 except one dead one, removed. Steam, Minecraft and Microsoft login domains are left out on purpose.
+  Cross-check: UT1 `games` list (33,741 domains) has 73 of the block entries. UT1 is too noisy to use as a blocklist (casinos, `steampowered.com`, `minecraft.net`).
+- `python3 admin/kidpc-web-report.py [--hours 24] [--top 40] [--kid ruby] [--all]`: reads the AdGuard Home query log (read only, creds from the homelab env file, `-k` for the self-signed cert), maps client IPs .20/.21/.22 to juno/leo/ruby, and ranks sites by minutes seen. Sections: per kid, block-list hits, ask-list hits, top unlisted sites. AdGuard keeps 7 days.
+- Lesson: AdGuard's `oldest` field is the oldest entry in the whole log, not in the page. Do not stop paging on it.
+- Not done: the timed blocklist itself (AdGuard rule toggle at the game window edges). Blocklist goes into AdGuard only after Jesse reviews the list.
