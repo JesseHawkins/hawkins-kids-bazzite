@@ -64,7 +64,7 @@ Per-PC change: `cd ansible && ansible-playbook <playbook>.yml --check -l kidpc-l
 | `provision-kidpcs.sh` (not in repo) | New or rebuilt PC, after rebase | Kid password, guest account, kid out of wheel, Homebrew to jesse, homes 700. Holds passwords: fill in, run, `shred -u`. To be replaced by Ansible |
 | `ansible/build-sudo.yml` | Build phase (#11) | Adds or removes `/etc/sudoers.d/90-jesse-build` (passwordless sudo for `jesse` only). Remove with `-e state=absent` when the build ends |
 | `ansible/lockdown.yml` | M4 (#18) | Blocks `flatpak --user` installs for the kid and guest: root-owned read-only `~/.local/share/flatpak` with user-owned `db/` and `overrides/`. Stops if install data exists. Re-run after adding a kid |
-| `ansible/firefox-policy.yml` | M4 (#20) | Writes `policies/policies.json` into the Firefox Flatpak systemconfig extension folder (in `/var`). DoH off and locked. ActivityWatch extension comes with #31 |
+| `ansible/firefox-policy.yml` | M4 (#20) | Writes `policies/policies.json` into the Firefox Flatpak systemconfig extension folder (in `/var`). DoH off and locked. 1Password extension force-installed (#70, proven on leo Dec 5: headless profile shows it active, version 8.12.46.29; Firefox updates it from addons.mozilla.org). ActivityWatch extension comes with #31 |
 | `ansible/principia.yml` | Principia version change | Pinned AppImage in `/usr/local/lib/principia/`, sha256 checked. Change `principia_version` and `principia_sha256`, re-run |
 | `ansible/timekpr.yml` | Limits change or school/break switch | Timekpr global settings and each kid's limits; reads, changes only differences, verifies |
 
