@@ -242,3 +242,11 @@ earlier attempt. Konsole was launched from Leo's start menu on Nov 30 at 5:10 PM
   assets, libraries, java, meta, the `26.3` instance (no saves, no logs), metacache merged, `accounts.json` with the Microsoft account only (the offline `Juno` account was not copied). Backups: `accounts.json.bak-<date>`, `metacache.bak`.
 - Proven: on leo, as `leo`, Prism launched `26.3` and the game log shows `Setting user: Pontouf1`. No display, so the game stopped at the window step.
 - Not proven: launch with the network off; launch on ruby; Microsoft token refresh from three PCs at once.
+
+### Dec 6: web game blocklist and web report (#33)
+- Decision (Jesse, Dec 6): all gaming counts against game time: web, Steam, Lutris, Flatpak. Web games get a timed blocklist (blocked outside the game window, allowed inside). No allowlist, no internet cutoff.
+- `admin/webgames-blocklist.txt`: starter list, about 95 domains. `[block]` = game portals, .io games, Roblox, cloud gaming, emulators. `[ask]` = learning sites that are also games (ABCya, Coolmath, Blooket, Kahoot, Scratch, chess). Every domain resolved on Dec 6 except one dead one, removed. Steam, Minecraft and Microsoft login domains are left out on purpose.
+  Cross-check: UT1 `games` list (33,741 domains) has 73 of the block entries. UT1 is too noisy to use as a blocklist (casinos, `steampowered.com`, `minecraft.net`).
+- `python3 admin/kidpc-web-report.py [--hours 24] [--top 40] [--kid ruby] [--all]`: reads the AdGuard Home query log (read only, creds from the homelab env file, `-k` for the self-signed cert), maps client IPs .20/.21/.22 to juno/leo/ruby, and ranks sites by minutes seen. Sections: per kid, block-list hits, ask-list hits, top unlisted sites. AdGuard keeps 7 days.
+- Lesson: AdGuard's `oldest` field is the oldest entry in the whole log, not in the page. Do not stop paging on it.
+- Not done: the timed blocklist itself (AdGuard rule toggle at the game window edges). Blocklist goes into AdGuard only after Jesse reviews the list.

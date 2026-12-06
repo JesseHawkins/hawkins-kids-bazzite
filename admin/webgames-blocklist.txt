@@ -1,0 +1,117 @@
+# Web game sites to block outside the game window (starter list, Dec 6, 2026).
+# One domain per line. A domain covers all its subdomains. "#" starts a note.
+# Used by admin/kidpc-web-report.py to mark which visited sites are already listed.
+#
+# Sections:
+#   [block]  game portals, .io games, cloud gaming, Roblox, emulators. Block outside the game window.
+#   [ask]    sites that are games but also used for school or learning. Jesse decides per site.
+#            The report treats them as "ask", not "block".
+# Not listed on purpose: steampowered.com, steamcommunity.com, minecraft.net, mojang.com,
+# xboxlive.com, live.com. Steam, Prism and the Microsoft login need them. Games from those
+# launchers are limited by the per-minute screentime script, not DNS.
+
+[block]
+# Portals and aggregators
+poki.com
+crazygames.com
+miniclip.com
+y8.com
+kongregate.com
+armorgames.com
+addictinggames.com
+newgrounds.com
+friv.com
+kizi.com
+kiz10.com
+gamepix.com
+gamemonetize.com
+silvergames.io
+agame.com
+bgames.com
+gamesgames.com
+girlsgogames.com
+twoplayergames.org
+arkadium.com
+pogo.com
+bigfishgames.com
+gamehouse.com
+kbhgames.com
+nitrome.com
+notdoppler.com
+gamejolt.com
+itch.io
+gx.games
+html5games.com
+plays.org
+# Roblox and cloud gaming (the browser or app, either one)
+roblox.com
+rbxcdn.com
+now.gg
+play.geforcenow.com
+boosteroid.com
+# .io games and other browser multiplayer
+agar.io
+slither.io
+krunker.io
+surviv.io
+diep.io
+shellshock.io
+paper-io.com
+zombs.io
+skribbl.io
+garticphone.com
+gartic.io
+smashkarts.io
+venge.io
+bonk.io
+evoworld.io
+mope.io
+taming.io
+deeeep.io
+brutal.io
+starve.io
+moomoo.io
+wormate.io
+hole-io.com
+tankionline.com
+wings.io
+powerline.io
+# Minecraft clones, idle games, classics
+eaglercraft.com
+classic.minecraft.net
+orteil.dashnet.org
+cookieclicker.com
+tetris.com
+play2048.co
+playclassic.games
+# Emulators and old Flash games
+ruffle.rs
+emulatorgames.net
+retrogames.cc
+playretrogames.com
+# "Unblocked games" mirrors
+unblockedgames.com
+unblocked-games.com
+classroom6x.com
+
+[ask]
+# Learning sites that are mostly games. Not blocked until Jesse says so.
+abcya.com
+coolmathgames.com
+hoodamath.com
+mathplayground.com
+funbrain.com
+pbskids.org
+scratch.mit.edu
+turbowarp.org
+code.org
+blooket.com
+gimkit.com
+kahoot.it
+kahoot.com
+typeracer.com
+chess.com
+lichess.org
+geoguessr.com
+nickjr.com
+cartoonnetwork.com
