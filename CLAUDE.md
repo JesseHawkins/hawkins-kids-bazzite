@@ -1,7 +1,9 @@
 # CLAUDE.md: hawkins-kids-bazzite
 
-Custom Bazzite KDE image and per-PC automation for three kids' desktops. Read
-`docs/plan.md` first: it is the source of truth for design, decisions and lessons. Open work is
+Custom Bazzite KDE image and per-PC automation for three kids' desktops. **Start with
+`docs/tooling-guide.md`**: which tool to run for which job (usage and web reports, hours and wall
+chart, start menu review, image sync, playbooks). Then read
+`docs/plan.md`: it is the source of truth for design, decisions and lessons. Open work is
 in GitHub issues, grouped by milestone (M2 to M7); parked ideas carry the `parking-lot` label.
 
 ## Where you run
@@ -57,7 +59,7 @@ Jesse must support forever. Say what is proven and what is not.
 | `files/system/` | Copied into the image at `/` | yes |
 | `files/scripts/` | Build-time scripts (`type: script` module) | yes |
 | `catalog/` | Kid software list and menu generator. Edit `software.yml`, run `python3 catalog/gen_menu.py`, commit the generated `files/system/` output | yes (writes `files/system/`) |
-| `admin/` | Shell scripts run from homelab (`kidpc-sync.sh`, `kidpc-rebase.sh`, `kidpc-wake.sh`); `admin/drafts/` parked work | no |
+| `admin/` | Scripts run from homelab (`kidpc-sync.sh`, `kidpc-rebase.sh`, `kidpc-wake.sh`, `kidpc-usage.sh`, `kidpc-web-report.py`, `make-schedule-sheet.py`, `make-lmms-projects.py`, `webgames-blocklist.txt`); `admin/drafts/` parked work. Guide: `docs/tooling-guide.md` | no |
 | `ansible/` | Per-PC config. Run from `ansible/` (uses `ansible.cfg`, prompts for sudo password) | no |
 | `docs/` | Plan and notes | no |
 

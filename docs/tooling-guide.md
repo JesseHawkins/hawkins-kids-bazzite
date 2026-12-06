@@ -1,0 +1,117 @@
+# Tooling guide: what to run for what
+
+Short list of the tools in this project and when to use each. Run everything from the repo root on
+homelab, as `jesse`. Details and decisions: `docs/plan.md`. Open work: GitHub issues.
+
+PCs: `kidpc-juno` (.20), `kidpc-leo` (.21), `kidpc-ruby` (.22). Kids: juno, leo, ruby.
+
+## 1. See what the kids did
+
+| Question | Command |
+| --- | --- |
+| Today's PC time, game time, Steam sessions | `bash admin/kidpc-usage.sh` (or add `kidpc-ruby`) |
+| Which sites, who, how long (last 24 h) | `python3 admin/kidpc-web-report.py` |
+| Same, one kid, longer, more rows | `python3 admin/kidpc-web-report.py --kid ruby --hours 72 --top 60` |
+
+- Web report sources: both AdGuard servers (DNS) and each kid's Firefox history (real time on page).
+  AdGuard keeps 7 days at most. If it prints `WARNING ... log only reaches back`, run it again.
+- Blind spots: private windows, cleared history, apps other than Firefox. Steam and Minecraft time
+  come from `kidpc-usage.sh`, not the web report.
+- Its sections: block-list hits, ask-list hits, "looks like a game, not listed", other sites.
+
+## 2. Tune the web game blocklist
+
+1. Run the web report. Read "LOOKS LIKE A GAME, NOT LISTED".
+2. Edit `admin/webgames-blocklist.txt`. `[block]` = block outside the game window. `[ask]` = learning
+   sites that are also games, you decide. One domain per line.
+3. Commit. **Not applied to AdGuard yet.** The timed rule (block outside the game window, allow inside)
+   is not built. It changes AdGuard on homelab, so ask first. AdGuard access: see Claude memory
+   `adguard-access`.
+
+## 3. Change PC hours or game hours, and reprint the wall chart
+
+1. Edit `timekpr_schedule_sets` in `ansible/group_vars/kidpcs.yml`.
+   `hours` = when the PC works. `game` = when games work. Format `HHMM-HHMM`. Two sets:
+   `in_school` and `out_of_school`.
+2. Test: `bash ansible/tests/run.sh`
+3. Dry run, then apply:
+   ```
+   cd ansible
+   ansible-playbook timekpr.yml --check -l kidpc-leo
+   ansible-playbook timekpr.yml
+   ```
+   A second run must show `changed=0`.
+4. Chart for the wall:
+   ```
+   python3 admin/make-schedule-sheet.py
+   google-chrome --headless --no-pdf-header-footer --print-to-pdf=docs/house-schedule.pdf docs/house-schedule.html
+   ```
+   Print `docs/house-schedule.pdf` (B&W, letter landscape, one page).
+5. Commit the yml, html and pdf in one PR.
+
+School breaks and holidays: add `out of school: 2026-12-19 to 2027-01-03` lines to
+`ansible/school-calendar.txt`. A timer on homelab applies the calendar daily at 00:10
+(`bash admin/kidpc-schedule-timer.sh install|remove`). Force a set by hand:
+`ansible-playbook timekpr.yml -e timekpr_schedule=out_of_school`.
+Game windows are enforced to the minute by `hawkins-screentime` on each PC (every minute).
+
+## 4. Review and fix the start menu (names, duplicates, folders)
+
+1. List it: `python3 catalog/list_menu.py` (menu order, plus duplicate menu names, apps, Flathub ids).
+2. Edit `catalog/software.yml`: `name` is what the kid sees, `app` is the real program,
+   `description` and `difficulty` help sorting. Anything not placed lands in the `More` folder.
+3. Generate: `python3 catalog/gen_menu.py` (check only: `--check`). Commit the generated files under
+   `files/system/` with the yml.
+4. PR. The image builds. After the merge build is green:
+   `bash admin/kidpc-sync.sh kidpc-leo`, check leo's menu, then `bash admin/kidpc-sync.sh`.
+5. Check what is really on a PC, not just the catalog: look for entries in "More" or "System
+   Administration" that should not be there.
+
+## 5. Push a new image to the PCs
+
+| Task | Command |
+| --- | --- |
+| Update all PCs to the latest build (reboots if needed) | `bash admin/kidpc-sync.sh` (or one PC: `... kidpc-leo`) |
+| First move from stock Bazzite to the custom image | `bash admin/kidpc-rebase.sh` |
+| Wake PCs (Wake on LAN) | `bash admin/kidpc-wake.sh` |
+
+Git flow: issue, branch `<issue>-<slug>`, PR, wait for green build, `gh pr merge N --merge`.
+Never push to `main`. Changes under `recipes/`, `files/` or `catalog/` rebuild the image.
+Changes under `admin/`, `ansible/` and `docs/` do not.
+
+## 6. Per-PC settings (Ansible, in `ansible/`)
+
+Always `--check -l kidpc-leo` first. Second run = `changed=0`.
+
+| Playbook | Does |
+| --- | --- |
+| `timekpr.yml` | Screen time limits, warnings, schedules |
+| `firefox-policy.yml` | Firefox rules: DNS-over-HTTPS off, 1Password extension |
+| `lockdown.yml` | Blocks user-installed Flatpaks |
+| `menu-admin.yml` | Admin menu for jesse |
+| `principia.yml` | Principia AppImage (pinned version) |
+| `lmms.yml` | LMMS starter projects, soundfont, MIDI README |
+| `build-sudo.yml` | Passwordless sudo for jesse. **Remove when the build ends** (`-e state=absent`, #30) |
+
+## 7. Music (LMMS and the Akai MPK Mini)
+
+- Starter projects and the controller guide are in each PC at `~/Documents/lmms/projects/`.
+- Rebuild the projects: `python3 admin/make-lmms-projects.py`, then `ansible-playbook lmms.yml`.
+- Live controller input is unproven (issue #73). The README there has the test steps.
+
+## 8. Not in the repo (done by hand)
+
+- AdGuard rules: edited on homelab through its API. Never put credentials in the repo.
+- Minecraft: Prism Launcher has the family Microsoft account copied from Juno (Dec 5).
+  A new PC needs the same copy.
+- 1Password: installed by Firefox policy. Each kid signs in once.
+
+## 9. Open items (Dec 6)
+
+- Timed web game blocklist (needs your list review, then AdGuard change).
+- Remove build sudo at the end of the build (#30). It breaks the daily timer and the web report's
+  history source until a replacement is chosen.
+- Live MPK input in LMMS (#73).
+- Not built: full activity tracking (ActivityWatch or awatcher), Grafana report.
+- Unexplained: Ruby's timer was stopped from 08:20 to 16:30 on Dec 5.
+- Steam appears to run overnight on the PCs (steam servers contacted until 01:20).
