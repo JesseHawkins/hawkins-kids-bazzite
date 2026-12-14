@@ -16,6 +16,9 @@
         DNSOverHTTPS:
           Enabled: false
           Locked: true
+        # Built-in VPN (IP Protection, Firefox 149+) off: it would skip the AdGuard DNS blocks.
+        # Leo opened its panel on Dec 14 (#84).
+        IPProtectionAvailable: false
         # YouTube Shorts, layer 1 of 3 (#82): no page load of a Shorts address (also a channel's
         # Shorts tab). No "proceed" button. Layers 2 and 3 are uBlock Origin below.
         # Regular YouTube videos stay open.

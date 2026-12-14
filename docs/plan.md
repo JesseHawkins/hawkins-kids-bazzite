@@ -291,3 +291,9 @@ earlier attempt. Konsole was launched from Leo's start menu on Nov 30 at 5:10 PM
 - Weak spot: uBO's big power button cannot be hidden by policy. A kid who turns uBO off on YouTube sees Shorts links until Firefox restarts (`trustedSiteDirectives` is reset at every start). Direct Shorts addresses stay blocked. Shorts visits land in Firefox history, so the web report shows them.
 - Also in the policy: kids cannot add extensions (`"*"` allows only dictionaries, language packs and themes; proxies and VPN add-ons skip the DNS filter); new tab has no news stories or sponsored tiles.
 
+### Dec 14: Firefox VPN off, Bored Button blocked (#84)
+- Leo's history, Dec 14 (home from school): at 10:40 he opened the panel of Firefox's built-in VPN (IP Protection, Firefox 149+) and its help page. State `unauthenticated`: it needs a Mozilla account, and he has none. A running VPN would skip every AdGuard block.
+- Fix: policy `IPProtectionAvailable: false` (key in policies-schema.json of Firefox 162; restart required).
+- At 13:21 he searched "boredbutton" and opened its random time-waster sites. Added `boredbutton.com`, `theuselessweb.com` and the games he reached to `[block]`.
+- Lesson: the Firefox history is the truth for what a kid did. The DNS log of a kid IP also holds homelab tests run on that PC.
+
