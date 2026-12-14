@@ -73,7 +73,8 @@ def tk_hours(hours, game=None, rounding="inward"):
         gs, ge = tk_game_hours(game, rounding)
     out = []
     for h in range(sh, eh):
-        name = "%d[%02d-59]" % (h, sm) if h == sh and sm else str(h)
+        # Timekpr's full hour is minutes 0 to 60; "-59" would lock the last minute.
+        name = "%d[%02d-60]" % (h, sm) if h == sh and sm else str(h)
         out.append(name if gs <= h < ge else "!" + name)
     return ";".join(out)
 

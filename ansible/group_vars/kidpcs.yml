@@ -66,9 +66,14 @@ timekpr_schedules: {}
 # Accounts Timekpr limits besides the kid (guest has the same limits as the kids; Jesse, Q1).
 timekpr_extra_users: [guest]
 
-# Game processes (PlayTime activities). Regex, matched against the full
-# command line (enhanced monitor). No ";" or "[" "]" inside a mask.
+# Game processes (PlayTime activities). Regex, matched against the command line
+# (enhanced monitor). No ";" or "[" "]" inside a mask.
+# Timekpr reads only the first 512 chars of the command line (TK_MAX_CMD_SRCH).
+# Minecraft's java command line is about 10,600 chars and ends with
+# org.prismlauncher.EntryPoint, so match NewLaunch.jar at the start of the
+# classpath instead (char 388 of 512 with Prism's default JVM args, Dec 2026).
+# Extra JVM args in Prism push it later: keep them short.
 timekpr_activities:
   - {mask: '.*reaper SteamLaunch AppId=.*', name: 'Steam games'}
-  - {mask: '.*org.prismlauncher.EntryPoint.*', name: 'Minecraft'}
+  - {mask: '.*PrismLauncher/NewLaunch\.jar.*', name: 'Minecraft'}
   - {mask: '.*lutris-wrapper.*', name: 'Lutris games'}

@@ -43,6 +43,8 @@ itch.io
 gx.games
 html5games.com
 plays.org
+miniplay.com
+minijuegosgratis.com
 # Roblox and cloud gaming (the browser or app, either one)
 roblox.com
 rbxcdn.com
