@@ -132,9 +132,18 @@ Rebuild order for one PC: stock Bazzite with `jesse` as first account, `kidpc-re
   60 s of a 40 s limit, process alive; override off, daemon logged `killing 1 PT processes`, process
   gone, session still unlocked. Lock lockout outside allowed hours also proven (leo locked at 21:33,
   Thursday hours end at 20:00).
-- PlayTime activity masks: Steam `reaper SteamLaunch AppId=`, Prism `org.prismlauncher.EntryPoint`
-  (main class in `LauncherPartLaunch.cpp`), Lutris `lutris-wrapper` (`setproctitle` in
-  `share/lutris/bin/lutris-wrapper`). Prism UI alone is not counted (tested on leo).
+- PlayTime activity masks: Steam `reaper SteamLaunch AppId=`, Prism `PrismLauncher/NewLaunch\.jar`,
+  Lutris `lutris-wrapper` (`setproctitle` in `share/lutris/bin/lutris-wrapper`). Prism UI alone is
+  not counted (tested on leo).
+- Timekpr matches only the first 512 chars of a cmdline (`TK_MAX_CMD_SRCH`, `playtime.py`). The old
+  Prism mask `org.prismlauncher.EntryPoint` sits at char about 10,600, after the classpath, so
+  Minecraft was never counted or killed (#78; Ruby played Dec 9 08:12 to 15:48, window 13:45).
+  `NewLaunch.jar` is the first classpath entry, at char about 390 with Prism's default JVM args.
+  Proven on leo Dec 14 00:07, outside the window: a surrogate with the real argument layout was
+  killed in 2 s; a control with `EntryPoint` only at the end survived. Timekpr also strips `[` `]`
+  from masks.
+- A full Timekpr hour is minutes 0 to 60. `8[30-59]` locked the PC from 08:59 to 09:00 (leo, Dec 13).
+  The first partial hour is now written `8[30-60]` (#78).
 - Testing Timekpr over ssh: a locked screen counts as inactive and the 5-minute autolock relocks at
   once with no input. Disable autolock for the test user, then remove the override (see #5).
 - Read hardware and state from the system, not labels or assumptions.
@@ -205,7 +214,7 @@ earlier attempt. Konsole was launched from Leo's start menu on Nov 30 at 5:10 PM
 ## Screen-time schedules (Dec 3)
 
 - Source of truth: `timekpr_schedule_sets` in `ansible/group_vars/kidpcs.yml`. Times as `HHMM-HHMM`. Switch: `ansible-playbook timekpr.yml -e timekpr_schedule=out_of_school`.
-- Timekpr allows one interval per hour, so it cannot express a game window like 16:15 to 19:30 (upstream docs, confirmed on leo). Decision (Jesse, Dec 4, Q24 C): exact windows come from `hawkins-screentime.timer`, every minute, running `/usr/local/libexec/hawkins-screentime` (source `ansible/files/hawkins-screentime.py`, schedule `/etc/hawkins/screentime.json`, both from `ansible/tasks/screentime-timer.yml`). Outside the window it sets remaining game time to 0 (Timekpr kills the game). At the first minute inside it grants the window length, once per day. If a game runs late, it caps the time to the minutes left so the 15/10/5/2/1 warnings line up. Hours stay normal (no `!`). PC hours keep minute precision (`7[30-59]`).
+- Timekpr allows one interval per hour, so it cannot express a game window like 16:15 to 19:30 (upstream docs, confirmed on leo). Decision (Jesse, Dec 4, Q24 C): exact windows come from `hawkins-screentime.timer`, every minute, running `/usr/local/libexec/hawkins-screentime` (source `ansible/files/hawkins-screentime.py`, schedule `/etc/hawkins/screentime.json`, both from `ansible/tasks/screentime-timer.yml`). Outside the window it sets remaining game time to 0 (Timekpr kills the game). At the first minute inside it grants the window length, once per day. If a game runs late, it caps the time to the minutes left so the 15/10/5/2/1 warnings line up. Hours stay normal (no `!`). PC hours keep minute precision (`7[30-60]`).
 - Proven on leo, Dec 4: temporary window 08:31 to 08:34 opened at 08:31:00 and closed at 08:34:00 (journal). Not proven: a real game killed at the window end (same kill path as the Dec 3 limit test).
 - Lesson: with `PLAYTIME_UNACCOUNTED_INTERVALS_ENABLED` False, game processes are killed in `!` hours within 5 seconds and the session stays open (leo, Dec 3).
 - The schedule is picked from `ansible/school-calendar.txt` (plain text, `out of school: YYYY-MM-DD to YYYY-MM-DD`, everything else is in school) on every `timekpr.yml` run; force one with `-e timekpr_schedule=...`. A daily timer on homelab (Jesse, Dec 4, Q25 A) runs the playbook at 00:10: `bash admin/kidpc-schedule-timer.sh install|remove` (user units in `admin/systemd/`, linger is on). It needs passwordless sudo on the PCs, so it stops working when `build-sudo.yml` is removed: before that, decide how it authenticates (Ansible Vault, #30). No break dates entered yet.
@@ -250,6 +259,7 @@ earlier attempt. Konsole was launched from Leo's start menu on Nov 30 at 5:10 PM
 - `python3 admin/kidpc-web-report.py [--hours 24] [--top 40] [--kid ruby] [--all]`: reads the AdGuard Home query log (read only, creds from the homelab env file, `-k` for the self-signed cert), maps client IPs .20/.21/.22 to juno/leo/ruby, and ranks sites by minutes seen. Sections: per kid, block-list hits, ask-list hits, top unlisted sites. AdGuard keeps 7 days.
 - Lesson: AdGuard's `oldest` field is the oldest entry in the whole log, not in the page. Do not stop paging on it.
 - Not done: the timed blocklist itself (AdGuard rule toggle at the game window edges). Blocklist goes into AdGuard only after Jesse reviews the list.
+- Dec 14 (#78): added `miniplay.com` and `minijuegosgratis.com` (Melon Sandbox). Leo opened it in Firefox right after Timekpr killed a Steam game outside the window, about 107 min in the week of Dec 7.
 
 ### Dec 6: report reads both AdGuard servers and Firefox history
 - Why (Jesse): DNS alone misses sites. Proven on the PCs: each resolver caches lookups, so 29% (leo), 17% (ruby) and 40% (juno) of lookups never reach AdGuard (`resolvectl statistics`, since boot).
