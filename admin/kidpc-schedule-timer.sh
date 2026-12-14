@@ -1,12 +1,17 @@
 #!/usr/bin/env bash
-# Install or remove the daily schedule timer on homelab (user units, no root). Usage: install|remove
+# Install or remove the homelab timers (user units, no root). Usage: install|remove
+#   kidpc-schedule: daily 00:10, applies the screen-time schedule to the PCs (timekpr.yml).
+#   kidpc-webgames: every minute, blocks web game sites in AdGuard outside the game window.
 set -euo pipefail
 D="$HOME/.config/systemd/user"; S="$(cd "$(dirname "$0")" && pwd)/systemd"
+UNITS=(kidpc-schedule kidpc-webgames)
 case "${1:-}" in
-  install) mkdir -p "$D"; cp "$S"/kidpc-schedule.{service,timer} "$D"/
-           systemctl --user daemon-reload; systemctl --user enable --now kidpc-schedule.timer
-           systemctl --user list-timers kidpc-schedule.timer --no-pager ;;
-  remove)  systemctl --user disable --now kidpc-schedule.timer; rm -f "$D"/kidpc-schedule.{service,timer}
+  install) mkdir -p "$D"
+           for u in "${UNITS[@]}"; do cp "$S/$u".{service,timer} "$D"/; done
+           systemctl --user daemon-reload
+           for u in "${UNITS[@]}"; do systemctl --user enable --now "$u.timer"; done
+           systemctl --user list-timers "${UNITS[@]/%/.timer}" --no-pager ;;
+  remove)  for u in "${UNITS[@]}"; do systemctl --user disable --now "$u.timer" || true; rm -f "$D/$u".{service,timer}; done
            systemctl --user daemon-reload ;;
   *) echo "usage: $0 install|remove"; exit 2 ;;
 esac

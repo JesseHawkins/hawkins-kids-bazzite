@@ -270,3 +270,12 @@ earlier attempt. Konsole was launched from Leo's start menu on Nov 30 at 5:10 PM
 - Blind spots: private windows, history the kid cleared, non-Firefox apps. Options not done yet: Firefox policy `DisablePrivateBrowsing`, a daily history snapshot outside the repo (the data is about the kids, keep it out of git).
 - Flaw: AdGuard's query log API sometimes ends early at a different point each run (empty page mid-log). The report rereads up to 4 times per server and prints a WARNING when the log does not reach the window start.
 - History needs `ssh jesse@kidpc-<kid>` with passwordless sudo, which goes away with `build-sudo.yml` (#30).
+
+### Dec 14: web games blocked in AdGuard outside the game window (#80)
+- Request (Jesse, Dec 14): block web game sites during non-gaming hours, only on the three kid PCs. A whitelist comes later (#33).
+- Why: Leo opened Melon Sandbox in Firefox each time Timekpr killed a Steam game outside the window (about 107 min in the week of Dec 7).
+- How: `admin/kidpc-webgames-dns.py`, every minute from the homelab user timer `kidpc-webgames.timer` (installed with `kidpc-schedule-timer.sh`). Windows come from `group_vars/kidpcs.yml` and `school-calendar.txt` (same code as the PCs). It writes one managed section at the end of the origin's custom rules: `||<domain>^$client=<IPs of kid PCs outside their window>` for every `[block]` domain. It writes only when the section changes. The replica copies it through adguardhome-sync.
+- Clients are IPs from homelab name resolution (`kidpc-*.localdomain`). AdGuard has no persistent clients for the PCs. If a name does not resolve, the run fails and keeps the last state.
+- Proven Dec 14, 07:20: origin `check_host` gives `FilteredBlackList` for miniplay.com, minijuegosgratis.com and itch.io for .21, and `NotFilteredNotFound` for another LAN client (.62). A forced in-window time (`--at 16:20`) emptied the section and unblocked .21. On kidpc-leo, `resolvectl query miniplay.com` gives `0.0.0.0` from both .250 and .251. The 248 existing rule lines were unchanged (backup in `local/`). No `@@` allow rule overlaps a `[block]` domain.
+- Limits: the replica lags up to about 4 minutes. The PC's resolver and Firefox cache answers for the record TTL (seconds to minutes). A game page that is already loaded keeps running without DNS. Private windows are covered (DNS is per PC). The timer runs the repo clone as checked out on homelab.
+

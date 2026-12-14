@@ -24,9 +24,15 @@ PCs: `kidpc-juno` (.20), `kidpc-leo` (.21), `kidpc-ruby` (.22). Kids: juno, leo,
 1. Run the web report. Read "LOOKS LIKE A GAME, NOT LISTED".
 2. Edit `admin/webgames-blocklist.txt`. `[block]` = block outside the game window. `[ask]` = learning
    sites that are also games, you decide. One domain per line.
-3. Commit. **Not applied to AdGuard yet.** The timed rule (block outside the game window, allow inside)
-   is not built. It changes AdGuard on homelab, so ask first. AdGuard access: see Claude memory
-   `adguard-access`.
+3. Commit to `main`. The homelab timer `kidpc-webgames` (every minute) reads the list from the repo
+   clone and blocks every `[block]` domain for the three kid PCs outside their game window. It writes
+   one managed section ("SECTION 4", `! BEGIN hawkins-webgames`) at the end of the AdGuard custom
+   rules on the origin (.250). The replica copies it in about 4 minutes. Your other rules are untouched.
+4. Check it: `python3 admin/kidpc-webgames-dns.py --status` (windows, section state on both
+   servers, AdGuard's verdict for miniplay.com per kid). Preview another time:
+   `python3 admin/kidpc-webgames-dns.py --dry-run --at "2026-12-14 16:20"`.
+5. Turn it off: `systemctl --user disable --now kidpc-webgames.timer`, then delete the section
+   between `! BEGIN hawkins-webgames` and `! END hawkins-webgames` in the AdGuard UI.
 
 ## 3. Change PC hours or game hours, and reprint the wall chart
 
@@ -50,8 +56,9 @@ PCs: `kidpc-juno` (.20), `kidpc-leo` (.21), `kidpc-ruby` (.22). Kids: juno, leo,
 5. Commit the yml, html and pdf in one PR.
 
 School breaks and holidays: add `out of school: 2026-12-19 to 2027-01-03` lines to
-`ansible/school-calendar.txt`. A timer on homelab applies the calendar daily at 00:10
-(`bash admin/kidpc-schedule-timer.sh install|remove`). Force a set by hand:
+`ansible/school-calendar.txt`. A timer on homelab applies the calendar daily at 00:10, and the
+web game DNS timer follows the same windows (`bash admin/kidpc-schedule-timer.sh install|remove`
+installs both). Force a set by hand:
 `ansible-playbook timekpr.yml -e timekpr_schedule=out_of_school`.
 Game windows are enforced to the minute by `hawkins-screentime` on each PC (every minute).
 
@@ -102,13 +109,14 @@ Always `--check -l kidpc-leo` first. Second run = `changed=0`.
 ## 8. Not in the repo (done by hand)
 
 - AdGuard rules: edited on homelab through its API. Never put credentials in the repo.
+  Exception: SECTION 4 (web games) is written by the `kidpc-webgames` timer. Do not edit it by hand.
 - Minecraft: Prism Launcher has the family Microsoft account copied from Juno (Dec 5).
   A new PC needs the same copy.
 - 1Password: installed by Firefox policy. Each kid signs in once.
 
 ## 9. Open items (Dec 6)
 
-- Timed web game blocklist (needs your list review, then AdGuard change).
+- Whitelist (deny by default) for the kid PCs (#33).
 - Remove build sudo at the end of the build (#30). It breaks the daily timer and the web report's
   history source until a replacement is chosen.
 - Live MPK input in LMMS (#73).

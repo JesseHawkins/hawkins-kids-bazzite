@@ -1,0 +1,6 @@
+[Unit]
+Description=Block web game sites in AdGuard for kid PCs outside their game window (#80)
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 %h/ai-root/claude/hawkins-kids-bazzite/hawkins-kids-bazzite/admin/kidpc-webgames-dns.py
