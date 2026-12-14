@@ -11,8 +11,12 @@
 #   [always]           domains blocked at all hours: gambling, pack and case opening, scams, stranger chat,
 #                      AI companions, web proxies and YouTube mirrors (they skip the Shorts block).
 #   [always-services]  AdGuard service IDs blocked at all hours.
+#   [youtube-restricted] one line: moderate or strict (YouTube Restricted Mode for the kid PCs, all
+#                      hours, by DNS). Empty: off. Moderate hides mature videos; strict also hides
+#                      many learning videos (tested Dec 14: Kurzgesagt, Mark Rober).
 #   [ask]              not blocked. Jesse decides per site. The report marks them "ask".
-# YouTube is not blocked: Shorts are blocked in Firefox (ansible/firefox-policy.yml, #82). Regular videos stay.
+# YouTube is not blocked: Shorts are blocked in Firefox (ansible/firefox-policy.yml, #82). Regular videos stay,
+# in Restricted Mode (#86).
 # Not listed on purpose: steampowered.com, steamcommunity.com, minecraft.net, mojang.com,
 # xboxlive.com, live.com. Steam, Prism and the Microsoft login need them. Games from those
 # launchers are limited by the per-minute screentime script, not DNS. School sites (ClassLink, Sora,
@@ -280,6 +284,10 @@ blockaway.net
 croxy.network
 holyubofficial.net
 titaniumnetwork.org
+# Firefox built-in VPN (IP Protection): token service and Fastly MASQUE proxies (#84, #86).
+# Second layer behind the policy IPProtectionAvailable=false (a Firefox started before it has no policy).
+vpn.mozilla.org
+fastly-masque.net
 # YouTube and TikTok mirrors (they skip the Shorts block)
 yewtu.be
 invidious.io
@@ -299,6 +307,10 @@ betfair
 betway
 blaze
 fdj_united
+
+[youtube-restricted]
+# Jesse, Dec 14 (#86). Moderate hid the Scorn horror videos Leo watched; learning videos still play.
+moderate
 
 [ask]
 # Learning sites that are mostly games. Not blocked until Jesse says so.

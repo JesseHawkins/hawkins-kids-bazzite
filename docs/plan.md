@@ -297,3 +297,11 @@ earlier attempt. Konsole was launched from Leo's start menu on Nov 30 at 5:10 PM
 - At 13:21 he searched "boredbutton" and opened its random time-waster sites. Added `boredbutton.com`, `theuselessweb.com` and the games he reached to `[block]`.
 - Lesson: the Firefox history is the truth for what a kid did. The DNS log of a kid IP also holds homelab tests run on that PC.
 
+### Dec 14: YouTube Restricted Mode, VPN DNS block, replica written directly (#86)
+- Jesse, Dec 14: enable YouTube Restricted Mode. Global AdGuard Safe Search for YouTube stays off (Jesse, Nov 18); the kid PCs get it by client-scoped DNS rewrites (`|www.youtube.com^$dnsrewrite=NOERROR;CNAME;restrictmoderate.youtube.com,client=...`) for Google's five YouTube names. List section `[youtube-restricted]`.
+- Moderate, not strict. Tested Dec 14 by fetching watch pages through each restrict host: both modes hide the Scorn horror videos Leo watched; strict also hides Kurzgesagt (immune system), Mark Rober (glitter bomb) and "The Egg". Moderate keeps them.
+- Proven on leo: `www.youtube.com` resolves to `restrictmoderate.youtube.com` on both servers; the Scorn videos return `ERROR`, learning videos `OK`. Homelab (.62) still gets normal YouTube.
+- Firefox VPN, DNS layer: `vpn.mozilla.org` (token service, pref `browser.ipProtection.guardian.endpoint`) and `fastly-masque.net` (all 35 servers in Mozilla's `vpn-serverlist`) are in `[always]`. Covers a Firefox started before the policy.
+- adguardhome-sync (NAS container, `cron: "*/10 * * * *"`) copies origin to replica every 10 minutes, not 4. It warns each run that versions differ (origin v1.0.0, replica v1.0.2) but syncs. The DNS script now writes the replica too, so both change within the minute. The NAS container is unchanged.
+- Lesson: after `set_rules` the origin (Pi) answers `check_host` with old rules for some seconds; the replica is faster. Judge verdicts after about 15 s.
+
