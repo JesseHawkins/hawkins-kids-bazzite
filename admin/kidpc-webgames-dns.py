@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Block web games and doom-scrolling sites in AdGuard Home for the kid PCs (#80, #82).
+"""Block web games and doom-scrolling sites in AdGuard Home for the kid PCs (#80, #82, #86).
 
 Runs every minute on homelab (user timer kidpc-webgames.timer, see admin/kidpc-schedule-timer.sh).
-Writes one managed section at the end of the AdGuard custom filtering rules on the ORIGIN server,
-from admin/webgames-blocklist.txt:
+Writes one managed section at the end of the AdGuard custom filtering rules on the ORIGIN server, then
+the same section on the REPLICA, from admin/webgames-blocklist.txt:
 
     [always], [always-services]   blocked at all hours for every kid PC
     [block], [block-services]     blocked for each kid PC outside its game window
+    [youtube-restricted]          moderate or strict: YouTube Restricted Mode for every kid PC (DNS CNAME)
     [ask]                         not blocked
 
     ||poki.com^$client=10.42.67.21|10.42.67.22       a domain line
@@ -14,8 +15,8 @@ from admin/webgames-blocklist.txt:
 
 Service IDs are expanded with AdGuard's own maintained definitions (/control/blocked_services/all).
 The rest of the custom rules is never changed. The section is rewritten only when it changes (at the
-window edges, or after the list changes). The replica (.251) copies the origin through adguardhome-sync
-in about 4 minutes.
+window edges, or after the list changes). adguardhome-sync (NAS) copies origin to replica only every
+10 minutes, so this script writes the replica too; the sync then finds the same section.
 
 Game windows: ansible/group_vars/kidpcs.yml and ansible/school-calendar.txt, the same source the
 PCs get from timekpr.yml. Kid PCs: ansible/inventory.ini. Credentials: the homelab env file (never printed).
@@ -45,9 +46,14 @@ LIST_FILE = ROOT / "admin/webgames-blocklist.txt"
 ENV_FILE = "/srv/homelab/config/secrets/adguard.env"
 BEGIN = "! BEGIN hawkins-webgames"
 END = "! END hawkins-webgames"
-SECTIONS = ("block", "block-services", "always", "always-services", "ask")
+SECTIONS = ("block", "block-services", "always", "always-services", "youtube-restricted", "ask")
+# YouTube Restricted Mode by DNS (Google's documented method): these names answer as a CNAME to the
+# restrict host. https://support.google.com/a/answer/6214622 (#86).
+YT_HOSTS = ("www.youtube.com", "m.youtube.com", "youtubei.googleapis.com", "youtube.googleapis.com",
+            "www.youtube-nocookie.com")
+YT_MODES = {"moderate": "restrictmoderate.youtube.com", "strict": "restrict.youtube.com"}
 # Names checked by --status: one per kind of entry.
-PROBES = ("miniplay.com", "tiktok.com", "stake.com", "youtube.com", "classlink.com")
+PROBES = ("miniplay.com", "tiktok.com", "stake.com", "vpn.mozilla.org", "www.youtube.com", "classlink.com")
 
 
 def _load(name, path):
@@ -102,6 +108,15 @@ def scoped(rule, ips):
     return rule + ("," if "$" in rule else "$") + "client=" + "|".join(ips)
 
 
+def youtube_rules(entries):
+    """DNS rewrite rules (unscoped) for the [youtube-restricted] section: [] (off), ["moderate"] or ["strict"]."""
+    if not entries:
+        return []
+    if len(entries) != 1 or entries[0] not in YT_MODES:
+        raise ValueError("[youtube-restricted] takes one line: moderate or strict (got %r)" % entries)
+    return ["|%s^$dnsrewrite=NOERROR;CNAME;%s" % (h, YT_MODES[entries[0]]) for h in YT_HOSTS]
+
+
 def kid_pcs(inventory_text):
     """[(host, kid), ...] from the [kidpcs] group of inventory.ini."""
     out, group = [], None
@@ -131,10 +146,12 @@ def outside_window(window, now):
     return window is None or not window[0] <= m < window[1]
 
 
-def build_section(always_rules, window_rules, all_kids, blocked):
+def build_section(always_rules, window_rules, all_kids, blocked, rewrites=()):
     """Managed section. Rules are unscoped AdGuard rules. all_kids and blocked: [(kid, ip), ...];
-    blocked = the kid PCs outside their game window now. Line 6 is the one-line state summary."""
+    blocked = the kid PCs outside their game window now. rewrites: $dnsrewrite rules for all kids, at all
+    hours (YouTube Restricted Mode). Line 6 is the one-line state summary."""
     always_ips = [ip for _, ip in all_kids]
+    rewrite = [r + ",client=" + "|".join(always_ips) for r in rewrites]
     window_ips = [ip for _, ip in blocked]
     always = [x for x in (scoped(r, always_ips) for r in always_rules) if x]
     seen = set(always_rules)
@@ -147,7 +164,9 @@ def build_section(always_rules, window_rules, all_kids, blocked):
         "! Rewritten by admin/kidpc-webgames-dns.py (hawkins-kids-bazzite repo) from",
         "! admin/webgames-blocklist.txt and AdGuard's blocked-service lists. Edits are overwritten.",
         "! ==============================================================================",
-        "! Outside the game window now: %s. Rules: %d always, %d outside the window." % (who, len(always), len(window)),
+        "! Outside the game window now: %s. Rules: %d always, %d outside the window, %d rewrites." % (
+            who, len(always), len(window), len(rewrite)),
+        *rewrite,
         *always,
         *window,
         END,
@@ -249,7 +268,7 @@ def main():
     missing = miss_a + miss_w
     always_rules = ["||%s^" % d for d in lists["always"]] + always_svc
     window_rules = ["||%s^" % d for d in lists["block"]] + window_svc
-    section = build_section(always_rules, window_rules, kids, blocked)
+    section = build_section(always_rules, window_rules, kids, blocked, youtube_rules(lists["youtube-restricted"]))
     warn = ("WARNING: unknown AdGuard service ids, skipped: %s" % ", ".join(missing)) if missing else ""
 
     def fmt(w):
@@ -277,15 +296,28 @@ def main():
                 print("  %-14s %s" % (name, "  ".join("%s=%s" % (k, ag.verdict(name, ip)) for k, ip in kids)))
         return
 
-    rules = origin.rules()
-    if current_section(rules) == section:
-        return
-    origin.set_rules(replace_section(rules, section))
-    if current_section(origin.rules()) != section:
-        sys.exit("ORIGIN did not keep the managed section")
-    print("%s: %s" % (now.strftime("%Y-%m-%d %H:%M"), section[6][2:]))
+    # Write the origin, then the replica. adguardhome-sync copies origin to replica only every 10 min
+    # (NAS cron); writing the replica too makes both change within the minute. The next sync then
+    # finds the same section there (#86).
+    failed = []
+    for which in ("ORIGIN", "REPLICA"):
+        try:
+            ag = origin if which == "ORIGIN" else AdGuard(env, which)
+            rules = ag.rules()
+            if current_section(rules) == section:
+                continue
+            ag.set_rules(replace_section(rules, section))
+            if current_section(ag.rules()) != section:
+                raise RuntimeError("did not keep the managed section")
+            print("%s %s: %s" % (now.strftime("%Y-%m-%d %H:%M"), which, section[6][2:]))
+        except (OSError, RuntimeError, ValueError) as e:
+            if which == "ORIGIN":
+                sys.exit("ORIGIN: %s" % e)  # the replica follows the origin; stop here
+            failed.append("%s: %s" % (which, e))
     if warn:
         print(warn)
+    if failed:
+        sys.exit("; ".join(failed))  # the replica catches up at the next sync
 
 
 if __name__ == "__main__":

@@ -30,15 +30,16 @@ PCs: `kidpc-juno` (.20), `kidpc-leo` (.21), `kidpc-ruby` (.22). Kids: juno, leo,
    AdGuard UI, Filters, Blocked services.
 3. Commit to `main`. The homelab timer `kidpc-webgames` (every minute) reads the list from the repo
    clone and writes one managed section ("SECTION 4", `! BEGIN hawkins-webgames`) at the end of the
-   AdGuard custom rules on the origin (.250), for the three kid PCs only. The replica copies it in
-   about 4 minutes. Your other rules are untouched.
+   AdGuard custom rules on the origin (.250), then on the replica (.251), for the three kid PCs only.
+   Both change within the minute. Your other rules are untouched.
 4. Check it: `python3 admin/kidpc-webgames-dns.py --status` (windows, section state on both
    servers, AdGuard's verdict for a game, TikTok, a casino, YouTube and ClassLink per kid).
    Preview another time: `python3 admin/kidpc-webgames-dns.py --dry-run --at "2026-12-14 16:20"`.
 5. Turn it off: `systemctl --user disable --now kidpc-webgames.timer`, then delete the section
    between `! BEGIN hawkins-webgames` and `! END hawkins-webgames` in the AdGuard UI.
 
-YouTube is not blocked by DNS. Firefox blocks YouTube Shorts at all hours (`ansible/firefox-policy.yml`):
+YouTube is not blocked by DNS. It runs in Restricted Mode on the kid PCs at all hours (`[youtube-restricted]`:
+`moderate` or `strict`; strict also hides many learning videos). Firefox blocks YouTube Shorts at all hours (`ansible/firefox-policy.yml`):
 Shorts addresses do not load, and uBlock Origin hides every Shorts link and the Shorts player.
 Regular videos play. Kids cannot add Firefox extensions. Apply after a change:
 `cd ansible && ansible-playbook firefox-policy.yml` (Firefox picks it up at its next start).
