@@ -1,14 +1,22 @@
-# Web game sites to block outside the game window (starter list, Dec 6, 2026).
-# One domain per line. A domain covers all its subdomains. "#" starts a note.
-# Used by admin/kidpc-web-report.py to mark which visited sites are already listed.
+# Web sites blocked on the three kid PCs (AdGuard, by client IP). Started Dec 6, 2026; filled Dec 14 (#82).
+# Goal (Jesse): outside game time the PCs are tools to create and learn. No web games, no doom scrolling.
+# One entry per line. A domain covers all its subdomains. "#" starts a note.
+# Applied every minute by admin/kidpc-webgames-dns.py (homelab timer kidpc-webgames). Commit to main to change it.
+# Also read by admin/kidpc-web-report.py to mark which visited sites are listed.
 #
 # Sections:
-#   [block]  game portals, .io games, cloud gaming, Roblox, emulators. Block outside the game window.
-#   [ask]    sites that are games but also used for school or learning. Jesse decides per site.
-#            The report treats them as "ask", not "block".
+#   [block]            domains blocked outside the game window: web games, doom scrolling, memes.
+#   [block-services]   AdGuard "blocked services" IDs, blocked outside the game window. AdGuard keeps
+#                      the domain lists (TikTok alone is 37 domains). IDs: AdGuard UI, Filters, Blocked services.
+#   [always]           domains blocked at all hours: gambling, pack and case opening, scams, stranger chat,
+#                      AI companions, web proxies and YouTube mirrors (they skip the Shorts block).
+#   [always-services]  AdGuard service IDs blocked at all hours.
+#   [ask]              not blocked. Jesse decides per site. The report marks them "ask".
+# YouTube is not blocked: Shorts are blocked in Firefox (ansible/firefox-policy.yml, #82). Regular videos stay.
 # Not listed on purpose: steampowered.com, steamcommunity.com, minecraft.net, mojang.com,
 # xboxlive.com, live.com. Steam, Prism and the Microsoft login need them. Games from those
-# launchers are limited by the per-minute screentime script, not DNS.
+# launchers are limited by the per-minute screentime script, not DNS. School sites (ClassLink, Sora,
+# Zearn, BrainPOP, ...) and the creative web tools in the kid menu are not listed.
 
 [block]
 # Portals and aggregators
@@ -96,6 +104,196 @@ unblockedgames.com
 unblocked-games.com
 classroom6x.com
 
+# Seen in the kids' history, Dec 7 to 13 (Melon Sandbox and its clones, Iron Snout, others)
+melonsandbox.com
+melonsandbox.web.app
+melonsandboxgame.io
+melonplaygroundgame.org
+playmelonpg.com
+melmod.com
+snokido.com
+ironsnoutonline.github.io
+getawayshootoutonline.github.io
+ragdollhitonline.io
+houseofhazards.com
+playgama.com
+gamesnacks.com
+1001games.com
+games-4-free.com
+startgamer.net
+game4y.com
+easygamestab.com
+games.aarp.org
+plarium.com
+# More portals and game ad networks (embedded games on clone sites load from these)
+lagged.com
+playhop.com
+gameflare.com
+onlinegames.io
+silvergames.com
+minijuegos.com
+gamedistribution.com
+a10.com
+4j.com
+# More .io and browser shooters
+1v1.lol
+bloxd.io
+voxiom.io
+ev.io
+miniblox.io
+zombsroyale.io
+yohoho.io
+digdig.io
+florr.io
+arras.io
+sploop.io
+hordes.io
+evowars.io
+littlebigsnake.com
+# Live game streaming (Twitch is in [block-services])
+kick.com
+# Short video, memes and feeds (TikTok, Instagram, Reddit and others are in [block-services])
+threads.net
+threads.com
+likee.video
+kwai.com
+lemon8-app.com
+triller.co
+bereal.com
+ifunny.co
+funnyjunk.com
+memedroid.com
+cheezburger.com
+knowyourmeme.com
+boredpanda.com
+buzzfeed.com
+msn.com
+
+[block-services]
+# Social networks and short-video feeds
+tiktok
+instagram
+facebook
+snapchat
+twitter
+reddit
+tumblr
+9gag
+imgur
+bluesky
+vk
+ok
+xiaohongshu
+amino
+clubhouse
+# Video and live streaming feeds (YouTube is handled in Firefox, see the header)
+twitch
+bigo_live
+dailymotion
+bilibili
+# Web game
+shell_shockers
+
+[always]
+# Gambling, sweepstakes casinos, sports betting, fantasy and prediction markets
+stake.com
+stake.us
+roobet.com
+rollbit.com
+gamdom.com
+bc.game
+shuffle.com
+duelbits.com
+chumbacasino.com
+luckylandslots.com
+pulsz.com
+wowvegas.com
+mcluck.com
+crowncoinscasino.com
+high5casino.com
+fortunecoins.com
+jackpota.com
+sportzino.com
+draftkings.com
+fanduel.com
+betmgm.com
+espnbet.com
+betrivers.com
+bovada.lv
+betonline.ag
+mybookie.ag
+prizepicks.com
+underdogfantasy.com
+underdogsports.com
+kalshi.com
+polymarket.com
+# Pack rips, case opening and skin or item gambling (Leo visited PackDraw, Courtyard, Underdog on Dec 11)
+packdraw.com
+courtyard.io
+hypedrop.com
+csgoroll.com
+csgoempire.com
+hellcase.com
+key-drop.com
+skinclub.com
+clash.gg
+datdrop.com
+farmskins.com
+rustclash.com
+bandit.camp
+bloxflip.com
+# Real-money game item trading and "free items" generators (scams)
+eldorado.gg
+ggrewards.xyz
+# Chat with strangers
+ome.tv
+chatroulette.com
+emeraldchat.com
+chitchat.gg
+monkey.app
+tinychat.com
+# AI companion and role-play chat
+character.ai
+c.ai
+janitorai.com
+talkie-ai.com
+crushon.ai
+polybuzz.ai
+spicychat.ai
+candy.ai
+replika.com
+# Web proxies and "unblockers" (they skip the DNS filter)
+croxyproxy.com
+croxyproxy.rocks
+proxysite.com
+kproxy.com
+hidester.com
+4everproxy.com
+proxyium.com
+blockaway.net
+croxy.network
+holyubofficial.net
+titaniumnetwork.org
+# YouTube and TikTok mirrors (they skip the Shorts block)
+yewtu.be
+invidious.io
+inv.nadeko.net
+piped.video
+urlebird.com
+
+[always-services]
+tinder
+grindr
+plenty_of_fish
+onlyfans
+4chan
+kik
+betano
+betfair
+betway
+blaze
+fdj_united
+
 [ask]
 # Learning sites that are mostly games. Not blocked until Jesse says so.
 abcya.com
@@ -117,3 +315,17 @@ lichess.org
 geoguessr.com
 nickjr.com
 cartoonnetwork.com
+# Not blocked, your call (Dec 14): chat and streaming video. Move to [block] or use the
+# AdGuard service IDs (discord, netflix, disneyplus, hulu, max, peacock_tv, paramountplus,
+# crunchyroll, pluto_tv) in [block-services] to block them outside the game window.
+discord.com
+netflix.com
+disneyplus.com
+hulu.com
+max.com
+peacocktv.com
+paramountplus.com
+crunchyroll.com
+pluto.tv
+tubitv.com
+pinterest.com
