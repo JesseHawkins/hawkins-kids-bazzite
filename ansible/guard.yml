@@ -1,0 +1,95 @@
+# Kid PC guard (#86): a root timer, every minute, that keeps the Firefox policy in place (VPN off,
+# Shorts blocked, no add-ons), and alerts on ntfy topic "kidpcs" when a kid's Firefox shows VPN or
+# Mozilla account activity, or Timekpr closes a game. Script: files/hawkins-guard.py.
+# Needs the ntfy token file on homelab: local/secrets/ntfy-kidpcs.env (gitignored; NTFY_URL,
+# NTFY_TOPIC, NTFY_TOKEN; write-only user pub-kidpcs). Run firefox-policy.yml first (reference copy).
+# Run from this folder:  ansible-playbook guard.yml [-l kidpc-leo] [--check]
+- name: Kid PC guard
+  hosts: kidpcs
+  become: true
+  gather_facts: false
+  vars:
+    guard_bin: /usr/local/libexec/hawkins-guard
+    guard_conf: /etc/hawkins/guard.json
+    guard_ntfy_env: "{{ playbook_dir }}/../local/secrets/ntfy-kidpcs.env"
+  tasks:
+    - name: Config folder
+      ansible.builtin.file:
+        path: /etc/hawkins
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Guard script
+      ansible.builtin.copy:
+        src: hawkins-guard.py
+        dest: "{{ guard_bin }}"
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Guard config
+      ansible.builtin.copy:
+        dest: "{{ guard_conf }}"
+        content: "{{ {'pc': inventory_hostname, 'users': [kid] + timekpr_extra_users,
+                     'policy': ff_policy_file, 'reference': ff_policy_reference} | to_nice_json }}\n"
+        owner: root
+        group: root
+        mode: "0644"
+
+    - name: ntfy token (root only)
+      ansible.builtin.copy:
+        dest: /etc/hawkins/ntfy.env
+        content: "{{ lookup('ansible.builtin.file', guard_ntfy_env) }}\n"
+        owner: root
+        group: root
+        mode: "0600"
+      no_log: true
+
+    - name: Service unit
+      ansible.builtin.copy:
+        dest: /etc/systemd/system/hawkins-guard.service
+        content: |
+          # Managed by ansible/guard.yml
+          [Unit]
+          Description=Kid PC guard: Firefox policy, VPN, games closed (ntfy alerts)
+          After=network-online.target
+          Wants=network-online.target
+
+          [Service]
+          Type=oneshot
+          ExecStart={{ guard_bin }}
+        owner: root
+        group: root
+        mode: "0644"
+      register: guard_service
+
+    - name: Timer unit (every minute, and 1 min after boot)
+      ansible.builtin.copy:
+        dest: /etc/systemd/system/hawkins-guard.timer
+        content: |
+          # Managed by ansible/guard.yml
+          [Unit]
+          Description=Kid PC guard every minute
+
+          [Timer]
+          OnBootSec=60
+          OnCalendar=*-*-* *:*:30
+          AccuracySec=1s
+
+          [Install]
+          WantedBy=timers.target
+        owner: root
+        group: root
+        mode: "0644"
+      register: guard_timer
+
+    - name: Enable and start the timer
+      ansible.builtin.systemd_service:
+        name: hawkins-guard.timer
+        enabled: true
+        state: started
+        daemon_reload: "{{ guard_service is changed or guard_timer is changed }}"
+      # Check mode on a new PC: the unit file is not there yet, so systemd cannot find the timer.
+      when: not (ansible_check_mode and guard_timer is changed)

@@ -77,3 +77,7 @@ timekpr_activities:
   - {mask: '.*reaper SteamLaunch AppId=.*', name: 'Steam games'}
   - {mask: '.*PrismLauncher/NewLaunch\.jar.*', name: 'Minecraft'}
   - {mask: '.*lutris-wrapper.*', name: 'Lutris games'}
+
+# Firefox policy (firefox-policy.yml) and its reference copy, which the guard restores from (guard.yml, #86).
+ff_policy_file: /var/lib/flatpak/extension/org.mozilla.firefox.systemconfig/x86_64/stable/policies/policies.json
+ff_policy_reference: /etc/hawkins/firefox-policies.json

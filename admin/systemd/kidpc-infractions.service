@@ -1,0 +1,6 @@
+[Unit]
+Description=Post kid PC blocked-site attempts to ntfy topic kidpcs (#86)
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 %h/ai-root/claude/hawkins-kids-bazzite/hawkins-kids-bazzite/admin/kidpc-infractions.py

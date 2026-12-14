@@ -11,6 +11,7 @@ PCs: `kidpc-juno` (.20), `kidpc-leo` (.21), `kidpc-ruby` (.22). Kids: juno, leo,
 | --- | --- |
 | Today's PC time, game time, Steam sessions | `bash admin/kidpc-usage.sh` (or add `kidpc-ruby`) |
 | Which sites, who, how long (last 24 h) | `python3 admin/kidpc-web-report.py` |
+| What a kid tried that was blocked, live | ntfy topic `kidpcs` (below) |
 | Same, one kid, longer, more rows | `python3 admin/kidpc-web-report.py --kid ruby --hours 72 --top 60` |
 
 - Web report sources: both AdGuard servers (DNS) and each kid's Firefox history (real time on page).
@@ -18,6 +19,26 @@ PCs: `kidpc-juno` (.20), `kidpc-leo` (.21), `kidpc-ruby` (.22). Kids: juno, leo,
 - Blind spots: private windows, cleared history, apps other than Firefox. Steam and Minecraft time
   come from `kidpc-usage.sh`, not the web report.
 - Its sections: block-list hits, ask-list hits, "looks like a game, not listed", other sites.
+
+### Alerts on the phone (ntfy topic `kidpcs`, #86)
+
+Subscribe to `kidpcs` in the ntfy app (server `https://ntfy.thehawkins.us`, your `jesse` login).
+Publisher: write-only user `pub-kidpcs`; token in `local/secrets/ntfy-kidpcs.env` (gitignored).
+
+| Alert | From | Priority |
+| --- | --- | --- |
+| A kid's PC looked up a blocked site: casino, proxy, VPN, ... (all hours) | homelab `kidpc-infractions` timer, 2 min | 4 |
+| Same, a web game or feed outside game time | same | 3 |
+| Firefox VPN turned on, VPN state changed, or Mozilla account signed in | PC `hawkins-guard` timer, 1 min | 4 |
+| Firefox policy file changed or missing (the guard restores it) | same | 4 |
+| Timekpr closed a game within 3 min of its start (outside game time) | same | 3 |
+| Timekpr closed a game at the end of game time | same | 2 |
+
+- One message per kid per run. A site repeats for a kid after 60 min at the earliest.
+- A blocked lookup can come from a page that embeds the site (a Facebook button, for example).
+- Preview without posting: `python3 admin/kidpc-infractions.py --dry-run --since-min 120`.
+- Guard on a PC: `ssh jesse@kidpc-leo 'sudo journalctl -u hawkins-guard --since today -o cat'`.
+- Install the guard: `cd ansible && ansible-playbook firefox-policy.yml && ansible-playbook guard.yml`.
 
 ## 2. Tune the web block list (games, doom scrolling, gambling)
 
