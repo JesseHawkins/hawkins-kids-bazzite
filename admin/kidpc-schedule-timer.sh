@@ -2,9 +2,10 @@
 # Install or remove the homelab timers (user units, no root). Usage: install|remove
 #   kidpc-schedule: daily 00:10, applies the screen-time schedule to the PCs (timekpr.yml).
 #   kidpc-webgames: every minute, blocks web game sites in AdGuard outside the game window.
+#   kidpc-infractions: every 2 minutes, posts blocked-site attempts to ntfy topic kidpcs (#86).
 set -euo pipefail
 D="$HOME/.config/systemd/user"; S="$(cd "$(dirname "$0")" && pwd)/systemd"
-UNITS=(kidpc-schedule kidpc-webgames)
+UNITS=(kidpc-schedule kidpc-webgames kidpc-infractions)
 case "${1:-}" in
   install) mkdir -p "$D"
            for u in "${UNITS[@]}"; do cp "$S/$u".{service,timer} "$D"/; done

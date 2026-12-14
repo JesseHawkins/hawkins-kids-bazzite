@@ -40,5 +40,7 @@ grep -q '^TIMEKPR_USERS_EXCL = .*;jesse$' "$T/timekpr.conf" || fail "jesse not e
 python3 -I tests/test_school_calendar.py
 python3 -I tests/test_screentime.py
 python3 -I tests/test_webgames_dns.py
+python3 -I tests/test_guard.py >/dev/null
+python3 -I tests/test_infractions.py
 test -s "$T/etc/screentime.json" || fail "screentime.json not written"
 echo "PASS"

@@ -305,3 +305,11 @@ earlier attempt. Konsole was launched from Leo's start menu on Nov 30 at 5:10 PM
 - adguardhome-sync (NAS container, `cron: "*/10 * * * *"`) copies origin to replica every 10 minutes, not 4. It warns each run that versions differ (origin v1.0.0, replica v1.0.2) but syncs. The DNS script now writes the replica too, so both change within the minute. The NAS container is unchanged.
 - Lesson: after `set_rules` the origin (Pi) answers `check_host` with old rules for some seconds; the replica is faster. Judge verdicts after about 15 s.
 
+### Dec 14: kid PC alerts on ntfy and the Firefox guard (#86)
+- Jesse, Dec 14: surface infractions on an ntfy channel set up for the purpose; keep the Firefox VPN off, with a background check if needed.
+- ntfy (NAS container, deny-all): new topic `kidpcs`, new write-only user `pub-kidpcs` with one token (label `hawkins-kids-bazzite`). Additive; no other user or topic changed. Token: `local/secrets/ntfy-kidpcs.env` on homelab, `/etc/hawkins/ntfy.env` (root, 0600) on the PCs. Proven: publish 200 on `kidpcs`, 403 on read and on `household`.
+- Homelab `kidpc-infractions` (2 min): AdGuard query log of both servers, blocked lookups of listed sites. `[block]` and services count the site itself (domain, www., m.); `[always]` counts any host. Grouped per kid, 60 min repeat limit.
+- PC `hawkins-guard` (root, 1 min, `ansible/guard.yml`): restores `policies.json` from `/etc/hawkins/firefox-policies.json` if it differs; alerts on VPN state, enable count or Mozilla account sign-in in a kid's or guest's Firefox profile; alerts when Timekpr closes a game (Steam game names from the Steam journal and app manifests; other games unnamed). Unsent messages retry for 24 h.
+- Proven on leo: a changed `policies.json` was restored and alerted; a fake guest profile with VPN state `active` alerted twice; all three messages arrived on ntfy (auditor token). Game-close alerts are proven by tests with the real Dec 14 log lines only.
+- Lesson: DNS lookups are not visits. Bored Button pages looked up `www.facebook.com` (embedded buttons), and a fresh Firefox start looked up Juno's top sites. The alert says "blocked lookups".
+

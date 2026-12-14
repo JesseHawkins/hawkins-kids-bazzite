@@ -1,0 +1,10 @@
+[Unit]
+Description=Kid PC blocked-site alerts, every 2 minutes
+
+[Timer]
+OnCalendar=*-*-* *:00/2:20
+AccuracySec=1s
+Persistent=true
+
+[Install]
+WantedBy=timers.target
