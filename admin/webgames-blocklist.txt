@@ -168,6 +168,12 @@ knowyourmeme.com
 boredpanda.com
 buzzfeed.com
 msn.com
+# Random time-waster launchers and the games behind them (Leo, Dec 14, #84)
+boredbutton.com
+theuselessweb.com
+flappy-2048.com
+polkadotgame.com
+rock-paper-scissors-game.com
 
 [block-services]
 # Social networks and short-video feeds
