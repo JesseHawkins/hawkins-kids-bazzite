@@ -21,7 +21,7 @@ What the numbers mean:
            Background polling inflates it (a site left open in a tab keeps counting).
   page     minutes Firefox says the page was in front of the kid (total view time). The best "how long".
   visits   page loads recorded in Firefox history.
-  list     BLOCK = on admin/webgames-blocklist.txt [block]; ask = on its [ask] section; - = not listed.
+  list     BLOCK = on admin/webgames-blocklist.txt [block] or [always]; ask = on its [ask] section; - = not listed.
 AdGuard keeps 7 days of log at most, so --hours above 168 returns nothing extra.
 """
 import argparse
@@ -115,7 +115,7 @@ def load_lists():
             continue
         if line.startswith("["):
             section = line.strip("[]")
-        elif section == "block":
+        elif section in ("block", "always"):  # [*-services] hold AdGuard ids, not domains
             block.add(line.lower())
         elif section == "ask":
             ask.add(line.lower())

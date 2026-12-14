@@ -19,20 +19,29 @@ PCs: `kidpc-juno` (.20), `kidpc-leo` (.21), `kidpc-ruby` (.22). Kids: juno, leo,
   come from `kidpc-usage.sh`, not the web report.
 - Its sections: block-list hits, ask-list hits, "looks like a game, not listed", other sites.
 
-## 2. Tune the web game blocklist
+## 2. Tune the web block list (games, doom scrolling, gambling)
 
 1. Run the web report. Read "LOOKS LIKE A GAME, NOT LISTED".
-2. Edit `admin/webgames-blocklist.txt`. `[block]` = block outside the game window. `[ask]` = learning
-   sites that are also games, you decide. One domain per line.
+2. Edit `admin/webgames-blocklist.txt`. One entry per line. Sections:
+   - `[block]` domains, `[block-services]` AdGuard service IDs: blocked outside the game window.
+   - `[always]` domains, `[always-services]` AdGuard service IDs: blocked at all hours.
+   - `[ask]`: not blocked; you decide. Discord and streaming video are listed there.
+   Service IDs (`tiktok`, `instagram`, `netflix`, ...) use AdGuard's own domain lists. All IDs:
+   AdGuard UI, Filters, Blocked services.
 3. Commit to `main`. The homelab timer `kidpc-webgames` (every minute) reads the list from the repo
-   clone and blocks every `[block]` domain for the three kid PCs outside their game window. It writes
-   one managed section ("SECTION 4", `! BEGIN hawkins-webgames`) at the end of the AdGuard custom
-   rules on the origin (.250). The replica copies it in about 4 minutes. Your other rules are untouched.
+   clone and writes one managed section ("SECTION 4", `! BEGIN hawkins-webgames`) at the end of the
+   AdGuard custom rules on the origin (.250), for the three kid PCs only. The replica copies it in
+   about 4 minutes. Your other rules are untouched.
 4. Check it: `python3 admin/kidpc-webgames-dns.py --status` (windows, section state on both
-   servers, AdGuard's verdict for miniplay.com per kid). Preview another time:
-   `python3 admin/kidpc-webgames-dns.py --dry-run --at "2026-12-14 16:20"`.
+   servers, AdGuard's verdict for a game, TikTok, a casino, YouTube and ClassLink per kid).
+   Preview another time: `python3 admin/kidpc-webgames-dns.py --dry-run --at "2026-12-14 16:20"`.
 5. Turn it off: `systemctl --user disable --now kidpc-webgames.timer`, then delete the section
    between `! BEGIN hawkins-webgames` and `! END hawkins-webgames` in the AdGuard UI.
+
+YouTube is not blocked by DNS. Firefox blocks YouTube Shorts at all hours (`ansible/firefox-policy.yml`):
+Shorts addresses do not load, and uBlock Origin hides every Shorts link and the Shorts player.
+Regular videos play. Kids cannot add Firefox extensions. Apply after a change:
+`cd ansible && ansible-playbook firefox-policy.yml` (Firefox picks it up at its next start).
 
 ## 3. Change PC hours or game hours, and reprint the wall chart
 
@@ -93,7 +102,7 @@ Always `--check -l kidpc-leo` first. Second run = `changed=0`.
 | Playbook | Does |
 | --- | --- |
 | `timekpr.yml` | Screen time limits, warnings, schedules |
-| `firefox-policy.yml` | Firefox rules: DNS-over-HTTPS off, 1Password extension |
+| `firefox-policy.yml` | Firefox rules: DNS-over-HTTPS off, 1Password and uBlock Origin, YouTube Shorts blocked, no other extensions, no new-tab stories |
 | `lockdown.yml` | Blocks user-installed Flatpaks |
 | `menu-admin.yml` | Admin menu for jesse |
 | `principia.yml` | Principia AppImage (pinned version) |
