@@ -39,5 +39,6 @@ r2=$(ansible-playbook timekpr.yml "${X[@]}" 2>&1 | recap); echo "run 2: $r2"; [[
 grep -q '^TIMEKPR_USERS_EXCL = .*;jesse$' "$T/timekpr.conf" || fail "jesse not excluded"
 python3 -I tests/test_school_calendar.py
 python3 -I tests/test_screentime.py
+python3 -I tests/test_webgames_dns.py
 test -s "$T/etc/screentime.json" || fail "screentime.json not written"
 echo "PASS"
