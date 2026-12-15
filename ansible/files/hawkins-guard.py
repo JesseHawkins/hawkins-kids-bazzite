@@ -9,11 +9,15 @@
 3. Games closed by Timekpr: read new lines of /var/log/timekpr.log. A Steam game closed within 3
    minutes of its start was an attempt outside game time (or with no time left); one closed later
    ended with game time.
+4. Fun credits (#94): the engine's public file older than 3 minutes (PC up 5+ minutes) means the engine
+   stopped: alert. A user with an active session whose awatcher is down for 3 minutes: restart it and
+   alert (games still cost FUN and an open browser counts as FUN meanwhile: fail closed).
 
 Alerts go to ntfy (topic and write-only token in /etc/hawkins/ntfy.env). A message that cannot be
 sent waits in the state file and is retried on the next run for up to 24 hours.
 Config: /etc/hawkins/guard.json {"pc": "kidpc-leo", "users": ["leo", "guest"], "policy": ..., "reference": ...}
 """
+import datetime
 import glob
 import json
 import os
@@ -33,6 +37,9 @@ QUIET_VPN = {"", "unauthenticated", "unavailable", "uninitialized", "disabled"}
 LAUNCH_WINDOW = 180      # seconds: a game closed this soon after it started was a launch attempt
 GAME_REPEAT = 1800       # seconds: one alert per kid and game in this time
 OUTBOX_MAX_AGE = 86400
+CREDITS_PUBLIC = os.environ.get("HAWKINS_GUARD_CREDITS", "/var/lib/hawkins-credits/public")
+ENGINE_STALE = 180       # seconds without an engine update before it counts as stopped
+WATCHER_GRACE = 180      # seconds awatcher may be down in an active session (login, restarts)
 
 
 def read_prefs(text):
@@ -164,6 +171,67 @@ def send(env, msg):
         return r.status == 200
 
 
+def session_active(user):
+    """True when user has an active, unlocked graphical session."""
+    out = subprocess.run(["loginctl", "list-sessions", "--no-legend"], capture_output=True, text=True, timeout=10).stdout
+    for line in out.splitlines():
+        f = line.split()
+        if len(f) < 3 or f[2] != user:
+            continue
+        p = dict(x.split("=", 1) for x in subprocess.run(
+            ["loginctl", "show-session", f[0], "-p", "Class", "-p", "Active", "-p", "LockedHint", "-p", "Type"],
+            capture_output=True, text=True, timeout=10).stdout.splitlines() if "=" in x)
+        if p.get("Class") == "user" and p.get("Type") in ("wayland", "x11") and p.get("Active") == "yes" \
+                and p.get("LockedHint") != "yes":
+            return True
+    return False
+
+
+def restart_watcher(user):
+    r = subprocess.run(["systemctl", "--user", "-M", user + "@", "restart", "hawkins-awatcher.service"],
+                       capture_output=True, text=True, timeout=30)
+    return r.returncode == 0
+
+
+def uptime():
+    with open("/proc/uptime") as f:
+        return float(f.read().split()[0])
+
+
+def check_credits(conf, state, alerts, now=None, active=session_active, restart=restart_watcher, up=uptime):
+    now = now or time.time()
+    st = state.setdefault("credits", {})
+    pc = conf["pc"]
+    for user in conf.get("users", []):
+        pub = load_json(os.path.join(CREDITS_PUBLIC, user + ".json"), None)
+        if pub is None:
+            continue
+        try:
+            age = now - datetime.datetime.fromisoformat(pub["updated"]).timestamp()
+        except (KeyError, ValueError, TypeError):
+            age = 0
+        if age > ENGINE_STALE and up() > 300:
+            if now - st.get("stale_alert", 0) > 6 * 3600:
+                st["stale_alert"] = now
+                alerts.append({"title": "%s: screen-time engine stopped" % pc, "priority": 4, "tags": "warning",
+                               "body": "No update for %d min. Meters and limits are not counted. "
+                                       "Check: systemctl status hawkins-credits.timer" % (age // 60)})
+            continue                    # a stale file says nothing about the watcher
+        key = "down_" + user
+        if pub.get("awatcher_ok") or not active(user):
+            st.pop(key, None)
+            continue
+        st.setdefault(key, now)
+        if now - st[key] >= WATCHER_GRACE:
+            ok = restart(user)
+            st[key] = now               # give the restart its own grace
+            if now - st.get("watch_alert_" + user, 0) > 3600:
+                st["watch_alert_" + user] = now
+                alerts.append({"title": "%s: activity watcher down for %s" % (pc, user), "priority": 3, "tags": "eyes",
+                               "body": "%s. Until it runs, an open browser counts as FUN." %
+                                       ("Restarted it" if ok else "Restart failed")})
+
+
 def check_policy(conf, alerts):
     live, ref = conf.get("policy"), conf.get("reference")
     if not live or not ref or not os.path.exists(ref):
@@ -261,7 +329,7 @@ def main():
     state = load_json(STATE, {})
     alerts = []
     for check in (lambda: check_policy(conf, alerts), lambda: check_vpn(conf, state, alerts),
-                  lambda: check_games(conf, state, alerts)):
+                  lambda: check_games(conf, state, alerts), lambda: check_credits(conf, state, alerts)):
         try:
             check()
         except Exception as e:  # one broken check must not stop the others

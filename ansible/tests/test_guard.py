@@ -91,6 +91,7 @@ with tempfile.TemporaryDirectory() as d:
     cpath, spath = os.path.join(d, "guard.json"), os.path.join(d, "state", "s.json")
     pathlib.Path(cpath).write_text(json.dumps(conf))
     g.CONF, g.STATE, g.TIMEKPR_LOG, g.NTFY_ENV = cpath, spath, tk, os.path.join(d, "missing.env")
+    g.CREDITS_PUBLIC = os.path.join(d, "no-credits")
     g.main()
     st = json.loads(pathlib.Path(spath).read_text())
     assert len(st["outbox"]) == 1 and st["outbox"][0]["title"] == "kidpc-test: Firefox policy restored", st
@@ -105,4 +106,30 @@ with tempfile.TemporaryDirectory() as d:
     g.main()
     assert len(json.loads(pathlib.Path(spath).read_text())["outbox"]) == len(titles)  # no repeats
 
+# --- fun credits (#94): engine stopped, watcher down ---
+import datetime as _dt
+with tempfile.TemporaryDirectory() as d:
+    g.CREDITS_PUBLIC = d
+    t0 = _dt.datetime(2026, 12, 15, 13, 0, tzinfo=_dt.timezone(_dt.timedelta(hours=-8)))
+    def run(state, alerts, secs, ok=False, fresh=True, active=True, up=9999):
+        upd = t0 + _dt.timedelta(seconds=secs - (10 if fresh else 900))
+        pathlib.Path(d, "leo.json").write_text(json.dumps({"updated": upd.isoformat(), "awatcher_ok": ok}))
+        g.check_credits({"pc": "kidpc-test", "users": ["leo", "guest"]}, state, alerts, t0.timestamp() + secs,
+                        active=lambda u: active, restart=lambda u: restarts.append(u) or True, up=lambda: up)
+    state, alerts, restarts = {}, [], []
+    run(state, alerts, 0); run(state, alerts, 120)
+    assert alerts == [] and restarts == [], "watcher grace"
+    run(state, alerts, 180)
+    assert restarts == ["leo"] and alerts[0]["title"] == "kidpc-test: activity watcher down for leo", alerts
+    run(state, alerts, 400)
+    assert restarts == ["leo", "leo"] and len(alerts) == 1, "restart again, but one alert an hour"
+    run(state, alerts, 420, ok=True); run(state, alerts, 500)
+    assert restarts == ["leo", "leo"], "watcher back: grace starts over"
+    state, alerts, restarts = {}, [], []
+    run(state, alerts, 0, active=False); run(state, alerts, 600, active=False)
+    assert alerts == [] and restarts == [], "no active session: no watcher needed"
+    run(state, alerts, 0, ok=True, fresh=False, up=100)
+    assert alerts == [], "just booted: engine not stale yet"
+    run(state, alerts, 0, ok=True, fresh=False); run(state, alerts, 60, ok=True, fresh=False)
+    assert [a["title"] for a in alerts] == ["kidpc-test: screen-time engine stopped"] and alerts[0]["priority"] == 4, alerts
 print("guard: PASS")
