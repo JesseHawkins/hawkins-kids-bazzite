@@ -300,12 +300,12 @@ def new_ledger(today, kind, reason):
 
 
 def tk_info(user):
-    out = subprocess.run([TIMEKPRA, "--userinfo", user], capture_output=True, text=True, check=True).stdout
+    out = subprocess.run([TIMEKPRA, "--userinfo", user], capture_output=True, text=True, check=True, timeout=20).stdout
     return {k: int(v) for k, v in re.findall(r"^([A-Z_]+):\s*(-?\d+)\s*$", out, re.M)}
 
 
 def tk_set(flag, user, secs):
-    subprocess.run([TIMEKPRA, flag, user, "=", str(int(secs))], capture_output=True, check=True)
+    subprocess.run([TIMEKPRA, flag, user, "=", str(int(secs))], capture_output=True, check=True, timeout=20)
 
 
 def game_ids(uid, masks):
@@ -515,7 +515,7 @@ def run_user(conf, inputs, user, now):
             if abs(cur_time - expect) > SET_SLACK:
                 tk_set("--settimeleft", user, tleft)
                 rec["set_time"] = [cur_time, tleft]
-        except (subprocess.CalledProcessError, OSError) as err:
+        except (subprocess.SubprocessError, OSError) as err:      # includes a timekpra timeout
             rec["tk_err"] = str(err)[:120]
     outbox = []                                    # notices go out only after the ledger is saved
     for key, title, body in notices(rules, led, left, spending, bool(games), grace_started, now):

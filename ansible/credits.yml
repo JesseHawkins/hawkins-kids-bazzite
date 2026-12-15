@@ -141,6 +141,8 @@
           [Service]
           Type=oneshot
           ExecStart={{ credits_bin }}
+          # A hung timekpra or loginctl must not hold the lock past the next run (saves are atomic).
+          TimeoutStartSec=28
         owner: root
         group: root
         mode: "0644"
