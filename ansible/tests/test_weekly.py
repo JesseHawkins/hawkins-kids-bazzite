@@ -29,7 +29,8 @@ def day(date, kid, **kw):
 
 day("2026-12-15", "leo", reason="sick day", fun_left=300)
 day("2026-12-16", "leo")
-day("2026-12-16", "ruby", items={"app:org.stellarium.Stellarium": 600})
+day("2026-12-16", "ruby", items={"app:org.stellarium.Stellarium": 600, "app:plasmashell": 900, "app:x": 30})
+day("2026-12-17", "juno", items={"app:x": 30})
 (tmp / "days" / "steam-names.json").write_text(json.dumps({"42910": "Magicka"}))
 (tmp / "parents.json").write_text(json.dumps({"awards": [{"user": "leo", "seconds": 900, "at": "2026-12-16T10:00"}]}))
 text, props = wk.build(dt.date(2026, 12, 20))
@@ -37,7 +38,8 @@ assert "# Weekly report, Mon Dec 14 to Sun Dec 20" in text, text
 assert "2 days with data. FUN 2:00 (1:00 a day), PC 4:00 (2:00 a day)." in text, text
 assert "FUN ran out on 1 day, PC TIME on 0. Sick: Tue. Awards: 1 (0:15)." in text, text
 assert "Top: YouTube 1:06, Magicka 0:53, Art Studio 0:40" in text, text
-assert "## Juno\nNo data this week." in text, text
+assert "Top: Explore the Night Sky 0:10\n" in text and "1 day with data." in text, text
+assert "## Juno\n1 day with data." in text and "Top: nothing over a minute" in text, text
 line = [l for l in text.splitlines() if l.startswith("Not opened this week: ")][0]
 assert "Art Studio" not in line and line.endswith(", ...).") and line.count(",") == 10, line
 assert len(props) == 3 and all(p["argv"][0] == "sale" and p["argv"][-1].startswith("Half PC TIME: ") for p in props), props

@@ -38,6 +38,7 @@ ENV = LOCAL / "secrets/ntfy-kidpcs-ctl.env"
 CATALOG = ROOT / "catalog/software.yml"
 PCS = {"leo": "kidpc-leo", "ruby": "kidpc-ruby", "juno": "kidpc-juno"}
 # Categories a sale could steer toward (learning and making). Games, tools and media players are left out.
+SHELL = {"app:plasmashell", "app:org.kde.plasmashell", "app:kwin_wayland", "app:?"}   # the desktop itself
 SALE_CATS = ("Art", "Music & Sound", "Animation", "Building & Designing", "Explore & Discover", "Books & Writing")
 
 REMOTE = r"""
@@ -164,16 +165,16 @@ def build(end, today=None):
         sick = [d for d, p in days.items() if "sick" in (p.get("reason") or "")]
         awards = [a for a in parents.get("awards", []) if a.get("user") == kid
                   and start.isoformat() <= (a.get("at") or "")[:10] <= end.isoformat()]
-        out.append("%d days with data. FUN %s (%s a day), PC %s (%s a day)." % (
-            len(days), hm(fun), hm(fun / len(days)), hm(pc), hm(pc / len(days))))
+        out.append("%d day%s with data. FUN %s (%s a day), PC %s (%s a day)." % (
+            len(days), "" if len(days) == 1 else "s", hm(fun), hm(fun / len(days)), hm(pc), hm(pc / len(days))))
         line = "FUN ran out on %d day%s, PC TIME on %d." % (fun_out, "" if fun_out == 1 else "s", pc_out)
         if sick:
             line += " Sick: %s." % ", ".join(d.strftime("%a") for d in sorted(sick))
         if awards:
             line += " Awards: %d (%s)." % (len(awards), hm(sum(a.get("seconds", 0) for a in awards)))
         out.append(line)
-        top = sorted(items.items(), key=lambda kv: -kv[1])[:5]
-        out.append("Top: " + ", ".join("%s %s" % (nice(k, steam, cat), hm(v)) for k, v in top))
+        top = sorted(((k, v) for k, v in items.items() if v >= 60 and k not in SHELL), key=lambda kv: -kv[1])[:5]
+        out.append("Top: " + (", ".join("%s %s" % (nice(k, steam, cat), hm(v)) for k, v in top) or "nothing over a minute"))
         out.append("By day: " + ", ".join("%s %s/%s" % (d.strftime("%a"), hm(p["fun_spent"]), hm(p["pc_spent"]))
                                          for d, p in sorted(days.items())) + " (FUN/PC)")
         out.append("")
