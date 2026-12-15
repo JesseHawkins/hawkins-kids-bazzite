@@ -338,6 +338,12 @@ earlier attempt. Konsole was launched from Leo's start menu on Nov 30 at 5:10 PM
 - Gap found: no winter break in the calendar. Fixed the same day (next section).
 - Decision (Jesse, Dec 15): the kids agree to the plan before anything is enforced on them. Until then `credits_mode` stays observe (no notices, no Timekpr changes for kids). `credits_enforce_users` enforces test accounts only (guest), and `hawkins-screentime` skips those users so the two never set the same game time.
 
+### Dec 15: parent commands from the phone (#96)
+- Topic `kidpcs-ctl` on the NAS ntfy, read by `admin/kidpc-ctl.py` on homelab (user service). It calls `kidpc-credits.py` (award, sick, free, offday, school, clear, status) and replies on `kidpcs`.
+- Not the homelab `cmd` topic: writing to `cmd` can restart containers; Angela gets write on `kidpcs-ctl` only.
+- ntfy users (additive): `ctl-kidpcs` (read `kidpcs-ctl`, write `kidpcs`), `btn-kidpcs` (write `kidpcs-ctl`, for buttons in alerts, used by #95). Angela: read-write `kidpcs-ctl`.
+- Safety: same rules as homelab-cmd. Commands older than 10 minutes are ignored, each message runs once, text never reaches a shell, kid names and minutes are checked. ntfy does not say who sent a message, so awards show no "from".
+
 ### Dec 15: one calendar per school (#97)
 - Jesse: all three kids go to the same school this year; next year the older kids change school. So: one calendar file per school and a `kid: school` map, both in `local/calendars/` (gitignored: the school and its dates would tell the public repo where the kids go). Format and examples: `ansible/calendars.example/`.
 - One parser, `ansible/filter_plugins/school_calendar.py`, used by Timekpr (`timekpr_schedule: "{{ kid | kid_school_schedule }}"`, per PC), the web game DNS timer, the credit push (each PC gets its kid's off days) and the usage snapshot.
