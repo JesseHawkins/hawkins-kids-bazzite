@@ -1,0 +1,7 @@
+[Unit]
+Description=Copy the kids' day files from the PCs; on Sunday evening send the weekly report (#100)
+
+[Service]
+Type=oneshot
+TimeoutStartSec=300
+ExecStart=/usr/bin/python3 %h/ai-root/claude/hawkins-kids-bazzite/hawkins-kids-bazzite/admin/kidpc-weekly.py auto

@@ -360,6 +360,11 @@ earlier attempt. Konsole was launched from Leo's start menu on Nov 30 at 5:10 PM
 - Hidden until the family agrees (Jesse, Dec 15): `credits_kid_ui: false` keeps the desktop launcher off; asks are ignored in observe mode. The start menu entry needs an image change: add it on switch day.
 - Proven on juno (guest enforced, Dec 15): the window showed guest's meters; an ask reached `kidpcs` with +15, +30 and No; the +15 button (same POST as the phone) put 15 min in the bank within one engine run; a kid cannot list the asks folder.
 
+### Dec 15: weekly report (#100)
+- The engine also saves each day per user to `/var/lib/hawkins-credits/days/<date>/<user>.json` (root, 60 days), with every item, not only the top 8. `admin/kidpc-weekly.py collect` copies the kids' days to `local/credits/days/` at 23:55, so a PC that is off on Sunday still counts.
+- Sundays 18:00: the report goes to `kidpcs` (both parents): per kid FUN and PC per day, days a meter ran out, sick days, awards, top items, and learning or making apps nobody opened. It ends with up to 3 proposals (half PC TIME for the least used making categories, next Mon to Sun) and an Apply button for each. A tap sends `apply N`; `kidpc-ctl` runs only that stored proposal, once, within a week. Copy in `local/reports/`.
+- Honest limit: PC TIME rarely runs out (Leo, sick day: 2:31 of 6:00 by 14:00), so PC sales steer little. The report says so when nobody ran out. What earns FUN is for the family meeting.
+
 ### Dec 15: wall display picture and server (#101)
 - `admin/kidpc-wall.py` renders one 1072x1448 gray PNG for the Kindle every 5 minutes (homelab timer). A pinned Caddy container serves it plus `api/display` on port 8091, to the Kindle's address only. Details and setup: `docs/wall-display.md`.
 - Decision: no Terminus server. The TRMNL Kindle client calls only `GET /api/display` (read in its script, Dec 15), so two static files replace a Ruby app, Postgres and an account.

@@ -58,4 +58,21 @@ assert [a["user"] for a in d["awards"]] == ["leo", "juno"], d["awards"]
 assert ctl.execute("no juno").startswith("Done: message for juno")
 d = json.load(open(os.environ["KIDPC_CREDITS_DATA"]))
 assert d["messages"][-1]["user"] == "juno" and "Not this time" in d["messages"][-1]["text"]
+# apply N: only stored weekly-report proposals run, once, within a week
+assert ctl.parse("Apply 2", T) == ["apply", 2]
+assert ctl.execute("apply 1", T).startswith("Not done: no weekly report proposals")
+json.dump({"week_end": "2026-12-20", "items": [{"n": 1, "text": "Half PC TIME for Art apps", "argv": [
+    "sale", "--meter", "pc", "--rate", "0.5", "--match", "app=krita|pinta", "--from", "2026-12-21", "--to", "2026-12-27",
+    "Half PC TIME: Art"]}], "applied": []}, open(ctl.PROPOSALS, "w"))
+assert ctl.execute("apply 2", dt.date(2026, 12, 20)) == "Not done: no proposal 2 this week"
+assert ctl.execute("apply 1", dt.date(2026, 12, 20)) == "Done: Half PC TIME for Art apps"
+assert ctl.execute("apply 1", dt.date(2026, 12, 20)).startswith("Already applied")
+assert "more than a week old" in ctl.execute("apply 1", dt.date(2027, 1, 5))
+d = json.load(open(os.environ["KIDPC_CREDITS_DATA"]))
+assert len(d["sales"]) == 1 and d["sales"][0]["match"] == {"app": "krita|pinta"} and d["sales"][0]["from"] == "2026-12-21", d["sales"]
+try:
+    ctl.parse("apply 1; rm", T)
+    raise AssertionError("apply takes one number")
+except ValueError:
+    pass
 print("ctl tests: PASS")

@@ -193,6 +193,13 @@ with tempfile.TemporaryDirectory() as tmp:
     check(calls == [], "observe mode never touches Timekpr or notifies")
     check(oct(os.stat(os.path.join(tmp, "public", "leo.json")).st_mode & 0o777) == "0o644", "public file readable")
     check(oct(os.stat(os.path.join(tmp, "state", "leo.json")).st_mode & 0o777) == "0o600", "ledger root only")
+    dayf = os.path.join(tmp, "days", t.date().isoformat(), "leo.json")
+    day = json.load(open(dayf))
+    check(day["fun_spent"] == 300 and sum(day["items"].values()) >= 300 and oct(os.stat(dayf).st_mode & 0o777) == "0o600",
+          "day snapshot with every item, root only: %r" % day.get("items"))
+    os.makedirs(os.path.join(tmp, "days", "2026-09-01"))
+    hc.prune_logs(t)
+    check(not os.path.exists(os.path.join(tmp, "days", "2026-09-01")) and os.path.exists(dayf), "old day snapshots pruned")
 
     # observe for the kids, enforce for a test account only (Jesse, Dec 15: kids agree first)
     conf = dict(CONF, mode="observe", users=["leo", "guest"], enforce_users=["guest"])
