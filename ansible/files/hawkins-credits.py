@@ -411,6 +411,16 @@ def notify(user, uid, title, body):
         return False
 
 
+def dns_flush():
+    """Drop the PC's DNS cache (systemd-resolved), so a block homelab just added in AdGuard (#98) takes
+    hold now instead of when a cached answer expires. Never raises."""
+    try:
+        subprocess.run(["resolvectl", "flush-caches"], capture_output=True, timeout=5)
+        return True
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
 def load(path, default):
     try:
         with open(path) as f:
@@ -517,6 +527,11 @@ def run_user(conf, inputs, user, now):
                 rec["set_time"] = [cur_time, tleft]
         except (subprocess.SubprocessError, OSError) as err:      # includes a timekpra timeout
             rec["tk_err"] = str(err)[:120]
+        # No game time left and a browser open: YouTube and web games are about to stop resolving (homelab
+        # updates AdGuard within a minute). Flush the cache every 2 minutes so cached answers do not linger.
+        if play == 0 and browser and t1 - led.get("dns_flush_at", 0) >= 120:
+            led["dns_flush_at"] = t1
+            rec["dns_flush"] = dns_flush()
     outbox = []                                    # notices go out only after the ledger is saved
     for key, title, body in notices(rules, led, left, spending, bool(games), grace_started, now):
         led["sent"].append(key)

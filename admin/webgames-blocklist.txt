@@ -14,6 +14,7 @@
 #   [youtube-restricted] one line: moderate or strict (YouTube Restricted Mode for the kid PCs, all
 #                      hours, by DNS). Empty: off. Moderate hides mature videos; strict also hides
 #                      many learning videos (tested Dec 14: Kurzgesagt, Mark Rober).
+#   [fun-empty]        blocked for a kid whose FUN is used up (enforced kids only): YouTube (#98).
 #   [ask]              not blocked. Jesse decides per site. The report marks them "ask".
 # YouTube is not blocked: Shorts are blocked in Firefox (ansible/firefox-policy.yml, #82). Regular videos stay,
 # in Restricted Mode (#86).
@@ -313,6 +314,16 @@ fdj_united
 [youtube-restricted]
 # Jesse, Dec 14 (#86). Moderate hid the Scorn horror videos Leo watched; learning videos still play.
 moderate
+
+[fun-empty]
+# Blocked for a kid whose FUN is used up, only when the credit engine enforces that kid (#98).
+# The [block] list is added too. YouTube embeds on school sites stop as well until the next day.
+youtube.com
+youtu.be
+youtube-nocookie.com
+youtubei.googleapis.com
+youtube.googleapis.com
+googlevideo.com
 
 [ask]
 # Learning sites that are mostly games. Not blocked until Jesse says so.

@@ -23,12 +23,13 @@ def raises(fn, *args):
 lists = wg.parse_list("# note\n[block]\npoki.com\n# x\nMiniplay.com  # inline\npoki.com\n[always]\nstake.com\n"
                       "[block-services]\ntiktok\n[always-services]\nkik\n[ask]\nabcya.com\n")
 assert lists == {"block": ["poki.com", "miniplay.com"], "always": ["stake.com"], "block-services": ["tiktok"],
-                 "always-services": ["kik"], "youtube-restricted": [], "ask": ["abcya.com"]}, lists
+                 "always-services": ["kik"], "youtube-restricted": [], "fun-empty": [], "ask": ["abcya.com"]}, lists
 assert raises(wg.parse_list, "[blok]\npoki.com\n")          # typo in a section name
 assert raises(wg.parse_list, "poki.com\n[block]\n")         # entry before any section
 real = wg.parse_list((REPO / "admin/webgames-blocklist.txt").read_text())
 assert "miniplay.com" in real["block"] and "stake.com" in real["always"] and "tiktok" in real["block-services"]
-assert "abcya.com" in real["ask"] and "youtube.com" not in sum(real.values(), [])
+assert "abcya.com" in real["ask"] and "youtube.com" not in sum((v for k, v in real.items() if k != "fun-empty"), [])
+assert "youtube.com" in real["fun-empty"], "YouTube is blocked only when FUN is used up"
 for s, items in real.items():
     if s == "youtube-restricted":
         assert items == ["moderate"], items                      # Jesse, Dec 14 (#86)
@@ -106,4 +107,21 @@ for broken in ([wg.BEGIN], [wg.END], [wg.END, wg.BEGIN], [wg.BEGIN, wg.BEGIN, wg
     assert raises(wg.replace_section, base + broken, sec), broken
 assert wg.current_section(base) is None
 
+# FUN used up (#98): important rules for that PC only; observe mode and stale files never block
+emp = wg.build_section(always, window, kids, [], yt, kids[2:], ["||youtube.com^"])
+imp = [r for r in emp if "$important" in r]
+assert imp and all(r.endswith("client=" + kids[2][1]) for r in imp), imp
+assert "||youtube.com^$important,client=" + kids[2][1] in emp and any(r.startswith("||poki.com^$important") for r in imp), imp
+assert "FUN used up: %s %s" % kids[2] in emp[6], emp[6]
+assert all(kids[2][1] not in r for r in emp if "dnsrewrite" in r) and any("dnsrewrite" in r for r in emp), "empty PC leaves the rewrite"
+assert not [r for r in wg.build_section(always, window, kids, [], yt) if "$important" in r]
+import datetime as _dt, json as _json
+day = _dt.date(2026, 12, 17)
+pub = lambda **k: (lambda host, kid: _json.dumps(dict({"mode": "enforce", "date": "2026-12-17", "free": False, "fun_left": 0}, **k)))
+assert wg.fun_empty("juno", "h", day, pub()) is True
+assert wg.fun_empty("juno", "h", day, pub(mode="observe")) is False, "observe: no block"
+assert wg.fun_empty("juno", "h", day, pub(fun_left=60)) is False
+assert wg.fun_empty("juno", "h", day, pub(free=True)) is False, "free day"
+assert wg.fun_empty("juno", "h", day, pub(date="2026-12-16")) is False, "stale file"
+assert wg.fun_empty("juno", "h", day, lambda h, k: "") is False, "PC off"
 print("webgames dns: PASS")
