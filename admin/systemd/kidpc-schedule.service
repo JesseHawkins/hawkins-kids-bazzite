@@ -1,5 +1,5 @@
 [Unit]
-Description=Apply the kid PC screen-time schedule (reads ansible/school-calendar.txt)
+Description=Apply the kid PC screen-time schedule (reads local/calendars/)
 
 [Service]
 Type=oneshot

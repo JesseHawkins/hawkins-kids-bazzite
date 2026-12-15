@@ -68,7 +68,7 @@ Publisher: write-only user `pub-kidpcs`; token in `local/secrets/ntfy-kidpcs.env
 | Mode: observe (count only) or enforce | `credits_mode` in `ansible/group_vars/kidpcs.yml`, then `ansible-playbook credits.yml` |
 
 Every change is pushed to the PCs at once; the `kidpc-credits.timer` pushes every 5 minutes so a PC
-that was off catches up. Breaks and holidays come from `ansible/school-calendar.txt`. On each PC the
+that was off catches up. Breaks and holidays come from each kid's school calendar (`local/calendars/`). On each PC the
 engine logs every 30 s to `/var/lib/hawkins-credits/log/<date>.jsonl` (root, 14 days).
 
 ## 2. Tune the web block list (games, doom scrolling, gambling)
@@ -117,8 +117,13 @@ Regular videos play. Kids cannot add Firefox extensions. Apply after a change:
    Print `docs/house-schedule.pdf` (B&W, letter landscape, one page).
 5. Commit the yml, html and pdf in one PR.
 
-School breaks and holidays: add `out of school: 2026-12-19 to 2027-01-03` lines to
-`ansible/school-calendar.txt`. A timer on homelab applies the calendar daily at 00:10, and the
+School breaks and holidays (#97): one calendar file per school in `local/calendars/<school>.txt`
+(lines like `out of school: 2026-12-19 to 2027-01-03   # winter break`), and `local/calendars/kids.txt`
+says which school each kid goes to (`leo: elementary`). The folder is gitignored; the format is in
+`ansible/calendars.example/`. A kid changes school: edit one line in `kids.txt`. A new school year:
+add its lines to the school's file. A snow day: `python3 admin/kidpc-credits.py day all today offday snow day`.
+Check: `python3 -I ansible/tests/test_school_calendar.py` parses the real files, and
+`python3 admin/kidpc-credits.py status` shows each kid's school and next day off. A timer on homelab applies the calendar daily at 00:10, and the
 web game DNS timer follows the same windows (`bash admin/kidpc-schedule-timer.sh install|remove`
 installs both). Force a set by hand:
 `ansible-playbook timekpr.yml -e timekpr_schedule=out_of_school`.

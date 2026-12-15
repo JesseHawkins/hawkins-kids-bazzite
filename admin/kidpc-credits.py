@@ -3,9 +3,9 @@
 
 The engine on each PC (ansible/files/hawkins-credits.py) reads /var/lib/hawkins-credits/inputs.json.
 This script builds that file from:
-  ansible/school-calendar.txt   school breaks and holidays (out of school), same file as the Timekpr schedule
+  local/calendars/              each kid's school calendar: breaks and holidays, same as the Timekpr schedule (#97)
   local/credits/parents.json    what Jesse and Angela set: awards, sick and free days, sales (gitignored)
-and copies it to every PC over ssh. The timer runs `push` every 5 minutes, so a PC that was off
+and copies it to every PC over ssh (each PC gets its kid's school days). The timer runs `push` every 5 minutes, so a PC that was off
 catches up. Every change command pushes at once.
 
 Usage:
@@ -29,9 +29,8 @@ import uuid
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "ansible/filter_plugins"))
-from school_calendar import school_ranges  # noqa: E402
+import school_calendar  # noqa: E402
 
-CAL = ROOT / "ansible/school-calendar.txt"
 DATA = pathlib.Path(os.environ.get("KIDPC_CREDITS_DATA", ROOT / "local/credits/parents.json"))
 PCS = {"leo": "kidpc-leo", "ruby": "kidpc-ruby", "juno": "kidpc-juno"}
 EXTRA = ["guest"]
@@ -54,28 +53,13 @@ def save(d):
     os.replace(tmp, DATA)
 
 
-def offdays(text, first, last):
-    """{iso: note} for every out-of-school date between first and last (from school-calendar.txt)."""
-    notes = {}
-    for line in text.splitlines():
-        body, _, note = line.partition("#")
-        if body.strip():
-            try:
-                (a, b), = school_ranges(body)
-            except ValueError:
-                continue
-            d = max(a, first)
-            while d <= min(b, last):
-                notes[d.isoformat()] = note.strip() or "no school"
-                d += dt.timedelta(days=1)
-    return notes
-
-
-def build_inputs(d, today):
+def build_inputs(d, today, kid):
+    """inputs.json for the PC of kid: its school's off days, and the parents' data for every kid."""
     keep_from = (today - dt.timedelta(days=7)).isoformat()
     return {
         "generated": dt.datetime.now().astimezone().isoformat(timespec="seconds"),
-        "offdays": offdays(CAL.read_text(), today - dt.timedelta(days=1), today + dt.timedelta(days=60)),
+        "offdays": school_calendar.off_days(school_calendar.kid_calendar(kid)[1],
+                                            today - dt.timedelta(days=1), today + dt.timedelta(days=60)),
         "user_days": {u: {k: v for k, v in days.items() if k >= keep_from} for u, days in d.get("user_days", {}).items()},
         "days": {k: v for k, v in d.get("days", {}).items() if k >= keep_from},
         "awards": d.get("awards", []),
@@ -90,9 +74,10 @@ def ssh(host, cmd, data=None, timeout=20):
 
 
 def push(d=None, quiet=False):
-    payload = json.dumps(build_inputs(d or load(), dt.date.today()), indent=1, sort_keys=True)
+    d = d or load()
     bad = 0
     for kid, host in PCS.items():
+        payload = json.dumps(build_inputs(d, dt.date.today(), kid), indent=1, sort_keys=True)
         try:
             r = ssh(host, "sudo -n install -D -m 0600 -o root -g root /dev/stdin %s" % REMOTE, payload)
             ok = r.returncode == 0
@@ -102,6 +87,15 @@ def push(d=None, quiet=False):
         if not quiet or not ok:
             print("%s: %s" % (host, "pushed" if ok else "not reachable, the next push catches up"))
     return 0
+
+
+def next_off(kid, today):
+    """'school: NAME, next day off DATE (note)' for the status table."""
+    school, text = school_calendar.kid_calendar(kid)
+    days = school_calendar.off_days(text, today, today + dt.timedelta(days=366))
+    nxt = min(days) if days else None
+    return "school: %s; next day off: %s" % (school or "none set (every weekday is a school day)",
+                                            "%s (%s)" % (nxt, days[nxt]) if nxt else "none in the calendar")
 
 
 def status():
@@ -126,6 +120,8 @@ def status():
             print("%-6s   reason: %s; spent FUN %s, PC %s; top: %s" % (
                 "", p.get("reason"), mm(p["fun_spent"]), mm(p["pc_spent"]),
                 ", ".join("%s %s" % (k, mm(v)) for k, v in p.get("top", [])[:4]) or "-"))
+            if user == kid:
+                print("%-6s   %s" % ("", next_off(kid, dt.date.today())))
     return 0
 
 

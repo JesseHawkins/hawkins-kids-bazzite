@@ -18,7 +18,7 @@ The rest of the custom rules is never changed. The section is rewritten only whe
 window edges, or after the list changes). adguardhome-sync (NAS) copies origin to replica only every
 10 minutes, so this script writes the replica too; the sync then finds the same section.
 
-Game windows: ansible/group_vars/kidpcs.yml and ansible/school-calendar.txt, the same source the
+Game windows: ansible/group_vars/kidpcs.yml and each kid's school calendar (local/calendars/), the same source the
 PCs get from timekpr.yml. Kid PCs: ansible/inventory.ini. Credentials: the homelab env file (never printed).
 
 Usage:
@@ -243,7 +243,6 @@ def main():
     now = datetime.datetime.fromisoformat(a.at) if a.at else datetime.datetime.now()
 
     group_vars = yaml.safe_load((ANSIBLE / "group_vars/kidpcs.yml").read_text())
-    calendar = (ANSIBLE / "school-calendar.txt").read_text()
     lists = parse_list(LIST_FILE.read_text())
     if not lists["block"] or not lists["always"]:
         sys.exit("no [block] or [always] domains in %s" % LIST_FILE)
@@ -251,7 +250,7 @@ def main():
     kids, blocked, report = [], [], []
     for host, kid in kid_pcs((ANSIBLE / "inventory.ini").read_text()):
         ip = socket.gethostbyname(host)  # fails loudly: never drop a kid from the rules by accident
-        win = game_window(kid, now, group_vars, calendar)
+        win = game_window(kid, now, group_vars, school.kid_calendar(kid)[1])
         out = outside_window(win, now)
         kids.append((kid, ip))
         report.append((kid, ip, win, out))
