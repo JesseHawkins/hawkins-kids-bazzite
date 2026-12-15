@@ -10,6 +10,7 @@ Type a command in the ntfy app (topic kidpcs-ctl), or tap a button on a kidpcs a
   offday KID|all [DAY]              no-school rules (snow day)
   school KID|all [DAY]              school rules even if the calendar says otherwise
   clear KID|all [DAY]               remove a day set above
+  no KID [text]                     answer a kid's ask with no (the kid gets a notice)
 Words are not case sensitive. "+30 leo" works as "award leo 30".
 
 Safety: a command older than 10 minutes is ignored; each message runs once (last id in
@@ -78,6 +79,11 @@ def parse(text, today=None):
         if len(words) < 3 or not words[2].isdigit():
             raise ValueError("award KID MINUTES [note]")
         return ["award", words[1].lower(), words[2]] + words[3:]
+    if head == "no":
+        if len(words) < 2:
+            raise ValueError("no KID [text]")
+        text = " ".join(words[2:]) or "Not this time. You can ask again another day."
+        return ["message", words[1].lower(), text]
     if head in DAY_KINDS:
         if len(words) not in (2, 3):
             raise ValueError("%s KID [today|tomorrow|YYYY-MM-DD]" % head)

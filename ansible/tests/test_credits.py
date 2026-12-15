@@ -272,4 +272,45 @@ with tempfile.TemporaryDirectory() as tmp:
     flushes.clear()
     hc.run_user(dict(CONF, mode="observe"), {}, "leo", at(9, 10))
     check(flushes == [], "observe mode never flushes")
+# --- #95: asks for more FUN and messages from the parents ---
+with tempfile.TemporaryDirectory() as tmp:
+    hc.VAR = tmp
+    me = os.getuid()
+    hc.pwd.getpwnam = lambda u: type("P", (), {"pw_uid": me})()
+    notes, posts = [], []
+    hc.notify = lambda u, uid, t, b: notes.append(t)
+    hc.post_ask = lambda user, text, summary: posts.append((user, text, summary))
+    sysfake.update(games=[], aw=True, focus_app=(FF, YT), session=(True, True))
+    asks = os.path.join(tmp, "asks")
+    os.makedirs(asks)
+    def ask(name, text):
+        pathlib.Path(asks, name).write_text(text)
+    conf = dict(CONF, mode="enforce")
+    ask("leo.1", "Finish my   castle\nplease")
+    hc.run_user(conf, {}, "leo", at(17, 0))
+    check(posts and posts[0][:2] == ("leo", "Finish my castle please") and "FUN left" in posts[0][2], "ask posted: %r" % posts)
+    check("Sent to Mom and Dad" in notes and not os.listdir(asks), "kid told, file removed")
+    pub = json.load(open(os.path.join(tmp, "public", "leo.json")))
+    check(pub["asks_left"] == 1, "asks_left %r" % pub["asks_left"])
+    def boom(*a):
+        raise OSError("ntfy down")
+    hc.post_ask = boom
+    ask("leo.2", "again")
+    hc.run_user(conf, {}, "leo", at(17, 1))
+    check(os.listdir(asks) == ["leo.2"], "failed send keeps the ask for the next run")
+    hc.post_ask = lambda user, text, summary: posts.append((user, text, summary))
+    hc.run_user(conf, {}, "leo", at(17, 2))
+    ask("leo.3", "third")
+    hc.run_user(conf, {}, "leo", at(17, 3))
+    check(len(posts) == 2 and "You asked 2 times today" in notes and not os.listdir(asks), "2 a day: %r" % notes)
+    inp = {"messages": [{"id": "m1", "user": "leo", "text": "Not this time."}, {"id": "m2", "user": "ruby", "text": "x"}]}
+    notes.clear()
+    hc.run_user(conf, inp, "leo", at(17, 4))
+    hc.run_user(conf, inp, "leo", at(17, 5))
+    check(notes.count("From Mom and Dad") == 1, "message shown once, only to its kid: %r" % notes)
+    # observe mode: asks wait, nothing is sent
+    ask("leo.4", "observe")
+    posts.clear()
+    hc.run_user(dict(CONF, mode="observe"), {}, "leo", at(17, 6))
+    check(posts == [] and os.listdir(asks) == ["leo.4"], "observe mode sends no asks")
 print("credits tests: PASS")

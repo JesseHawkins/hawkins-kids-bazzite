@@ -354,6 +354,11 @@ earlier attempt. Konsole was launched from Leo's start menu on Nov 30 at 5:10 PM
 - Proven on juno (`--empty juno`, timer paused): 4 s after the write, www.youtube.com, youtube.com and googlevideo.com answered 0.0.0.0; Classroom resolved; Ruby kept Restricted Mode. Per PC, not per user: a guest on a kid's PC follows the kid.
 - Guest QA, same day: FUN 200 s and a stand-in game gave notices at 5 and 1 min, "save now" at 0, and the game closed 2 min later (Timekpr), FUN and Timekpr game time 1:1.
 
+### Dec 15: the kid's side, "My Screen Time" and asks (#95)
+- `hawkins-mytime` (kid, kdialog): day kind, FUN left and hours, PC TIME, bank, sales, what the time went to; "Ask for more FUN" (2 a day). Kid wording, app names from desktop files and Steam manifests.
+- An ask is a file in `/var/lib/hawkins-credits/asks` (1733: create only). The engine checks the owner, the daily limit and enforce mode, then posts to `kidpcs` with +15, +30 and No buttons (they write `kidpcs-ctl` with the `btn-kidpcs` token in `/etc/hawkins/ntfy-buttons.env`, root only). A failed send keeps the ask for the next run. "No" sends the kid a notice through the new `message` command.
+- Hidden until the family agrees (Jesse, Dec 15): `credits_kid_ui: false` keeps the desktop launcher off; asks are ignored in observe mode. The start menu entry needs an image change: add it on switch day.
+
 ### Dec 15: parent commands from the phone (#96)
 - Topic `kidpcs-ctl` on the NAS ntfy, read by `admin/kidpc-ctl.py` on homelab (user service). It calls `kidpc-credits.py` (award, sick, free, offday, school, clear, status) and replies on `kidpcs`.
 - Not the homelab `cmd` topic: writing to `cmd` can restart containers; Angela gets write on `kidpcs-ctl` only.

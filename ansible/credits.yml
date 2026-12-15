@@ -10,6 +10,7 @@
     credits_bin: /usr/local/libexec/hawkins-credits
     credits_conf: /etc/hawkins/credits.json
     credits_users: "{{ [kid] + timekpr_extra_users }}"
+    credits_ctl_env: "{{ playbook_dir }}/../local/secrets/ntfy-kidpcs-ctl.env"
     awatcher_run: /usr/local/libexec/hawkins/awatcher-run
   tasks:
     - name: awatcher binary on homelab has the pinned checksum
@@ -113,6 +114,67 @@
         owner: root
         group: root
         mode: "0755"
+
+    - name: Asks folder (#95), users create files there but cannot list or read them (like /var/spool/at)
+      ansible.builtin.file:
+        path: /var/lib/hawkins-credits/asks
+        state: directory
+        owner: root
+        group: root
+        mode: "1733"
+
+    - name: Answer-button token for asks (root only, write kidpcs-ctl)
+      ansible.builtin.copy:
+        dest: /etc/hawkins/ntfy-buttons.env
+        content: |
+          NTFY_CTL_TOPIC={{ lookup('ansible.builtin.ini', 'NTFY_CTL_TOPIC', type='properties', file=credits_ctl_env) }}
+          NTFY_BUTTON_TOKEN={{ lookup('ansible.builtin.ini', 'NTFY_BUTTON_TOKEN', type='properties', file=credits_ctl_env) }}
+        owner: root
+        group: root
+        mode: "0600"
+      no_log: true
+
+    - name: My Screen Time, the kid's window (#95)
+      ansible.builtin.copy:
+        src: hawkins-mytime.py
+        dest: /usr/local/bin/hawkins-mytime
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Desktop folder of each tracked user (kid UI on only)
+      ansible.builtin.file:
+        path: "/var/home/{{ item }}/Desktop"
+        state: directory
+        owner: "{{ item }}"
+        group: "{{ item }}"
+        mode: "0755"
+      loop: "{{ credits_users }}"
+      when: credits_kid_ui | bool
+
+    - name: My Screen Time launcher on the desktop (only after the family agrees, credits_kid_ui)
+      ansible.builtin.copy:
+        dest: "/var/home/{{ item }}/Desktop/my-screen-time.desktop"
+        content: |
+          [Desktop Entry]
+          Type=Application
+          Name=My Screen Time
+          Comment=FUN and PC TIME left, and ask for more
+          Exec=/usr/local/bin/hawkins-mytime
+          Icon=clock
+          Terminal=false
+        owner: "{{ item }}"
+        group: "{{ item }}"
+        mode: "0755"
+      loop: "{{ credits_users }}"
+      when: credits_kid_ui | bool
+
+    - name: No launcher before the family agrees
+      ansible.builtin.file:
+        path: "/var/home/{{ item }}/Desktop/my-screen-time.desktop"
+        state: absent
+      loop: "{{ credits_users }}"
+      when: not (credits_kid_ui | bool)
 
     - name: Credit rules
       ansible.builtin.copy:
