@@ -5,10 +5,11 @@
 #   kidpc-infractions: every 2 minutes, posts blocked-site attempts to ntfy topic kidpcs (#86).
 #   kidpc-usage-snapshot: 20:10 and 23:50, saves each kid's day to local/usage/ (#89).
 #   kidpc-credits: every 5 minutes, pushes awards, days and sales to the PCs (#93).
+#   kidpc-wall: every 5 minutes, renders the wall display picture into local/wall/ (#101).
 #   kidpc-ctl (service, no timer): parent commands from the phone, ntfy topic kidpcs-ctl (#96).
 set -euo pipefail
 D="$HOME/.config/systemd/user"; S="$(cd "$(dirname "$0")" && pwd)/systemd"
-UNITS=(kidpc-schedule kidpc-webgames kidpc-infractions kidpc-usage-snapshot kidpc-credits)
+UNITS=(kidpc-schedule kidpc-webgames kidpc-infractions kidpc-usage-snapshot kidpc-credits kidpc-wall)
 SERVICES=(kidpc-ctl)
 case "${1:-}" in
   install) mkdir -p "$D"
