@@ -321,3 +321,10 @@ earlier attempt. Konsole was launched from Leo's start menu on Nov 30 at 5:10 PM
 - Found with it: Leo played Happy Wheels (totaljerkface.com, 24 min) and Ragdoll Playground (6 min) at 14:44 to 15:15, outside the game window, 9 minutes after taming.io was blocked. Both added to `[block]`. His System Settings visits (Dec 12, Dec 14) were the Sound page only.
 - Lesson: admin `dig` tests from a kid PC land in the kid's DNS log and alerts. Record them in `local/usage/test-windows.txt`; prefer AdGuard's `check_host` API.
 
+### Dec 14: kid PCs use AdGuard DNS only (#90)
+- Found: a kid could save a personal network profile with any DNS server (polkit `settings.modify.own` = yes), and outside DNS and DNS over HTTPS by IP answered. No sign a kid used it.
+- Fix at the gateway, not on the PCs: a kid cannot change it. `admin/unifi-kid-dns.py apply` makes USG LAN_IN rules 2010 (drop 53/853 from the kid PCs to routed addresses) and 2011 (drop all to 16 public DoH resolver IPs), with firewall groups named `hawkins ...`.
+- The gateway is a USG-Pro-4. UniFi traffic rules (v2 API) were accepted by the controller but had no effect on it (tested 2 minutes). Consequence: the homelab-cmd "Kids - pause internet" traffic rule likely does nothing either. Not tested (it would cut the kids' internet).
+- Proven on all three PCs: `dig @1.1.1.1`, `@8.8.8.8`, `@9.9.9.10` (UDP and TCP) time out; `https://1.1.1.1/dns-query` fails; AdGuard answers; Wikipedia, Steam, YouTube, Teams, Minecraft login load. Homelab not affected.
+- Also Dec 14: awatcher 0.4.0 (built from source at tag v0.4.0, c32ca62, in a pinned Fedora 45 container; the releases have no attestations) reports the focused app and window title on Plasma 6.8 Wayland through its KWin script, plus idle. Basis for the credit system (`docs/credits-design.md`, M9).
+
