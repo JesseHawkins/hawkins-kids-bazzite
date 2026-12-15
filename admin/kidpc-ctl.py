@@ -11,6 +11,7 @@ Type a command in the ntfy app (topic kidpcs-ctl), or tap a button on a kidpcs a
   school KID|all [DAY]              school rules even if the calendar says otherwise
   clear KID|all [DAY]               remove a day set above
   no KID [text]                     answer a kid's ask with no (the kid gets a notice)
+  apply N                           start sale N from the latest weekly report (its Apply buttons send this)
 Words are not case sensitive. "+30 leo" works as "award leo 30".
 
 Safety: a command older than 10 minutes is ignored; each message runs once (last id in
@@ -84,6 +85,10 @@ def parse(text, today=None):
             raise ValueError("no KID [text]")
         text = " ".join(words[2:]) or "Not this time. You can ask again another day."
         return ["message", words[1].lower(), text]
+    if head == "apply":
+        if len(words) != 2 or not words[1].isdigit():
+            raise ValueError("apply N (a sale from the weekly report)")
+        return ["apply", int(words[1])]
     if head in DAY_KINDS:
         if len(words) not in (2, 3):
             raise ValueError("%s KID [today|tomorrow|YYYY-MM-DD]" % head)
@@ -107,6 +112,38 @@ def phone_status():
     return "\n".join(lines)
 
 
+PROPOSALS = pathlib.Path(os.environ.get("KIDPC_PROPOSALS", kc.DATA.parent / "proposals.json"))
+
+
+def apply_proposal(n, today=None):
+    """Run stored weekly-report proposal n once. Only stored argv runs; the phone sends just the number."""
+    today = today or dt.date.today()
+    try:
+        prop = json.loads(PROPOSALS.read_text())
+    except (OSError, ValueError):
+        return "Not done: no weekly report proposals yet"
+    if (today - dt.date.fromisoformat(prop["week_end"])).days > 7:
+        return "Not done: those proposals are more than a week old"
+    item = next((i for i in prop.get("items", []) if i["n"] == n), None)
+    if not item:
+        return "Not done: no proposal %d this week" % n
+    if n in prop.get("applied", []):
+        return "Already applied: %s" % item["text"]
+    out = io.StringIO()
+    try:
+        with contextlib.redirect_stdout(out):
+            kc.main(item["argv"])
+    except SystemExit as err:
+        if err.code not in (0, None):
+            return "Not done: %s" % err.code
+    prop.setdefault("applied", []).append(n)
+    tmp = PROPOSALS.with_suffix(".tmp")
+    tmp.write_text(json.dumps(prop, indent=1) + "\n")
+    os.chmod(tmp, 0o600)
+    os.replace(tmp, PROPOSALS)
+    return "Done: %s" % item["text"]
+
+
 def execute(text, today=None):
     """Run one command. Returns the reply text. Never raises for bad input."""
     try:
@@ -117,6 +154,8 @@ def execute(text, today=None):
         return __doc__.split("\n\n")[1].strip()
     if argv == ["status"]:
         return phone_status()
+    if argv[0] == "apply":
+        return apply_proposal(argv[1], today)
     out = io.StringIO()
     try:
         with contextlib.redirect_stdout(out):

@@ -6,10 +6,11 @@
 #   kidpc-usage-snapshot: 20:10 and 23:50, saves each kid's day to local/usage/ (#89).
 #   kidpc-credits: every 5 minutes, pushes awards, days and sales to the PCs (#93).
 #   kidpc-wall: every 5 minutes, renders the wall display picture into local/wall/ (#101).
+#   kidpc-weekly: 23:55 copies the day files from the PCs; Sundays 18:00 sends the weekly report (#100).
 #   kidpc-ctl (service, no timer): parent commands from the phone, ntfy topic kidpcs-ctl (#96).
 set -euo pipefail
 D="$HOME/.config/systemd/user"; S="$(cd "$(dirname "$0")" && pwd)/systemd"
-UNITS=(kidpc-schedule kidpc-webgames kidpc-infractions kidpc-usage-snapshot kidpc-credits kidpc-wall)
+UNITS=(kidpc-schedule kidpc-webgames kidpc-infractions kidpc-usage-snapshot kidpc-credits kidpc-wall kidpc-weekly)
 SERVICES=(kidpc-ctl)
 case "${1:-}" in
   install) mkdir -p "$D"

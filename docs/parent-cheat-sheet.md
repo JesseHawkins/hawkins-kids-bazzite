@@ -18,6 +18,7 @@ Type a command in **kidpcs-ctl**. The reply comes on **kidpcs** in a few seconds
 | `school juno tomorrow` | school rules even if the calendar says no school |
 | `clear leo` | undo a day you set |
 | `no leo` | answer an ask with no (the kid gets a kind notice) |
+| `apply 2` | start sale 2 from Sunday's weekly report (the report's Apply buttons send this) |
 
 Days take `today` (default), `tomorrow` or a date like `2027-01-05`.
 
@@ -26,6 +27,11 @@ Days take `today` (default), `tomorrow` or a date like `2027-01-05`.
 You get "Leo asks for more FUN" with the reason, FUN left and bank, and three buttons:
 **+15 min**, **+30 min**, **No**. One tap. The other parent sees the answer on kidpcs.
 Kids can ask 2 times a day. Awards go to the bank: never past the daily most (2 h school day, 4 h other days).
+
+## Sunday weekly report
+
+Sundays at 6 PM on kidpcs: each kid's week, and up to 3 sales to try. Tap Apply on the ones you want.
+The full text is also on homelab in `local/reports/`.
 
 ## Alerts on kidpcs, and what to do
 

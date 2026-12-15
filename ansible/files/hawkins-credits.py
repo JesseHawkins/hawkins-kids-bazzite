@@ -19,6 +19,7 @@ Files:
   /var/lib/hawkins-credits/state/         ledgers (root only)
   /var/lib/hawkins-credits/public/<user>.json  meters, readable by all
   /var/lib/hawkins-credits/log/<date>.jsonl    one line per run and per event (14 days kept)
+  /var/lib/hawkins-credits/days/<date>/<user>.json  the day's meters and every item (60 days kept, #100)
 """
 import datetime as dt
 import fcntl
@@ -27,6 +28,7 @@ import json
 import os
 import pwd
 import re
+import shutil
 import stat
 import subprocess
 import sys
@@ -39,6 +41,7 @@ TIMEKPRA = os.environ.get("TIMEKPRA", "/usr/bin/timekpra")
 MAX_STEP = 90        # seconds: a longer gap (off, suspended, missed runs) counts as this much at most
 SET_SLACK = 45       # seconds: do not touch Timekpr for smaller differences
 LOG_DAYS = 14
+DAYS_KEEP = 60                                            # days/<date>/<user>.json, for the weekly report
 ASK_MAX = 2          # asks for more FUN a kid can send a day (#95)
 NTFY_ENV = "/etc/hawkins/ntfy.env"                # pub-kidpcs: write kidpcs (guard.yml)
 BUTTON_ENV = "/etc/hawkins/ntfy-buttons.env"      # btn-kidpcs: write kidpcs-ctl, for the answer buttons
@@ -502,6 +505,10 @@ def prune_logs(now):
     for p in glob.glob(os.path.join(VAR, "log", "*.jsonl")):
         if os.path.basename(p)[:10] < cut:
             os.remove(p)
+    cut = (now.date() - dt.timedelta(days=DAYS_KEEP)).isoformat()
+    for p in glob.glob(os.path.join(VAR, "days", "*")):
+        if os.path.basename(p)[:10] < cut:
+            shutil.rmtree(p, ignore_errors=True)
 
 
 def run_user(conf, inputs, user, now):
@@ -630,7 +637,7 @@ def run_user(conf, inputs, user, now):
     save(led_path, led)
     save(bank_path, bank)
     w = rules["fun_window"]
-    save(os.path.join(VAR, "public", user + ".json"), {
+    public = {
         "user": user, "date": today, "updated": now.isoformat(timespec="seconds"), "mode": mode,
         "day": kind, "reason": reason, "free": rules["free"],
         "fun_left": round(left), "fun_spent": round(led["fun_spent"]), "fun_base": rules["fun_base"],
@@ -643,7 +650,11 @@ def run_user(conf, inputs, user, now):
         "sales": [{"note": s.get("note", ""), "rate": s.get("rate"), "meter": s.get("meter", "fun")}
                   for s in inputs.get("sales") or [] if s.get("from", "") <= today <= (s.get("to") or "9999")
                   and ("*" in (s.get("users") or ["*"]) or user in s.get("users", []))],
-    }, 0o644)
+    }
+    save(os.path.join(VAR, "public", user + ".json"), public, 0o644)
+    # The day so far with every item, for the weekly report (#100). Root only; homelab copies it nightly.
+    save(os.path.join(VAR, "days", today, user + ".json"),
+         dict(public, items={k: round(v) for k, v in led["items"].items()}))
     if enforce and has_session:
         for title, body in outbox:
             try:

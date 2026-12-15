@@ -1,0 +1,10 @@
+[Unit]
+Description=Day files nightly, weekly report Sundays at 18:00
+
+[Timer]
+OnCalendar=*-*-* 23:55:00
+OnCalendar=Sun *-*-* 18:00:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target
