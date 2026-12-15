@@ -435,7 +435,8 @@ def prune_logs(now):
 def run_user(conf, inputs, user, now):
     uid = pwd.getpwnam(user).pw_uid
     today = now.date().isoformat()
-    enforce = conf.get("mode") == "enforce"
+    enforce = conf.get("mode") == "enforce" or user in conf.get("enforce_users", [])
+    mode = "enforce" if enforce else "observe"
     led_path = os.path.join(VAR, "state", user + ".json")
     bank_path = os.path.join(VAR, "state", user + ".bank.json")
     led = load(led_path, None)
@@ -484,7 +485,7 @@ def run_user(conf, inputs, user, now):
     spending = cost["fun"] > 0
     rec = {"user": user, "step": round(step, 1), "kind": kind, "games": games, "aw": aw_ok, "active": active,
            "fun": round(cost["fun"], 1), "pc": round(cost["pc"], 1), "fun_left": round(left), "play": play,
-           "time": tleft, "mode": conf.get("mode", "observe")}
+           "time": tleft, "mode": mode}
     if note:
         rec["aw_err"] = note
     if focus:
@@ -522,7 +523,7 @@ def run_user(conf, inputs, user, now):
     save(bank_path, bank)
     w = rules["fun_window"]
     save(os.path.join(VAR, "public", user + ".json"), {
-        "user": user, "date": today, "updated": now.isoformat(timespec="seconds"), "mode": conf.get("mode", "observe"),
+        "user": user, "date": today, "updated": now.isoformat(timespec="seconds"), "mode": mode,
         "day": kind, "reason": reason, "free": rules["free"],
         "fun_left": round(left), "fun_spent": round(led["fun_spent"]), "fun_base": rules["fun_base"],
         "fun_max": rules["fun_max"], "pc_left": round(max(0, rules["pc_cap"] - led["pc_spent"])),

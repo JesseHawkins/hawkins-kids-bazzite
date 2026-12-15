@@ -336,6 +336,7 @@ earlier attempt. Konsole was launched from Leo's start menu on Nov 30 at 5:10 PM
 - Not proven yet: counts against a real kid day (observe mode from Dec 15, compare with Timekpr and the usage snapshot); awatcher autostart at the next kid login.
 - Known gaps: YouTube in the Steam overlay browser is not seen (it only runs with a game, which costs FUN anyway); web games are matched by tab title (aw-watcher-web would give URLs).
 - Gap found: no winter break in the calendar. Fixed the same day (next section).
+- Decision (Jesse, Dec 15): the kids agree to the plan before anything is enforced on them. Until then `credits_mode` stays observe (no notices, no Timekpr changes for kids). `credits_enforce_users` enforces test accounts only (guest), and `hawkins-screentime` skips those users so the two never set the same game time.
 
 ### Dec 15: one calendar per school (#97)
 - Jesse: all three kids go to the same school this year; next year the older kids change school. So: one calendar file per school and a `kid: school` map, both in `local/calendars/` (gitignored: the school and its dates would tell the public repo where the kids go). Format and examples: `ansible/calendars.example/`.

@@ -193,6 +193,18 @@ with tempfile.TemporaryDirectory() as tmp:
     check(oct(os.stat(os.path.join(tmp, "public", "leo.json")).st_mode & 0o777) == "0o644", "public file readable")
     check(oct(os.stat(os.path.join(tmp, "state", "leo.json")).st_mode & 0o777) == "0o600", "ledger root only")
 
+    # observe for the kids, enforce for a test account only (Jesse, Dec 15: kids agree first)
+    conf = dict(CONF, mode="observe", users=["leo", "guest"], enforce_users=["guest"])
+    hc.run_user(conf, {}, "leo", t + dt.timedelta(seconds=310))
+    check(calls == [], "kid not on enforce_users: Timekpr untouched: %r" % calls)
+    hc.run_user(conf, {}, "guest", t)
+    hc.run_user(conf, {}, "guest", t + dt.timedelta(seconds=30))
+    gpub = json.load(open(os.path.join(tmp, "public", "guest.json")))
+    check(gpub["mode"] == "enforce" and any(c[1] == "guest" for c in calls if c[0].startswith("--set")),
+          "guest enforced: %r %r" % (gpub["mode"], calls))
+    check(not any(c[1] == "leo" for c in calls if c[0].startswith("--set")), "leo still untouched")
+    calls.clear()
+
     conf = dict(CONF, mode="enforce")
     sysfake["games"] = ["steam:570"]
     inp = {"awards": [{"id": "a9", "user": "leo", "seconds": 1800, "by": "Mom", "note": "Room cleaned."}]}

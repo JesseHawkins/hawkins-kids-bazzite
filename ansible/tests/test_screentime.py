@@ -55,6 +55,7 @@ with tempfile.TemporaryDirectory() as d:
     (d / "left").write_text("11700\n"); (d / "run").write_text("0\n")
     (d / "conf.json").write_text(json.dumps({"users": {"leo": {"1": "1615-1930"}}}))
     st.CONF, st.STATE_DIR, st.TIMEKPRA = str(d / "conf.json"), str(d / "state"), str(fake)
+    st.CREDITS_CONF = str(d / "none.json")
     mon = lambda h, mi: datetime(2026, 12, 7, h, mi)  # a Monday  # noqa: E731
     assert st.run(mon(9, 0)) == 0 and (d / "left").read_text().strip() == "0"           # killed before the window
     assert st.run(mon(16, 14)) == 0 and (d / "left").read_text().strip() == "0"
@@ -65,4 +66,11 @@ with tempfile.TemporaryDirectory() as d:
     assert st.run(datetime(2026, 12, 8, 16, 15)) == 0                                 # Tuesday: no window in conf
     calls = (d / "calls").read_text().splitlines()
     assert calls[0].endswith("= 0") and calls[1].endswith("= 11700"), calls
+    # a user the credit engine enforces is skipped (no fight over game time)
+    (d / "credits.json").write_text(json.dumps({"enforce_users": ["leo"]}))
+    st.CREDITS_CONF = str(d / "credits.json")
+    n = len(calls)
+    (d / "left").write_text("500\n")
+    assert st.run(mon(9, 0)) == 0 and (d / "left").read_text().strip() == "500", "skipped user touched"
+    assert len((d / "calls").read_text().splitlines()) == n
 print("screentime: PASS")
