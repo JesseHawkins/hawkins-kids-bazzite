@@ -258,4 +258,18 @@ with tempfile.TemporaryDirectory() as tmp:
     check(g["reason"] == "no school: QA", "reason wording: %r" % g["reason"])
     check(any(c[0] == "--setplaytimeleft" for c in calls), "enforcement goes on when notify hangs")
     check("notify_err" in open(os.path.join(tmp, "log", TUE.isoformat() + ".jsonl")).read(), "notify error logged")
+
+# --- #98: no game time left and a browser open: flush the DNS cache, at most every 2 minutes ---
+with tempfile.TemporaryDirectory() as tmp:
+    hc.VAR = tmp
+    flushes = []
+    hc.dns_flush = lambda: flushes.append(1) or True
+    sysfake.update(games=[], aw=True, focus_app=(FF, YT), session=(True, True))
+    conf = dict(CONF, mode="enforce")
+    for i in range(6):                                    # 09:00 on a school day: outside the FUN window
+        hc.run_user(conf, {}, "leo", at(9, 0) + dt.timedelta(seconds=30 * i))
+    check(len(flushes) == 2, "flush at most every 2 minutes outside the window: %d" % len(flushes))
+    flushes.clear()
+    hc.run_user(dict(CONF, mode="observe"), {}, "leo", at(9, 10))
+    check(flushes == [], "observe mode never flushes")
 print("credits tests: PASS")

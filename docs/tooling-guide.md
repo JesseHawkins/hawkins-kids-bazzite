@@ -102,6 +102,8 @@ Token file: `local/secrets/ntfy-kidpcs-ctl.env` (users `ctl-kidpcs` and `btn-kid
 4. Check it: `python3 admin/kidpc-webgames-dns.py --status` (windows, section state on both
    servers, AdGuard's verdict for a game, TikTok, a casino, YouTube and ClassLink per kid).
    Preview another time: `python3 admin/kidpc-webgames-dns.py --dry-run --at "2026-12-14 16:20"`.
+   FUN used up (#98): enforced kids with FUN 0 also lose `[fun-empty]` (YouTube). Test or force it for
+   one minute: `python3 admin/kidpc-webgames-dns.py --empty juno` (the next timer run puts it back).
 5. Turn it off: `systemctl --user disable --now kidpc-webgames.timer`, then delete the section
    between `! BEGIN hawkins-webgames` and `! END hawkins-webgames` in the AdGuard UI.
 

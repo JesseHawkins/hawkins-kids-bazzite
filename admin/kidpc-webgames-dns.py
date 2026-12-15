@@ -25,6 +25,12 @@ Usage:
   kidpc-webgames-dns.py            apply (the timer runs this)
   kidpc-webgames-dns.py --status   print windows, the managed section state and AdGuard's verdicts; change nothing
   kidpc-webgames-dns.py --dry-run [--at "2026-12-14 16:20"]   print the section that would be written
+  kidpc-webgames-dns.py --empty juno   treat juno's FUN as used up now (test; repeat for more kids)
+
+FUN empty (#98): a kid the credit engine enforces (public json mode "enforce") whose FUN is 0 gets the
+[block] list and the [fun-empty] list (YouTube) at once, as $important rules, and that PC leaves the YouTube
+Restricted Mode rewrite. Kids in observe mode: no change. The block is per PC (DNS sees the IP), so a
+guest on a kid's PC follows the kid's state. A PC that does not answer: window rules only.
 """
 import argparse
 import base64
@@ -33,6 +39,7 @@ import importlib.util
 import json
 import pathlib
 import socket
+import subprocess
 import ssl
 import sys
 import urllib.parse
@@ -46,7 +53,7 @@ LIST_FILE = ROOT / "admin/webgames-blocklist.txt"
 ENV_FILE = "/srv/homelab/config/secrets/adguard.env"
 BEGIN = "! BEGIN hawkins-webgames"
 END = "! END hawkins-webgames"
-SECTIONS = ("block", "block-services", "always", "always-services", "youtube-restricted", "ask")
+SECTIONS = ("block", "block-services", "always", "always-services", "youtube-restricted", "fun-empty", "ask")
 # YouTube Restricted Mode by DNS (Google's documented method): these names answer as a CNAME to the
 # restrict host. https://support.google.com/a/answer/6214622 (#86).
 YT_HOSTS = ("www.youtube.com", "m.youtube.com", "youtubei.googleapis.com", "youtube.googleapis.com",
@@ -149,17 +156,42 @@ def outside_window(window, now):
     return window is None or not window[0] <= m < window[1]
 
 
-def build_section(always_rules, window_rules, all_kids, blocked, rewrites=()):
+def fun_empty(kid, host, today, ssh_cat=None):
+    """True when the credit engine enforces kid on host and the kid's FUN is used up today."""
+    try:
+        if ssh_cat is None:
+            r = subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=5", "jesse@" + host,
+                                "cat /var/lib/hawkins-credits/public/%s.json" % kid],
+                               capture_output=True, text=True, timeout=15)
+            text = r.stdout
+        else:
+            text = ssh_cat(host, kid)
+        p = json.loads(text)
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return False
+    return (p.get("mode") == "enforce" and p.get("date") == today.isoformat() and not p.get("free")
+            and int(p.get("fun_left", 1)) <= 0)
+
+
+def build_section(always_rules, window_rules, all_kids, blocked, rewrites=(), empty=(), empty_rules=()):
     """Managed section. Rules are unscoped AdGuard rules. all_kids and blocked: [(kid, ip), ...];
     blocked = the kid PCs outside their game window now. rewrites: $dnsrewrite rules for all kids, at all
-    hours (YouTube Restricted Mode). Line 6 is the one-line state summary."""
+    hours (YouTube Restricted Mode). empty: kid PCs with FUN used up; they get window_rules and empty_rules
+    as $important rules, and leave the rewrites. Line 6 is the one-line state summary."""
     always_ips = [ip for _, ip in all_kids]
-    rewrite = [r + ",client=" + "|".join(always_ips) for r in rewrites]
+    # AdGuard answers a $dnsrewrite before any block, $important too (tested Dec 15): a PC with FUN used
+    # up must leave the YouTube Restricted Mode rewrite, or www.youtube.com keeps resolving.
+    rewrite_ips = [ip for ip in always_ips if ip not in {ip for _, ip in empty}]
+    rewrite = [r + ",client=" + "|".join(rewrite_ips) for r in rewrites] if rewrite_ips else []
     window_ips = [ip for _, ip in blocked]
     always = [x for x in (scoped(r, always_ips) for r in always_rules) if x]
     seen = set(always_rules)
     window = [x for x in (scoped(r, window_ips) for r in window_rules if r not in seen) if x] if blocked else []
+    empty_ips = [ip for _, ip in empty]
+    important = [r + ("," if "$" in r else "$") + "important" for r in list(empty_rules) + list(window_rules)]
+    fun = [x for x in (scoped(r, empty_ips) for r in important) if x] if empty else []
     who = ", ".join("%s %s" % (k, ip) for k, ip in blocked) or "nobody"
+    gone = ", ".join("%s %s" % (k, ip) for k, ip in empty) or "nobody"
     return [
         BEGIN,
         "! ==============================================================================",
@@ -167,11 +199,12 @@ def build_section(always_rules, window_rules, all_kids, blocked, rewrites=()):
         "! Rewritten by admin/kidpc-webgames-dns.py (hawkins-kids-bazzite repo) from",
         "! admin/webgames-blocklist.txt and AdGuard's blocked-service lists. Edits are overwritten.",
         "! ==============================================================================",
-        "! Outside the game window now: %s. Rules: %d always, %d outside the window, %d rewrites." % (
-            who, len(always), len(window), len(rewrite)),
+        "! Outside the game window now: %s. FUN used up: %s. Rules: %d always, %d outside the window, %d FUN empty, %d rewrites." % (
+            who, gone, len(always), len(window), len(fun), len(rewrite)),
         *rewrite,
         *always,
         *window,
+        *fun,
         END,
     ]
 
@@ -242,6 +275,7 @@ def main():
     ap.add_argument("--status", action="store_true", help="print state and AdGuard verdicts, change nothing")
     ap.add_argument("--dry-run", action="store_true", help="print the section that would be written")
     ap.add_argument("--at", help='pretend the time is "YYYY-MM-DD HH:MM" (with --dry-run or for a test)')
+    ap.add_argument("--empty", action="append", default=[], metavar="KID", help="treat KID's FUN as used up (test)")
     a = ap.parse_args()
     now = datetime.datetime.fromisoformat(a.at) if a.at else datetime.datetime.now()
 
@@ -250,7 +284,7 @@ def main():
     if not lists["block"] or not lists["always"]:
         sys.exit("no [block] or [always] domains in %s" % LIST_FILE)
 
-    kids, blocked, report = [], [], []
+    kids, blocked, report, empty = [], [], [], []
     for host, kid in kid_pcs((ANSIBLE / "inventory.ini").read_text()):
         ip = socket.gethostbyname(host)  # fails loudly: never drop a kid from the rules by accident
         win = game_window(kid, now, group_vars, None, school.kid_school_schedule(kid, now.date()))
@@ -259,6 +293,8 @@ def main():
         report.append((kid, ip, win, out))
         if out:
             blocked.append((kid, ip))
+        if kid in a.empty or fun_empty(kid, host, now.date()):
+            empty.append((kid, ip))
 
     env = load_env(ENV_FILE)
     origin = AdGuard(env, "ORIGIN")
@@ -270,7 +306,9 @@ def main():
     missing = miss_a + miss_w
     always_rules = ["||%s^" % d for d in lists["always"]] + always_svc
     window_rules = ["||%s^" % d for d in lists["block"]] + window_svc
-    section = build_section(always_rules, window_rules, kids, blocked, youtube_rules(lists["youtube-restricted"]))
+    empty_rules = ["||%s^" % d for d in lists["fun-empty"]]
+    section = build_section(always_rules, window_rules, kids, blocked, youtube_rules(lists["youtube-restricted"]),
+                            empty, empty_rules)
     warn = ("WARNING: unknown AdGuard service ids, skipped: %s" % ", ".join(missing)) if missing else ""
 
     def fmt(w):
@@ -278,7 +316,8 @@ def main():
 
     if a.dry_run:
         for kid, ip, win, out in report:
-            print("%s %-5s %-15s window %s -> %s" % (now.strftime("%a %Y-%m-%d %H:%M"), kid, ip, fmt(win), "BLOCK" if out else "allow"))
+            print("%s %-5s %-15s window %s -> %s%s" % (now.strftime("%a %Y-%m-%d %H:%M"), kid, ip, fmt(win),
+                  "BLOCK" if out else "allow", ", FUN used up: BLOCK games and YouTube" if (kid, ip) in empty else ""))
         if warn:
             print(warn)
         print("\n".join(section))

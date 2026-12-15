@@ -347,6 +347,13 @@ earlier attempt. Konsole was launched from Leo's start menu on Nov 30 at 5:10 PM
 - `hawkins-guard` (root, every minute) checks the engine's public files. Older than 3 minutes with the PC up 5+ minutes: p4 "screen-time engine stopped" (once per 6 h). A user with an active session whose awatcher is down 3 minutes: restart it, p3 "activity watcher down" (once an hour per user). Fail closed meanwhile: games cost FUN, an open browser counts as FUN.
 - Proven: awatcher starts by itself at a new login (guest on juno, Dec 15).
 
+### Dec 15: FUN used up stops YouTube and web games (#98)
+- `kidpc-webgames-dns.py` (every minute) reads each kid's public json. A kid the engine enforces with FUN 0 gets the `[block]` list and `[fun-empty]` (YouTube, googlevideo) as `$important` rules, and that PC leaves the YouTube Restricted Mode rewrite. Kids in observe mode, free days, stale files and PCs that do not answer: no extra block.
+- Lesson: AdGuard answers a `$dnsrewrite` before any block, `$important` included (check_host on Dec 15 showed the rewrite winning for www.youtube.com). The PC must leave the rewrite.
+- The engine flushes systemd-resolved on the PC every 2 minutes while an enforced user has no game time and a browser open, so cached answers do not outlive the block.
+- Proven on juno (`--empty juno`, timer paused): 4 s after the write, www.youtube.com, youtube.com and googlevideo.com answered 0.0.0.0; Classroom resolved; Ruby kept Restricted Mode. Per PC, not per user: a guest on a kid's PC follows the kid.
+- Guest QA, same day: FUN 200 s and a stand-in game gave notices at 5 and 1 min, "save now" at 0, and the game closed 2 min later (Timekpr), FUN and Timekpr game time 1:1.
+
 ### Dec 15: parent commands from the phone (#96)
 - Topic `kidpcs-ctl` on the NAS ntfy, read by `admin/kidpc-ctl.py` on homelab (user service). It calls `kidpc-credits.py` (award, sick, free, offday, school, clear, status) and replies on `kidpcs`.
 - Not the homelab `cmd` topic: writing to `cmd` can restart containers; Angela gets write on `kidpcs-ctl` only.
