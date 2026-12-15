@@ -6,7 +6,7 @@
 #   kidpc-usage-snapshot: 20:10 and 23:50, saves each kid's day to local/usage/ (#89).
 set -euo pipefail
 D="$HOME/.config/systemd/user"; S="$(cd "$(dirname "$0")" && pwd)/systemd"
-UNITS=(kidpc-schedule kidpc-webgames kidpc-infractions kidpc-usage-snapshot)
+UNITS=(kidpc-schedule kidpc-webgames kidpc-infractions kidpc-usage-snapshot kidpc-credits)
 case "${1:-}" in
   install) mkdir -p "$D"
            for u in "${UNITS[@]}"; do cp "$S/$u".{service,timer} "$D"/; done

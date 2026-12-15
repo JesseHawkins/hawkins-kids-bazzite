@@ -81,3 +81,27 @@ timekpr_activities:
 # Firefox policy (firefox-policy.yml) and its reference copy, which the guard restores from (guard.yml, #86).
 ff_policy_file: /var/lib/flatpak/extension/org.mozilla.firefox.systemconfig/x86_64/stable/policies/policies.json
 ff_policy_reference: /etc/hawkins/firefox-policies.json
+
+# Fun credits (M9, docs/credits-design.md): two meters per kid, FUN and PC TIME. Seconds.
+# Engine: files/hawkins-credits.py, every 30 s. Playbook: credits.yml. Rules from Jesse, Dec 14.
+# credits_mode: observe = measure and log only (Timekpr and the kids see no change).
+#               enforce = the engine sets Timekpr's game time and time left, and sends notices;
+#                         hawkins-screentime (game windows only) is switched off.
+credits_mode: observe
+credits_rules:
+  school: {fun_base: 3600, fun_max: 7200, pc_cap: 14400}     # 1 h FUN, up to 2 h with the bank, 4 h PC
+  offday: {fun_base: 10800, fun_max: 14400, pc_cap: 21600}   # weekends, breaks, holidays, sick days
+credits_bank_max: 10800        # 3 h
+credits_grace: 120             # save time after FUN reaches 0, once a day
+credits_penalties_enabled: false
+# Focused browser tab titles that count as FUN (regex). Window titles come from awatcher.
+credits_fun_titles:
+  - ' - YouTube( — Mozilla Firefox)?$'
+  - '(?i)\b(poki|crazygames|crazy games|miniplay|coolmath ?games|friv|kizi|y8|armor ?games|kongregate|addicting ?games|itch\.io|newgrounds|happy wheels|totaljerkface|ragdoll|melon ?sandbox)\b'
+credits_browser_apps: [org.mozilla.firefox, firefox]
+credits_browser_procs: [firefox, firefox-bin, GeckoMain]
+# awatcher (ActivityWatch for KDE Wayland), built from source: bash admin/build-awatcher.sh
+awatcher_src: "{{ playbook_dir }}/../local/awatcher/awatcher-0.4.0"
+awatcher_sha256: bf232c777b8ee914b552433ccaa6c8453d95ff54dd9e57cb5710d29518e2cb23
+awatcher_bin: /usr/local/libexec/hawkins/awatcher
+awatcher_port_base: 20000      # each user's awatcher listens on 127.0.0.1:<base + uid>

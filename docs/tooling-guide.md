@@ -57,6 +57,20 @@ Publisher: write-only user `pub-kidpcs`; token in `local/secrets/ntfy-kidpcs.env
 - Guard on a PC: `ssh jesse@kidpc-leo 'sudo journalctl -u hawkins-guard --since today -o cat'`.
 - Install the guard: `cd ansible && ansible-playbook firefox-policy.yml && ansible-playbook guard.yml`.
 
+### Fun credits: meters, awards, sick days, sales (M9, `docs/credits-design.md`)
+
+| Job | Command |
+| --- | --- |
+| Meters of every kid now (FUN left, PC left, bank, what they spent it on) | `python3 admin/kidpc-credits.py status` |
+| Give FUN (goes to the bank; the daily max still holds) | `python3 admin/kidpc-credits.py award leo 30 Room cleaned --by Dad` |
+| Sick day (weekend rules for one kid), free day, force school | `python3 admin/kidpc-credits.py day ruby today sick` (`free`, `school`, `offday`, `clear`; `all` for every kid) |
+| Sale for a week | `python3 admin/kidpc-credits.py sale --meter pc --rate 0.5 --match app=krita Story and drawing` |
+| Mode: observe (count only) or enforce | `credits_mode` in `ansible/group_vars/kidpcs.yml`, then `ansible-playbook credits.yml` |
+
+Every change is pushed to the PCs at once; the `kidpc-credits.timer` pushes every 5 minutes so a PC
+that was off catches up. Breaks and holidays come from `ansible/school-calendar.txt`. On each PC the
+engine logs every 30 s to `/var/lib/hawkins-credits/log/<date>.jsonl` (root, 14 days).
+
 ## 2. Tune the web block list (games, doom scrolling, gambling)
 
 1. Run the web report. Read "LOOKS LIKE A GAME, NOT LISTED".

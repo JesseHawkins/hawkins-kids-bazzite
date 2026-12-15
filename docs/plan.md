@@ -328,3 +328,12 @@ earlier attempt. Konsole was launched from Leo's start menu on Nov 30 at 5:10 PM
 - Proven on all three PCs: `dig @1.1.1.1`, `@8.8.8.8`, `@9.9.9.10` (UDP and TCP) time out; `https://1.1.1.1/dns-query` fails; AdGuard answers; Wikipedia, Steam, YouTube, Teams, Minecraft login load. Homelab not affected.
 - Also Dec 14: awatcher 0.4.0 (built from source at tag v0.4.0, c32ca62, in a pinned Fedora 45 container; the releases have no attestations) reports the focused app and window title on Plasma 6.8 Wayland through its KWin script, plus idle. Basis for the credit system (`docs/credits-design.md`, M9).
 
+### Dec 15: credit engine in observe mode (#93, #94, #96)
+- `ansible/files/hawkins-credits.py` (root, every 30 s) keeps two meters per user: FUN (running games, focused YouTube and web game tabs) and PC TIME (active time). Base first, then the bank; daily max; sales; 2 min save grace once a day. In enforce mode it sets Timekpr's PlayTime left and time left from the ledger and replaces `hawkins-screentime`.
+- `ansible/credits.yml` installs it and awatcher (user unit for every graphical session; tracked users only; port 20000+uid). The engine checks that the process on the port is the real awatcher binary. Fail closed: no genuine awatcher and an open browser count as FUN.
+- `admin/kidpc-credits.py` is the parent side: status, award, day (sick, free), sale, push. Data in `local/credits/parents.json` (gitignored).
+- Proven: unit tests (`bash ansible/tests/run.sh`); on all three PCs the engine runs, awatcher listens, `status` reads the meters, inputs push. Timekpr `--settimeleft = X` gives min(X, allowed hours left) (tested on guest).
+- Not proven yet: counts against a real kid day (observe mode from Dec 15, compare with Timekpr and the usage snapshot); awatcher autostart at the next kid login.
+- Known gaps: YouTube in the Steam overlay browser is not seen (it only runs with a game, which costs FUN anyway); web games are matched by tab title (aw-watcher-web would give URLs).
+- Gap found: `ansible/school-calendar.txt` has no winter break yet. Needs Jesse's dates before Dec 19.
+
