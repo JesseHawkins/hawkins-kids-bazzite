@@ -343,6 +343,13 @@ earlier attempt. Konsole was launched from Leo's start menu on Nov 30 at 5:10 PM
 - Proven: the engine set guest's Timekpr time left to the 4 h school cap; game time 0 outside the window; a stand-in game (`lutris-wrapper` argv) started outside the window was closed within 10 s; awatcher started by itself at login.
 - Bug found (fail open): with no notification service, `notify-send` timed out; the timeout aborted the run before the ledger was saved, every 30 s. No counting, and the game was never closed. Fix: notify never waits or raises; notices go out after the ledger and public file are saved. Regression test reproduces it.
 
+### Dec 15: FUN used up stops YouTube and web games (#98)
+- `kidpc-webgames-dns.py` (every minute) reads each kid's public json. A kid the engine enforces with FUN 0 gets the `[block]` list and `[fun-empty]` (YouTube, googlevideo) as `$important` rules, and that PC leaves the YouTube Restricted Mode rewrite. Kids in observe mode, free days, stale files and PCs that do not answer: no extra block.
+- Lesson: AdGuard answers a `$dnsrewrite` before any block, `$important` included (check_host on Dec 15 showed the rewrite winning for www.youtube.com). The PC must leave the rewrite.
+- The engine flushes systemd-resolved on the PC every 2 minutes while an enforced user has no game time and a browser open, so cached answers do not outlive the block.
+- Proven on juno (`--empty juno`, timer paused): 4 s after the write, www.youtube.com, youtube.com and googlevideo.com answered 0.0.0.0; Classroom resolved; Ruby kept Restricted Mode. Per PC, not per user: a guest on a kid's PC follows the kid.
+- Guest QA, same day: FUN 200 s and a stand-in game gave notices at 5 and 1 min, "save now" at 0, and the game closed 2 min later (Timekpr), FUN and Timekpr game time 1:1.
+
 ### Dec 15: parent commands from the phone (#96)
 - Topic `kidpcs-ctl` on the NAS ntfy, read by `admin/kidpc-ctl.py` on homelab (user service). It calls `kidpc-credits.py` (award, sick, free, offday, school, clear, status) and replies on `kidpcs`.
 - Not the homelab `cmd` topic: writing to `cmd` can restart containers; Angela gets write on `kidpcs-ctl` only.
