@@ -1,0 +1,6 @@
+# Which school each kid goes to. Copy this folder to local/calendars/ (gitignored) and edit it there.
+# One line per kid: "kid: school". The school name is the calendar file name without .txt.
+# A kid not listed here gets every weekday as a school day (the stricter rules).
+leo: example-school
+ruby: example-school
+juno: example-school

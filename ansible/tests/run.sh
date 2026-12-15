@@ -6,7 +6,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
-export TK_STATE=$T/state.json TK_DIR=$T/cfg ANSIBLE_BECOME_ASK_PASS=False
+export TK_STATE=$T/state.json TK_DIR=$T/cfg ANSIBLE_BECOME_ASK_PASS=False HAWKINS_CALENDARS=$PWD/calendars.example
 mkdir -p "$TK_DIR"
 H="0;1;2;3;4;5;6;7;8;9;10;11;12;13;14;15;16;17;18;19;20;21;22;23"
 python3 - "$H" "$TK_STATE" <<'PY'

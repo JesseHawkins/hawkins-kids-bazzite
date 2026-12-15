@@ -463,7 +463,6 @@ def report(days, kids):
     web = _load("webreport", ROOT / "admin/kidpc-web-report.py")
     import yaml
     group_vars = yaml.safe_load((ROOT / "ansible/group_vars/kidpcs.yml").read_text())
-    calendar = (ROOT / "ansible/school-calendar.txt").read_text()
     block, ask = web.load_lists()
 
     def listed(name):
@@ -471,6 +470,7 @@ def report(days, kids):
 
     tests = load_test_windows(TEST_WINDOWS.read_text() if TEST_WINDOWS.exists() else "")
     today = dt.date.today()
+    calendars = {kid: dns_mod.school.kid_calendar(kid)[1] for kid in kids}
     for kid in kids:
         print("=" * 100)
         print("%s  (h:mm; web = Firefox time on page; game window from the schedule)" % kid.upper())
@@ -483,7 +483,7 @@ def report(days, kids):
             if rec is None:
                 continue
             prev = read_day(kid, (today - dt.timedelta(days=i + 1)).isoformat())
-            window = dns_mod.game_window(kid, dt.datetime.fromisoformat(day + "T12:00"), group_vars, calendar)
+            window = dns_mod.game_window(kid, dt.datetime.fromisoformat(day + "T12:00"), group_vars, calendars[kid])
             rec["dns"], dropped = drop_tests(rec["dns"], tests.get(kid, []))
             s = summarize(day, rec, prev, window, web.registrable, listed)
             s["test_lookups"] = dropped

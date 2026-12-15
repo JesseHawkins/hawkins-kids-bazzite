@@ -1,0 +1,17 @@
+# School calendar: one file per school, named <school>.txt. Plain text. Edit by hand.
+#
+# Every date not listed is a school day (weekends follow the weekend schedule anyway).
+# One rule per line:
+#
+#   out of school: 2026-12-19 to 2027-01-03   # winter break
+#   out of school: 2027-02-15                 # Presidents Day
+#
+# Rules:
+#   - Dates are YYYY-MM-DD. Both ends of a range count.
+#   - Everything after # is a note. Kids see the note ("winter break") as the reason for the day.
+#   - Blank lines are fine. Keep the words "out of school:" exactly as written.
+#   - Add next school year below this one; old lines do no harm.
+#
+# A snow day or other surprise closure: python3 admin/kidpc-credits.py day all today offday snow day
+out of school: 2026-12-19 to 2027-01-03   # winter break
+out of school: 2027-02-15                 # Presidents Day
