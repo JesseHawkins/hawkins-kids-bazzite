@@ -27,6 +27,7 @@ import json
 import os
 import pwd
 import re
+import stat
 import subprocess
 import sys
 import urllib.parse
@@ -38,6 +39,9 @@ TIMEKPRA = os.environ.get("TIMEKPRA", "/usr/bin/timekpra")
 MAX_STEP = 90        # seconds: a longer gap (off, suspended, missed runs) counts as this much at most
 SET_SLACK = 45       # seconds: do not touch Timekpr for smaller differences
 LOG_DAYS = 14
+ASK_MAX = 2          # asks for more FUN a kid can send a day (#95)
+NTFY_ENV = "/etc/hawkins/ntfy.env"                # pub-kidpcs: write kidpcs (guard.yml)
+BUTTON_ENV = "/etc/hawkins/ntfy-buttons.env"      # btn-kidpcs: write kidpcs-ctl, for the answer buttons
 BIG = 86400
 
 # ---------------------------------------------------------------------------------------------
@@ -421,6 +425,53 @@ def dns_flush():
         return False
 
 
+def read_env(path):
+    env = {}
+    with open(path) as f:
+        for line in f:
+            if "=" in line and not line.lstrip().startswith("#"):
+                k, v = line.strip().split("=", 1)
+                env[k] = v.strip().strip('"')
+    return env
+
+
+def ask_files(user, uid):
+    """[(path, text)] of asks the user wrote into VAR/asks (mode 1733: users create, cannot list or read).
+
+    A file named for the user but owned by someone else is deleted unread: nobody asks for another kid.
+    """
+    out = []
+    for path in sorted(glob.glob(os.path.join(VAR, "asks", user + ".*"))):
+        try:
+            st = os.lstat(path)
+            if not stat.S_ISREG(st.st_mode) or st.st_uid != uid:
+                os.remove(path)
+                continue
+            with open(path, "rb") as f:
+                text = f.read(600).decode("utf-8", "replace")
+        except OSError:
+            continue
+        out.append((path, " ".join(text.split())[:200]))
+    return out
+
+
+def post_ask(user, text, summary):
+    """Send a kid's ask to the parents' phones with +15, +30 and No buttons (they write kidpcs-ctl)."""
+    env, btn = read_env(NTFY_ENV), read_env(BUTTON_ENV)
+    url = env["NTFY_URL"].rstrip("/")
+    ctl = "%s/%s" % (url, btn["NTFY_CTL_TOPIC"])
+    auth = "Bearer " + btn["NTFY_BUTTON_TOKEN"]
+    actions = "; ".join("http, %s, %s, method=POST, headers.Authorization=%s, body=%s, clear=true" % (label, ctl, auth, body)
+                        for label, body in (("+15 min", "+15 %s Yes to your ask." % user),
+                                            ("+30 min", "+30 %s Yes to your ask." % user), ("No", "no %s" % user)))
+    body = "%s: %s\n%s" % (user.capitalize(), text or "(no reason given)", summary)
+    req = urllib.request.Request("%s/%s" % (url, env["NTFY_TOPIC"]), data=body.encode(), headers={
+        "Authorization": "Bearer " + env["NTFY_TOKEN"], "Title": "%s asks for more FUN" % user.capitalize(),
+        "Priority": "3", "Tags": "raising_hand", "Actions": actions})
+    with urllib.request.urlopen(req, timeout=10) as r:
+        r.read()
+
+
 def load(path, default):
     try:
         with open(path) as f:
@@ -537,13 +588,44 @@ def run_user(conf, inputs, user, now):
         led["sent"].append(key)
         events.append({"event": "notice", "key": key, "title": title})
         outbox.append((title, body))
+    # Messages from the parents (a "no" to an ask, or anything typed with `message`), once each.
+    seen = set(bank.setdefault("seen", []))
+    for m in inputs.get("messages") or []:
+        if m.get("user") == user and m.get("id") and m["id"] not in seen:
+            bank["seen"].append(m["id"])
+            events.append({"event": "message", "id": m["id"], "text": m.get("text", "")})
+            outbox.append(("From Mom and Dad", m.get("text", "")))
+    # Asks for more FUN (#95): enforced users only, ASK_MAX a day. A failed send keeps the file for the next run.
+    led.setdefault("asks", 0)
+    if enforce:
+        mm = lambda x: "%d:%02d" % divmod(int(x) // 60, 60)  # noqa: E731
+        for path, text in ask_files(user, uid):
+            if led["asks"] >= ASK_MAX or rules["free"]:
+                os.remove(path)
+                events.append({"event": "ask_refused", "text": text})
+                outbox.append(("You asked %d times today" % ASK_MAX, "Ask again tomorrow.") if not rules["free"]
+                              else ("Today is a free day", "There is no FUN limit today."))
+                continue
+            try:
+                post_ask(user, text, "FUN left %s (today %s, up to %s with the bank). Bank %s. PC TIME left %s." % (
+                    mm(left), mm(rules["fun_base"]), mm(rules["fun_max"]), mm(bank.get("balance", 0)),
+                    mm(max(0, rules["pc_cap"] - led["pc_spent"]))))
+            except (OSError, KeyError, ValueError) as err:
+                rec["ask_err"] = str(err)[:120]
+                break
+            os.remove(path)
+            led["asks"] += 1
+            events.append({"event": "ask", "text": text})
+            n = ASK_MAX - led["asks"]
+            outbox.append(("Sent to Mom and Dad", "They answer on their phone. You can ask %d more time%s today."
+                           % (n, "" if n == 1 else "s")))
     for e in events:
         if e["event"] == "award":
             outbox.append(("+%d minutes of FUN%s" % (e["seconds"] // 60, (" from " + e["by"]) if e["by"] else ""),
                            (e["note"] + " " if e["note"] else "") + "Bank: %d min. You can use up to %d min a day on top "
                            "of your base." % (e["bank"] // 60, (rules["fun_max"] - rules["fun_base"]) // 60)))
         log(now, dict(e, user=user))
-    if (step and (cost["fun"] or cost["pc"])) or events or any(k in rec for k in ("set_play", "set_time", "tk_err", "aw_err")):
+    if (step and (cost["fun"] or cost["pc"])) or events or any(k in rec for k in ("set_play", "set_time", "tk_err", "aw_err", "ask_err")):
         log(now, rec)
     save(led_path, led)
     save(bank_path, bank)
@@ -554,7 +636,7 @@ def run_user(conf, inputs, user, now):
         "fun_left": round(left), "fun_spent": round(led["fun_spent"]), "fun_base": rules["fun_base"],
         "fun_max": rules["fun_max"], "pc_left": round(max(0, rules["pc_cap"] - led["pc_spent"])),
         "pc_spent": round(led["pc_spent"]), "pc_cap": rules["pc_cap"], "bank": round(bank.get("balance", 0.0)),
-        "bank_used_today": round(led["bank_used"]), "over": round(led["over"]),
+        "bank_used_today": round(led["bank_used"]), "over": round(led["over"]), "asks_left": max(0, ASK_MAX - led.get("asks", 0)),
         "fun_window": "%02d:%02d-%02d:%02d" % (divmod(w[0], 60) + divmod(w[1], 60)) if w else None,
         "playing": games, "awatcher_ok": aw_ok, "aw_down_today": round(led["aw_down"]),
         "top": sorted(([k, round(v)] for k, v in led["items"].items()), key=lambda x: -x[1])[:8],

@@ -17,6 +17,7 @@ Usage:
                         [--users leo,ruby] [--from DATE] [--to DATE] NOTE...
   kidpc-credits.py sales                        list sales; `unsale ID` ends one now
   kidpc-credits.py penalty KID MINUTES NOTE...   recorded; applied only when penalties are on
+  kidpc-credits.py message KID TEXT...          a notice on the kid's PC (the phone's "no" uses it)
 """
 import argparse
 import datetime as dt
@@ -65,6 +66,7 @@ def build_inputs(d, today, kid):
         "awards": d.get("awards", []),
         "penalties": d.get("penalties", []),
         "sales": [s for s in d.get("sales", []) if (s.get("to") or "9999") >= keep_from],
+        "messages": [m for m in d.get("messages", []) if m.get("at", "")[:10] >= keep_from],
     }
 
 
@@ -178,6 +180,9 @@ def main(argv=None):
     s.add_argument("--to", default=None)
     s.add_argument("note", nargs="+")
     sub.add_parser("sales")
+    mg = sub.add_parser("message")
+    mg.add_argument("kid")
+    mg.add_argument("text", nargs="+")
     u = sub.add_parser("unsale")
     u.add_argument("id")
     args = ap.parse_args(argv)
@@ -223,6 +228,11 @@ def main(argv=None):
                 "users": args.users.split(","), "from": start, "to": end, "note": " ".join(args.note), "at": now}
         d.setdefault("sales", []).append(sale)
         print("sale %s: %s" % (sale["id"], json.dumps(sale)))
+    elif args.cmd == "message":
+        for kid in kids(args.kid):
+            d.setdefault("messages", []).append({"id": uuid.uuid4().hex[:12], "user": kid, "text": " ".join(args.text)[:200],
+                                                 "at": now})
+            print("message for %s" % kid)
     elif args.cmd == "sales":
         for s in d.get("sales", []):
             print("%s %s..%s %s x%.2f %s %s" % (s["id"], s["from"], s["to"], s["meter"], s["rate"], s["match"], s["note"]))
