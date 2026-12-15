@@ -1,0 +1,181 @@
+# Fun credits (M9, #93, #94): awatcher in each tracked user's session and the credit engine.
+# Design: docs/credits-design.md. Rules and mode: group_vars/kidpcs.yml (credits_*).
+# Needs the awatcher binary on homelab: bash admin/build-awatcher.sh (writes local/awatcher/).
+# Run from this folder:  ansible-playbook credits.yml [-l kidpc-leo] [--check]
+- name: Fun credits
+  hosts: kidpcs
+  become: true
+  gather_facts: false
+  vars:
+    credits_bin: /usr/local/libexec/hawkins-credits
+    credits_conf: /etc/hawkins/credits.json
+    credits_users: "{{ [kid] + timekpr_extra_users }}"
+    awatcher_run: /usr/local/libexec/hawkins/awatcher-run
+  tasks:
+    - name: awatcher binary on homelab has the pinned checksum
+      delegate_to: localhost
+      become: false
+      ansible.builtin.stat:
+        path: "{{ awatcher_src }}"
+        checksum_algorithm: sha256
+      register: aw_local
+      run_once: true
+
+    - name: Stop if the awatcher build is missing or different
+      ansible.builtin.assert:
+        that: aw_local.stat.exists and aw_local.stat.checksum == awatcher_sha256
+        fail_msg: "Run bash admin/build-awatcher.sh, then check awatcher_sha256 in group_vars/kidpcs.yml"
+      run_once: true
+
+    - name: Folders
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+      loop: [/usr/local/libexec/hawkins, /etc/hawkins, /etc/systemd/user/graphical-session.target.wants]
+
+    - name: awatcher binary
+      ansible.builtin.copy:
+        src: "{{ awatcher_src }}"
+        dest: "{{ awatcher_bin }}"
+        owner: root
+        group: root
+        mode: "0755"
+      register: aw_bin
+
+    - name: awatcher start script (tracked users only, one port per user)
+      ansible.builtin.copy:
+        dest: "{{ awatcher_run }}"
+        content: |
+          #!/bin/sh
+          # Managed by ansible/credits.yml. Runs in each user's graphical session (systemd user unit).
+          case "$(id -un)" in
+            {{ credits_users | join('|') }}) ;;
+            *) exit 0 ;;
+          esac
+          exec {{ awatcher_bin }} --no-tray --port "$(( {{ awatcher_port_base }} + $(id -u) ))"
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: awatcher user unit
+      ansible.builtin.copy:
+        dest: /etc/systemd/user/hawkins-awatcher.service
+        content: |
+          # Managed by ansible/credits.yml (#94). Focused window and idle state for the credit engine.
+          [Unit]
+          Description=Screen time watcher (awatcher)
+          PartOf=graphical-session.target
+          After=graphical-session.target
+
+          [Service]
+          ExecStart={{ awatcher_run }}
+          Restart=always
+          RestartSec=5
+
+          [Install]
+          WantedBy=graphical-session.target
+        owner: root
+        group: root
+        mode: "0644"
+      register: aw_unit
+
+    - name: Enable awatcher for every user session
+      ansible.builtin.file:
+        src: /etc/systemd/user/hawkins-awatcher.service
+        dest: /etc/systemd/user/graphical-session.target.wants/hawkins-awatcher.service
+        state: link
+        force: true
+      register: aw_link
+
+    - name: Logged-in tracked users
+      ansible.builtin.shell: |
+        set -o pipefail
+        loginctl list-sessions --no-legend | awk '{print $3}' | sort -u | grep -xE '{{ credits_users | join("|") }}' || true
+      changed_when: false
+      check_mode: false
+      register: aw_logged_in
+
+    - name: Start (or restart after an update) awatcher in open sessions
+      ansible.builtin.command: >-
+        systemctl --user -M {{ item }}@ {{ 'restart' if (aw_bin is changed or aw_unit is changed) else 'start' }}
+        hawkins-awatcher.service
+      loop: "{{ aw_logged_in.stdout_lines }}"
+      when: not ansible_check_mode
+      changed_when: aw_bin is changed or aw_unit is changed or aw_link is changed
+
+    - name: Credit engine
+      ansible.builtin.copy:
+        src: hawkins-credits.py
+        dest: "{{ credits_bin }}"
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Credit rules
+      ansible.builtin.copy:
+        dest: "{{ credits_conf }}"
+        content: "{{ {
+          'mode': credits_mode, 'pc': inventory_hostname, 'users': credits_users,
+          'rules': {'school': timekpr_schedule_sets | credits_day_rules('in_school', credits_rules.school),
+                    'offday': timekpr_schedule_sets | credits_day_rules('out_of_school', credits_rules.offday)},
+          'bank_max': credits_bank_max, 'grace': credits_grace, 'penalties_enabled': credits_penalties_enabled,
+          'games': timekpr_activities, 'fun_titles': credits_fun_titles, 'browser_apps': credits_browser_apps,
+          'browser_procs': credits_browser_procs, 'awatcher': awatcher_bin, 'aw_port_base': awatcher_port_base} | to_nice_json }}\n"
+        owner: root
+        group: root
+        mode: "0644"
+
+    - name: Engine service unit
+      ansible.builtin.copy:
+        dest: /etc/systemd/system/hawkins-credits.service
+        content: |
+          # Managed by ansible/credits.yml
+          [Unit]
+          Description=Fun credits: FUN and PC TIME meters
+          After=timekpr.service
+          Wants=timekpr.service
+
+          [Service]
+          Type=oneshot
+          ExecStart={{ credits_bin }}
+        owner: root
+        group: root
+        mode: "0644"
+      register: credits_service
+
+    - name: Engine timer unit (every 30 s)
+      ansible.builtin.copy:
+        dest: /etc/systemd/system/hawkins-credits.timer
+        content: |
+          # Managed by ansible/credits.yml
+          [Unit]
+          Description=Fun credits every 30 seconds
+
+          [Timer]
+          OnBootSec=20
+          OnCalendar=*-*-* *:*:00,30
+          AccuracySec=1s
+
+          [Install]
+          WantedBy=timers.target
+        owner: root
+        group: root
+        mode: "0644"
+      register: credits_timer
+
+    - name: Enable and start the engine timer
+      ansible.builtin.systemd_service:
+        name: hawkins-credits.timer
+        enabled: true
+        state: started
+        daemon_reload: "{{ credits_service is changed or credits_timer is changed }}"
+      when: not (ansible_check_mode and credits_timer is changed)
+
+    - name: Game windows timer off in enforce mode (the engine does it), on in observe mode
+      ansible.builtin.systemd_service:
+        name: hawkins-screentime.timer
+        enabled: "{{ credits_mode != 'enforce' }}"
+        state: "{{ 'stopped' if credits_mode == 'enforce' else 'started' }}"

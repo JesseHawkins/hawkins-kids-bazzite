@@ -1,0 +1,226 @@
+"""Offline test of files/hawkins-credits.py (#93). Run: python3 -I ansible/tests/test_credits.py
+
+Covers the QA scenarios in docs/credits-design.md section 7 that do not need a PC:
+1 game costs FUN and PC 1:1, 2 YouTube focused vs background, 3 sale on a creative app,
+4 save grace once a day, 6 awards to the bank, 7 daily FUN max, 8 sick day for one kid,
+9 holiday for all, 12 ledger survives a restart, penalties off by default, fail closed.
+"""
+import datetime as dt
+import importlib.util
+import json
+import os
+import pathlib
+import tempfile
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+spec = importlib.util.spec_from_file_location("hc", ROOT / "files" / "hawkins-credits.py")
+hc = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(hc)
+
+H = 3600
+SCHOOL_WIN = {"1": "1615-1930", "2": "1615-1930", "3": "1345-1930", "4": "1615-1930", "5": "1615-1930",
+              "6": "0930-1930", "7": "0930-1930"}
+CONF = {
+    "mode": "enforce", "users": ["leo"], "grace": 120, "bank_max": 3 * H, "penalties_enabled": False,
+    "rules": {"school": {"fun_base": 1 * H, "fun_max": 2 * H, "pc_cap": 4 * H, "fun_window": SCHOOL_WIN,
+                         "pc_hours": "0730-2000"},
+              "offday": {"fun_base": 3 * H, "fun_max": 4 * H, "pc_cap": 6 * H, "fun_window": "0930-1930",
+                         "pc_hours": "0830-2000"}},
+    "fun_titles": [r" - YouTube( — Mozilla Firefox)?$", r"(?i)\b(poki|crazygames|miniplay)\b"],
+    "browser_apps": ["org.mozilla.firefox"],
+    "games": [{"mask": ".*reaper SteamLaunch AppId=.*", "name": "Steam games"}],
+}
+TUE = dt.date(2026, 12, 15)
+SAT = dt.date(2026, 12, 19)
+FF = "org.mozilla.firefox"
+YT = "Cool video - YouTube — Mozilla Firefox"
+
+
+def check(cond, msg):
+    if not cond:
+        raise SystemExit("FAIL: " + msg)
+
+
+# --- time parsing ---
+check(hc.window("1615-1930") == (975, 1170) and hc.window(None) is None, "window")
+for bad in ("1930-1615", "16:15-19:30", "2500-2600"):
+    try:
+        hc.window(bad)
+    except ValueError:
+        continue
+    raise SystemExit("FAIL: not rejected " + bad)
+
+# --- calendar: scenarios 8 and 9 ---
+inp = {"offdays": {"2026-12-25": "Christmas"}, "user_days": {"leo": {"2026-12-15": {"kind": "sick", "note": "flu"}}},
+       "days": {"2026-12-16": "free"}}
+check(hc.day_kind(TUE, "leo", inp) == ("offday", "sick day flu"), "sick day gives weekend rules to leo")
+check(hc.day_kind(TUE, "ruby", inp)[0] == "school", "sick day is for leo only")
+check(hc.day_kind(dt.date(2026, 12, 25), "ruby", inp) == ("offday", "Christmas"), "holiday for all")
+check(hc.day_kind(SAT, "ruby", {})[0] == "offday", "weekend")
+check(hc.day_kind(dt.date(2026, 12, 16), "ruby", inp)[0] == "free", "free day for all")
+
+r_school = hc.day_rules(CONF, "school", 2)
+r_wed = hc.day_rules(CONF, "school", 3)
+r_off = hc.day_rules(CONF, "offday", 6)
+r_free = hc.day_rules(CONF, "free", 6)
+check(r_school["fun_window"] == (975, 1170) and r_wed["fun_window"] == (825, 1170), "school windows by weekday")
+check(r_off["fun_base"] == 3 * H and r_off["pc_cap"] == 6 * H and r_off["pc_hours"] == (510, 1200), "offday rules")
+check(r_free["fun_base"] >= 86400 and r_free["fun_window"] == (570, 1170), "free day: no FUN limit, window holds")
+
+# --- ledger: base, bank, daily max (scenarios 6 and 7) ---
+led = hc.new_ledger("2026-12-15", "school", "")
+bank = {"balance": 0.0, "seen": []}
+check(hc.fun_left(led, bank, r_school) == H, "base 1 h on a school day")
+ev = hc.apply_awards(bank, "leo", {"awards": [{"id": "a1", "user": "leo", "seconds": 1800, "by": "Dad"},
+                                               {"id": "a2", "user": "ruby", "seconds": 600}]}, False, 3 * H)
+check(bank["balance"] == 1800 and len(ev) == 1 and ev[0]["by"] == "Dad", "award to leo only")
+hc.apply_awards(bank, "leo", {"awards": [{"id": "a1", "user": "leo", "seconds": 1800}]}, False, 3 * H)
+check(bank["balance"] == 1800, "an award id counts once")
+check(hc.fun_left(led, bank, r_school) == H + 1800, "bank adds to today")
+hc.apply_awards(bank, "leo", {"awards": [{"id": "a3", "user": "leo", "seconds": 4 * H}]}, False, 3 * H)
+check(bank["balance"] == 3 * H, "bank limit 3 h")
+check(hc.fun_left(led, bank, r_school) == 2 * H, "daily max 2 h on a school day, even with a full bank")
+hc.charge(led, bank, r_school, 90 * 60, 90 * 60)
+check(led["base_used"] == H and led["bank_used"] == 1800 and bank["balance"] == 3 * H - 1800, "base first, then bank")
+check(hc.fun_left(led, bank, r_school) == 1800, "30 min left")
+hc.charge(led, bank, r_school, 2400, 2400)
+check(hc.fun_left(led, bank, r_school) == 0 and led["over"] == 600 and bank["balance"] == 3 * H - 3600, "over the max")
+
+# penalties: ignored while off, never applied later
+b2 = {"balance": 600.0, "seen": []}
+ev = hc.apply_awards(b2, "leo", {"penalties": [{"id": "p1", "user": "leo", "seconds": 900}]}, False, 3 * H)
+check(b2["balance"] == 600 and ev[0]["event"] == "penalty_ignored", "penalty off")
+hc.apply_awards(b2, "leo", {"penalties": [{"id": "p1", "user": "leo", "seconds": 900}]}, True, 3 * H)
+check(b2["balance"] == 600, "an ignored penalty is not applied when switched on later")
+hc.apply_awards(b2, "leo", {"penalties": [{"id": "p2", "user": "leo", "seconds": 900}]}, True, 3 * H)
+check(b2["balance"] == -300 and hc.fun_left(hc.new_ledger("x", "school", ""), b2, r_school) == H - 300,
+      "penalty on: debt cuts the base")
+
+# --- classification: scenarios 1, 2, 3 and fail closed ---
+sales = [{"id": "s1", "meter": "pc", "rate": 0.5, "match": {"app": "sweethome3d"}, "from": "2026-12-14", "to": "2026-12-20"},
+         {"id": "s2", "meter": "fun", "rate": 0.75, "match": {"game": "steam:427520"}, "users": ["leo"]}]
+c = hc.classify(CONF, sales, "leo", "2026-12-15", 30, ["steam:570"], [], True, False, True)
+check(c["fun"] == 30 and c["pc"] == 30, "game: FUN and PC 1:1 (scenario 1)")
+c = hc.classify(CONF, sales, "leo", "2026-12-15", 30, ["steam:427520"], [], True, False, True)
+check(c["fun"] == 22.5, "game on sale at 75%")
+c = hc.classify(CONF, sales, "ruby", "2026-12-15", 30, ["steam:427520"], [], True, False, True)
+check(c["fun"] == 30, "sale for leo only")
+c = hc.classify(CONF, sales, "leo", "2026-12-15", 30, [], [(FF, YT, 30)], True, True, True)
+check(c["fun"] == 30 and c["pc"] == 30 and "web:YouTube" in c["items"], "YouTube focused costs FUN (scenario 2)")
+c = hc.classify(CONF, sales, "leo", "2026-12-15", 30, [], [("org.kde.kate", "story.txt", 30)], True, True, True)
+check(c["fun"] == 0 and c["pc"] == 30, "YouTube open but not focused: PC only")
+c = hc.classify(CONF, sales, "leo", "2026-12-15", 30, [], [("sweethome3d", "house", 30)], True, False, True)
+check(c["fun"] == 0 and c["pc"] == 15, "creative app on sale: half PC TIME (scenario 3)")
+c = hc.classify(CONF, sales, "leo", "2026-12-21", 30, [], [("sweethome3d", "house", 30)], True, False, True)
+check(c["pc"] == 30, "sale ended")
+c = hc.classify(CONF, sales, "leo", "2026-12-15", 30, [], [(FF, "MELON SANDBOX free online game on Miniplay.com — Mozilla Firefox", 20)], True, True, True)
+check(c["fun"] == 20, "web game site counts as FUN")
+c = hc.classify(CONF, sales, "leo", "2026-12-15", 30, [], [], False, True, True)
+check(c["fun"] == 30 and c["pc"] == 30, "awatcher down + browser open: fail closed")
+c = hc.classify(CONF, sales, "leo", "2026-12-15", 30, [], [], False, False, True)
+check(c["fun"] == 0 and c["pc"] == 30, "awatcher down, no browser: PC only")
+c = hc.classify(CONF, sales, "leo", "2026-12-15", 30, ["steam:570"], [], True, False, False)
+check(c["fun"] == 30, "a running game costs FUN when the session is locked or switched away")
+
+# focus minus AFK
+f = hc.focus_seconds([(0, 20, {"app": FF, "title": YT}), (20, 40, {"app": "kate", "title": "x"})],
+                     [(10, 15, {"status": "afk"})], 0, 30)
+check(f == [(FF, YT, 15), ("kate", "x", 10)], "focus minus AFK: %r" % f)
+
+# --- Timekpr targets and the save grace (scenario 4) ---
+def at(h, m, day=TUE):
+    return dt.datetime.combine(day, dt.time(h, m)).astimezone()
+
+
+led = hc.new_ledger("2026-12-15", "school", "")
+bank = {"balance": 0.0}
+play, tleft, g = hc.targets(at(12, 0), r_school, led, bank, False, 120)
+check(play == 0 and tleft == 4 * H and not g, "outside the window: no games")
+play, tleft, g = hc.targets(at(16, 30), r_school, led, bank, True, 120)
+check(play == H + 120 and not g, "inside: FUN left plus grace (%d)" % play)
+play, _, _ = hc.targets(at(19, 20), r_school, led, bank, True, 120)
+check(play == 600, "capped at the window end")
+hc.charge(led, bank, r_school, H, H)
+play, _, g = hc.targets(at(17, 0), r_school, led, bank, True, 120)
+check(play == 120 and g and led["grace_until"], "FUN 0 with a game: grace starts")
+play, _, g = hc.targets(at(17, 1), r_school, led, bank, True, 120)
+check(play == 60 and not g, "grace counts down")
+play, _, _ = hc.targets(at(17, 5), r_school, led, bank, True, 120)
+check(play == 0, "after the grace: 0")
+led2 = hc.new_ledger("x", "school", "")
+hc.charge(led2, bank, r_school, H, H)
+play, _, g = hc.targets(at(17, 0), r_school, led2, bank, False, 120)
+check(play == 0 and not g, "FUN 0 and no game: no grace for a new game")
+led3 = hc.new_ledger("x", "school", "")
+hc.charge(led3, bank, r_school, 0, 4 * H)
+play, tleft, _ = hc.targets(at(17, 0), r_school, led3, bank, True, 120)
+check(tleft == 0 and play == 120, "PC TIME 0: games stop with the grace too")
+
+# notices
+led = hc.new_ledger("x", "school", "")
+n = hc.notices(r_school, led, 14 * 60, True, True, False, at(16, 30))
+check([k for k, _, _ in n] == ["fun15"], "15 min notice")
+led["sent"].append("fun15")
+n = hc.notices(r_school, led, 50, True, True, False, at(16, 30))
+check([k for k, _, _ in n] == ["fun1"] and "fun5" in led["sent"], "jump to 1 min: only one notice")
+n = hc.notices(r_school, led, 0, True, True, True, at(16, 30))
+check([k for k, _, _ in n] == ["save"], "save notice")
+n = hc.notices(r_free, hc.new_ledger("x", "free", ""), 0, True, True, False, at(16, 30))
+check(n == [], "no notices on a free day")
+
+# --- run_user end to end with fake system calls (scenarios 6, 12; observe vs enforce) ---
+with tempfile.TemporaryDirectory() as tmp:
+    hc.VAR = tmp
+    calls = []
+    sysfake = {"games": [], "focus_app": (FF, YT), "session": (True, True), "aw": True, "tk": {"PLAYTIME_LEFT_DAY": 0, "TIME_LEFT_DAY": 45000}}
+    hc.pwd.getpwnam = lambda u: type("P", (), {"pw_uid": 1000})()
+    hc.sessions = lambda u: sysfake["session"]
+    hc.game_ids = lambda uid, masks: list(sysfake["games"])
+    hc.aw_genuine = lambda port, exe: sysfake["aw"]
+    hc.aw_events = lambda port, t0, t1: ([(t0 - 100, t1 + 1, {"app": sysfake["focus_app"][0], "title": sysfake["focus_app"][1]})], [], True)
+    hc.process_running = lambda uid, names: True
+    hc.tk_info = lambda u: dict(sysfake["tk"])
+    hc.tk_set = lambda flag, u, s: calls.append((flag, u, s))
+    hc.notify = lambda u, uid, t, b: calls.append(("notify", t))
+
+    conf = dict(CONF, mode="observe")
+    t = at(16, 20)
+    for i in range(11):                                   # 10 steps of 30 s of YouTube
+        hc.run_user(conf, {}, "leo", t + dt.timedelta(seconds=30 * i))
+    pub = json.load(open(os.path.join(tmp, "public", "leo.json")))
+    check(pub["fun_spent"] == 300 and pub["fun_left"] == H - 300 and pub["mode"] == "observe", "observe counts: %r" % pub)
+    check(calls == [], "observe mode never touches Timekpr or notifies")
+    check(oct(os.stat(os.path.join(tmp, "public", "leo.json")).st_mode & 0o777) == "0o644", "public file readable")
+    check(oct(os.stat(os.path.join(tmp, "state", "leo.json")).st_mode & 0o777) == "0o600", "ledger root only")
+
+    conf = dict(CONF, mode="enforce")
+    sysfake["games"] = ["steam:570"]
+    inp = {"awards": [{"id": "a9", "user": "leo", "seconds": 1800, "by": "Mom", "note": "Room cleaned."}]}
+    hc.run_user(conf, inp, "leo", t + dt.timedelta(seconds=330))
+    check(("notify", "+30 minutes of FUN from Mom") in calls, "award notice: %r" % calls)
+    sets = [c for c in calls if c[0] == "--setplaytimeleft"]
+    check(sets and abs(sets[-1][2] - (H - 330 + 1800 + 120)) <= 1, "PlayTime set from the ledger: %r" % sets)
+    check(("--settimeleft", "leo", int(4 * H - 330)) in calls or any(c[0] == "--settimeleft" for c in calls), "time left set")
+    # restart: the ledger keeps its values (scenario 12)
+    pub1 = json.load(open(os.path.join(tmp, "public", "leo.json")))
+    hc.run_user(conf, inp, "leo", t + dt.timedelta(seconds=360))
+    pub2 = json.load(open(os.path.join(tmp, "public", "leo.json")))
+    check(pub2["fun_spent"] == pub1["fun_spent"] + 30 and pub2["bank"] == 1800, "ledger and bank persist, award once")
+    # long gap (PC off) counts at most 90 s
+    hc.run_user(conf, inp, "leo", t + dt.timedelta(seconds=360 + 3600))
+    pub3 = json.load(open(os.path.join(tmp, "public", "leo.json")))
+    check(pub3["fun_spent"] == pub2["fun_spent"] + 90, "a gap counts 90 s at most")
+    # next day: new ledger, bank stays
+    hc.run_user(conf, {}, "leo", at(16, 30, dt.date(2026, 12, 16)))
+    pub4 = json.load(open(os.path.join(tmp, "public", "leo.json")))
+    check(pub4["date"] == "2026-12-16" and pub4["fun_spent"] <= 90 and pub4["bank"] == 1800, "new day: %r" % pub4)
+    # fake awatcher on the port: fail closed
+    sysfake.update(games=[], aw=False, focus_app=("org.kde.kate", "x"))
+    before = json.load(open(os.path.join(tmp, "public", "leo.json")))["fun_spent"]
+    hc.run_user(conf, {}, "leo", at(16, 31, dt.date(2026, 12, 16)))
+    after = json.load(open(os.path.join(tmp, "public", "leo.json")))
+    check(after["fun_spent"] - before == 60 and not after["awatcher_ok"], "not genuine awatcher: browser open is FUN")
+    logs = open(os.path.join(tmp, "log", "2026-12-16.jsonl")).read()
+    check('"aw_err"' in logs, "awatcher problem logged")
+
+print("credits tests: PASS")

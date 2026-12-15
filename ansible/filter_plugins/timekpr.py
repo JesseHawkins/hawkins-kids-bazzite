@@ -106,6 +106,16 @@ def extract_windows(user, schedules, sets, name):
     return {str(d): (days[d].get("game") or None) for d in range(1, 8)}
 
 
+def credits_day_rules(sets, name, rule):
+    """Credit rules for one day type: the meters (rule) plus the game window and PC hours per weekday
+    from the schedule set (in_school or out_of_school). For files/hawkins-credits.py (#93)."""
+    days = sets[name]
+    out = dict(rule)
+    out["fun_window"] = {str(d): (days[d].get("game") or None) for d in range(1, 8)}
+    out["pc_hours"] = {str(d): days[d]["hours"] for d in range(1, 8)}
+    return out
+
+
 class FilterModule:
     def filters(self):
         return {
@@ -115,4 +125,5 @@ class FilterModule:
             "tk_game_seconds": tk_game_seconds,
             "tk_window_seconds": tk_window_seconds,
             "extract_windows": extract_windows,
+            "credits_day_rules": credits_day_rules,
         }
