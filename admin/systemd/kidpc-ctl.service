@@ -1,0 +1,12 @@
+[Unit]
+Description=Parent commands from the phone: ntfy kidpcs-ctl to kid PC credits (#96)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/bin/python3 -I %h/ai-root/claude/hawkins-kids-bazzite/hawkins-kids-bazzite/admin/kidpc-ctl.py listen
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=default.target

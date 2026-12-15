@@ -71,6 +71,21 @@ Every change is pushed to the PCs at once; the `kidpc-credits.timer` pushes ever
 that was off catches up. Breaks and holidays come from each kid's school calendar (`local/calendars/`). On each PC the
 engine logs every 30 s to `/var/lib/hawkins-credits/log/<date>.jsonl` (root, 14 days).
 
+From the phone (#96): in the ntfy app, subscribe to topic `kidpcs-ctl` and type a command. The reply
+arrives on `kidpcs` within seconds. Jesse and Angela can write to it.
+
+| Type | Does |
+| --- | --- |
+| `status` | FUN left, PC left and bank of every kid |
+| `+30 leo` or `award leo 30 Room cleaned` | FUN to the bank (`all` for every kid) |
+| `sick leo` / `sick leo tomorrow` | sick day (no-school rules) |
+| `free all`, `offday all 2027-01-05`, `school ruby`, `clear leo` | other day kinds; `offday all` for a snow day |
+| `help` | the list |
+
+Listener: `admin/kidpc-ctl.py` (user unit `kidpc-ctl.service`, installed by `kidpc-schedule-timer.sh`).
+Test without the phone: `python3 admin/kidpc-ctl.py dry sick leo` (parse only) or `run TEXT` (runs it).
+Token file: `local/secrets/ntfy-kidpcs-ctl.env` (users `ctl-kidpcs` and `btn-kidpcs` on the NAS ntfy).
+
 ## 2. Tune the web block list (games, doom scrolling, gambling)
 
 1. Run the web report. Read "LOOKS LIKE A GAME, NOT LISTED".
