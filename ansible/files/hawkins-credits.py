@@ -80,7 +80,8 @@ def day_kind(day, user, inputs):
             if kind == "sick":
                 return "offday", ("sick day " + note).strip()
             if kind in ("free", "school", "offday"):
-                return kind, (kind + " day " + note).strip()
+                label = {"free": "free day", "school": "school day", "offday": "no school"}[kind]
+                return kind, ("%s: %s" % (label, note)) if note else label
     off = (inputs.get("offdays") or {}).get(iso)
     if off is not None:
         return "offday", off or "no school"
@@ -395,9 +396,19 @@ def aw_events(port, t0, t1):
 
 
 def notify(user, uid, title, body):
+    """Show a notice in the user's session. Never waits and never raises.
+
+    A hung or missing notification service (plasmashell crashed) once made notify-send time out,
+    which aborted the run before the ledger was saved: no counting, no enforcement (QA, Dec 15).
+    """
     env = {"DBUS_SESSION_BUS_ADDRESS": "unix:path=/run/user/%d/bus" % uid, "PATH": "/usr/bin:/bin"}
-    subprocess.run(["runuser", "-u", user, "--", "notify-send", "-a", "Screen time", "-u", "normal",
-                    "-i", "clock", title, body], env=env, capture_output=True, timeout=10)
+    try:
+        subprocess.Popen(["timeout", "20", "runuser", "-u", user, "--", "notify-send", "-a", "Screen time",
+                          "-u", "normal", "-i", "clock", title, body], env=env, stdin=subprocess.DEVNULL,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+        return True
+    except OSError:
+        return False
 
 
 def load(path, default):
@@ -506,16 +517,16 @@ def run_user(conf, inputs, user, now):
                 rec["set_time"] = [cur_time, tleft]
         except (subprocess.CalledProcessError, OSError) as err:
             rec["tk_err"] = str(err)[:120]
+    outbox = []                                    # notices go out only after the ledger is saved
     for key, title, body in notices(rules, led, left, spending, bool(games), grace_started, now):
         led["sent"].append(key)
         events.append({"event": "notice", "key": key, "title": title})
-        if enforce and has_session:
-            notify(user, uid, title, body)
+        outbox.append((title, body))
     for e in events:
-        if e["event"] == "award" and enforce and has_session:
-            notify(user, uid, "+%d minutes of FUN%s" % (e["seconds"] // 60, (" from " + e["by"]) if e["by"] else ""),
-                   (e["note"] + " " if e["note"] else "") + "Bank: %d min. You can use up to %d min a day on top of your base."
-                   % (e["bank"] // 60, (rules["fun_max"] - rules["fun_base"]) // 60))
+        if e["event"] == "award":
+            outbox.append(("+%d minutes of FUN%s" % (e["seconds"] // 60, (" from " + e["by"]) if e["by"] else ""),
+                           (e["note"] + " " if e["note"] else "") + "Bank: %d min. You can use up to %d min a day on top "
+                           "of your base." % (e["bank"] // 60, (rules["fun_max"] - rules["fun_base"]) // 60)))
         log(now, dict(e, user=user))
     if (step and (cost["fun"] or cost["pc"])) or events or any(k in rec for k in ("set_play", "set_time", "tk_err", "aw_err")):
         log(now, rec)
@@ -536,6 +547,12 @@ def run_user(conf, inputs, user, now):
                   for s in inputs.get("sales") or [] if s.get("from", "") <= today <= (s.get("to") or "9999")
                   and ("*" in (s.get("users") or ["*"]) or user in s.get("users", []))],
     }, 0o644)
+    if enforce and has_session:
+        for title, body in outbox:
+            try:
+                notify(user, uid, title, body)
+            except Exception as err:  # noqa: BLE001 (a notice must never undo the run)
+                log(now, {"user": user, "notify_err": str(err)[:120]})
     return rec
 
 
