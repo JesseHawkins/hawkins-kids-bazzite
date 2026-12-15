@@ -1,0 +1,21 @@
+# Wall display server (#101): static files for the TRMNL Kindle client.
+# Run from the repo root: docker compose -f admin/wall/docker-compose.yml up -d
+# Host network, so the Caddyfile sees the Kindle's real address. Port 8091.
+name: kidpc-wall
+services:
+  wall:
+    image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    network_mode: host
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: [/data, /config]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro,Z
+      - ../../local/wall:/srv:ro,z
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8091/healthz"]
+      interval: 60s
+      timeout: 5s
+      retries: 3

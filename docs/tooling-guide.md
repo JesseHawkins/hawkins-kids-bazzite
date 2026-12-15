@@ -147,6 +147,8 @@ installs both). Force a set by hand:
 `ansible-playbook timekpr.yml -e timekpr_schedule=out_of_school`.
 Game windows are enforced to the minute by `hawkins-screentime` on each PC (every minute).
 
+The Kindle wall display updates itself every 5 minutes from the same meters and calendars. Setup, preview and fixes: `docs/wall-display.md`.
+
 ## 4. Review and fix the start menu (names, duplicates, folders)
 
 1. List it: `python3 catalog/list_menu.py` (menu order, plus duplicate menu names, apps, Flathub ids).

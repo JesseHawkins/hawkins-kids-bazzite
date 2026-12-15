@@ -1,0 +1,10 @@
+[Unit]
+Description=Wall display picture, every 5 minutes
+
+[Timer]
+OnCalendar=*-*-* *:00/5:40
+AccuracySec=5s
+Persistent=true
+
+[Install]
+WantedBy=timers.target

@@ -358,6 +358,12 @@ earlier attempt. Konsole was launched from Leo's start menu on Nov 30 at 5:10 PM
 - `hawkins-mytime` (kid, kdialog): day kind, FUN left and hours, PC TIME, bank, sales, what the time went to; "Ask for more FUN" (2 a day). Kid wording, app names from desktop files and Steam manifests.
 - An ask is a file in `/var/lib/hawkins-credits/asks` (1733: create only). The engine checks the owner, the daily limit and enforce mode, then posts to `kidpcs` with +15, +30 and No buttons (they write `kidpcs-ctl` with the `btn-kidpcs` token in `/etc/hawkins/ntfy-buttons.env`, root only). A failed send keeps the ask for the next run. "No" sends the kid a notice through the new `message` command.
 - Hidden until the family agrees (Jesse, Dec 15): `credits_kid_ui: false` keeps the desktop launcher off; asks are ignored in observe mode. The start menu entry needs an image change: add it on switch day.
+- Proven on juno (guest enforced, Dec 15): the window showed guest's meters; an ask reached `kidpcs` with +15, +30 and No; the +15 button (same POST as the phone) put 15 min in the bank within one engine run; a kid cannot list the asks folder.
+
+### Dec 15: wall display picture and server (#101)
+- `admin/kidpc-wall.py` renders one 1072x1448 gray PNG for the Kindle every 5 minutes (homelab timer). A pinned Caddy container serves it plus `api/display` on port 8091, to the Kindle's address only. Details and setup: `docs/wall-display.md`.
+- Decision: no Terminus server. The TRMNL Kindle client calls only `GET /api/display` (read in its script, Dec 15), so two static files replace a Ruby app, Postgres and an account.
+- Waiting on Jesse: the Kindle jailbreak (physical), one firewall rule on homelab (outside this project), and approval for weather (sends the home location to a weather service) and the calendar link.
 
 ### Dec 15: parent commands from the phone (#96)
 - Topic `kidpcs-ctl` on the NAS ntfy, read by `admin/kidpc-ctl.py` on homelab (user service). It calls `kidpc-credits.py` (award, sick, free, offday, school, clear, status) and replies on `kidpcs`.
