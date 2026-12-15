@@ -89,6 +89,9 @@ ff_policy_reference: /etc/hawkins/firefox-policies.json
 #               enforce = the engine sets Timekpr's game time and time left, and sends notices;
 #                         hawkins-screentime (game windows only) is switched off.
 credits_mode: observe
+# Users enforced while credits_mode is observe: test accounts only, never a kid before the family
+# agrees to the plan (Jesse, Dec 15). hawkins-screentime skips them. Set per PC with -e or host vars.
+credits_enforce_users: []
 credits_rules:
   school: {fun_base: 3600, fun_max: 7200, pc_cap: 14400}     # 1 h FUN, up to 2 h with the bank, 4 h PC
   offday: {fun_base: 10800, fun_max: 14400, pc_cap: 21600}   # weekends, breaks, holidays, sick days

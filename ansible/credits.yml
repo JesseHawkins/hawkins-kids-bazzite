@@ -118,7 +118,7 @@
       ansible.builtin.copy:
         dest: "{{ credits_conf }}"
         content: "{{ {
-          'mode': credits_mode, 'pc': inventory_hostname, 'users': credits_users,
+          'mode': credits_mode, 'enforce_users': credits_enforce_users, 'pc': inventory_hostname, 'users': credits_users,
           'rules': {'school': timekpr_schedule_sets | credits_day_rules('in_school', credits_rules.school),
                     'offday': timekpr_schedule_sets | credits_day_rules('out_of_school', credits_rules.offday)},
           'bank_max': credits_bank_max, 'grace': credits_grace, 'penalties_enabled': credits_penalties_enabled,

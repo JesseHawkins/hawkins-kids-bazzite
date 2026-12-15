@@ -12,6 +12,8 @@ Timekpr cannot start or stop games at 16:15: it works in whole hours. This runs 
 State is read from the clock and Timekpr each run, so a PC that boots mid-window catches up.
 Config: /etc/hawkins/screentime.json (written by ansible/timekpr.yml):
   {"users": {"leo": {"1": "1615-1930", "2": null, ...}}}   weekday 1 = Monday, null = no games
+Users the credit engine enforces (enforce_users in /etc/hawkins/credits.json) are skipped: the engine
+sets their game time, and two writers would fight.
 """
 import datetime
 import json
@@ -23,6 +25,7 @@ import sys
 CONF = os.environ.get("HAWKINS_SCREENTIME_CONF", "/etc/hawkins/screentime.json")
 STATE_DIR = os.environ.get("HAWKINS_SCREENTIME_STATE", "/var/lib/hawkins-screentime")
 TIMEKPRA = os.environ.get("TIMEKPRA", "/usr/bin/timekpra")
+CREDITS_CONF = os.environ.get("HAWKINS_CREDITS_CONF", "/etc/hawkins/credits.json")
 SLACK = 90  # seconds: do not touch the allowance for smaller differences
 
 
@@ -86,7 +89,13 @@ def run(now=None):
     today = now.date().isoformat()
     now_min = now.hour * 60 + now.minute
     status = 0
+    try:
+        skip = set(json.load(open(CREDITS_CONF)).get("enforce_users", []))
+    except (OSError, ValueError):
+        skip = set()
     for user, days in conf["users"].items():
+        if user in skip:
+            continue
         try:
             window = parse_window(days.get(str(now.isoweekday())))
             left, running = userinfo(user)
