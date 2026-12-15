@@ -1,0 +1,6 @@
+[Unit]
+Description=Save each kid's PC use for the day (#89)
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 %h/ai-root/claude/hawkins-kids-bazzite/hawkins-kids-bazzite/admin/kidpc-usage-snapshot.py collect --days 2

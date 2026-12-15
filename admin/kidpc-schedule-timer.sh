@@ -3,9 +3,10 @@
 #   kidpc-schedule: daily 00:10, applies the screen-time schedule to the PCs (timekpr.yml).
 #   kidpc-webgames: every minute, blocks web game sites in AdGuard outside the game window.
 #   kidpc-infractions: every 2 minutes, posts blocked-site attempts to ntfy topic kidpcs (#86).
+#   kidpc-usage-snapshot: 20:10 and 23:50, saves each kid's day to local/usage/ (#89).
 set -euo pipefail
 D="$HOME/.config/systemd/user"; S="$(cd "$(dirname "$0")" && pwd)/systemd"
-UNITS=(kidpc-schedule kidpc-webgames kidpc-infractions)
+UNITS=(kidpc-schedule kidpc-webgames kidpc-infractions kidpc-usage-snapshot)
 case "${1:-}" in
   install) mkdir -p "$D"
            for u in "${UNITS[@]}"; do cp "$S/$u".{service,timer} "$D"/; done

@@ -313,3 +313,11 @@ earlier attempt. Konsole was launched from Leo's start menu on Nov 30 at 5:10 PM
 - Proven on leo: a changed `policies.json` was restored and alerted; a fake guest profile with VPN state `active` alerted twice; all three messages arrived on ntfy (auditor token). Game-close alerts are proven by tests with the real Dec 14 log lines only.
 - Lesson: DNS lookups are not visits. Bored Button pages looked up `www.facebook.com` (embedded buttons), and a fresh Firefox start looked up Juno's top sites. The alert says "blocked lookups".
 
+### Dec 14: daily usage history, data before any cut in access (#89)
+- Jesse, Dec 14: back a reduction of access with data, not gut feel. `admin/kidpc-usage-snapshot.py` saves each kid's day on homelab (`local/usage/`, never in git); timer 20:10 and 23:50; first run backfilled Dec 7 to 14.
+- AdGuard's query log API stopped returning rows after part of the log (origin at 06:10 the same day, replica at Dec 13 07:53) although both servers keep 7 days and the files hold Dec 3 onward. The collector reads the log files over ssh (read only) and takes newer lookups, still in memory, from the API.
+- Steam: a session runs from the first process Steam adds to a game to the last one it removes (journal). Steam's own play counters are per account, not per PC: kept in the file, not used in the report.
+- Prism counts play seconds per instance (`totalTimePlayed`); the nightly difference gives Minecraft time.
+- Found with it: Leo played Happy Wheels (totaljerkface.com, 24 min) and Ragdoll Playground (6 min) at 14:44 to 15:15, outside the game window, 9 minutes after taming.io was blocked. Both added to `[block]`. His System Settings visits (Dec 12, Dec 14) were the Sound page only.
+- Lesson: admin `dig` tests from a kid PC land in the kid's DNS log and alerts. Record them in `local/usage/test-windows.txt`; prefer AdGuard's `check_host` API.
+

@@ -13,12 +13,29 @@ PCs: `kidpc-juno` (.20), `kidpc-leo` (.21), `kidpc-ruby` (.22). Kids: juno, leo,
 | Which sites, who, how long (last 24 h) | `python3 admin/kidpc-web-report.py` |
 | What a kid tried that was blocked, live | ntfy topic `kidpcs` (below) |
 | Same, one kid, longer, more rows | `python3 admin/kidpc-web-report.py --kid ruby --hours 72 --top 60` |
+| Day by day, weeks back: PC, web, YouTube, games, blocked, Settings pages | `python3 admin/kidpc-usage-snapshot.py report --days 14` (add `--kid leo`) |
 
 - Web report sources: both AdGuard servers (DNS) and each kid's Firefox history (real time on page).
   AdGuard keeps 7 days at most. If it prints `WARNING ... log only reaches back`, run it again.
 - Blind spots: private windows, cleared history, apps other than Firefox. Steam and Minecraft time
   come from `kidpc-usage.sh`, not the web report.
 - Its sections: block-list hits, ask-list hits, "looks like a game, not listed", other sites.
+
+### Usage history (data before any change in access, #89)
+
+- Timer `kidpc-usage-snapshot` (20:10 and 23:50) saves one file per kid per day in `local/usage/<kid>/`
+  (gitignored, mode 700). It keeps what AdGuard drops after 7 days. Backfill: `collect --days 8`.
+- Day file: every DNS lookup (both servers, read from the query log files over `ssh dns` and `ssh nas`,
+  read only), Firefox visits and time on page, KDE app launches and Settings pages, Steam game
+  sessions (journal), Minecraft launches, Timekpr kills, and play counters (Timekpr, Prism, Steam).
+- Report columns: `pc` Timekpr PC time (nightly runs only); `web` Firefox time on page; `web-in` and
+  `web-out` inside and outside the game window; `steam` game process time (a game left open counts);
+  `mcraft` Prism play time from the counter difference of two nightly runs; `blocked` listed sites
+  AdGuard blocked (lookups, not visits; ads and trackers not counted).
+- Admin tests from a kid PC look like the kid. Add the window to `local/usage/test-windows.txt`
+  (`kid start end note`); the report leaves those lookups out. Better: test with AdGuard's
+  `check_host` API, not `dig` on the kid PC.
+- Not yet: focus time (which window was in front, idle). That is ActivityWatch (#31).
 
 ### Alerts on the phone (ntfy topic `kidpcs`, #86)
 
@@ -151,6 +168,6 @@ Always `--check -l kidpc-leo` first. Second run = `changed=0`.
 - Remove build sudo at the end of the build (#30). It breaks the daily timer and the web report's
   history source until a replacement is chosen.
 - Live MPK input in LMMS (#73).
-- Not built: full activity tracking (ActivityWatch or awatcher), Grafana report.
+- Not built: focus time (ActivityWatch or awatcher, #31), Grafana report. Daily usage history is built (#89).
 - Unexplained: Ruby's timer was stopped from 08:20 to 16:30 on Dec 5.
 - Steam appears to run overnight on the PCs (steam servers contacted until 01:20).

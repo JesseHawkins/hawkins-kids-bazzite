@@ -42,5 +42,6 @@ python3 -I tests/test_screentime.py
 python3 -I tests/test_webgames_dns.py
 python3 -I tests/test_guard.py >/dev/null
 python3 -I tests/test_infractions.py
+python3 -I tests/test_usage_snapshot.py
 test -s "$T/etc/screentime.json" || fail "screentime.json not written"
 echo "PASS"
