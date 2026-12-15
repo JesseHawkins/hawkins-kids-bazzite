@@ -188,8 +188,15 @@ def session_active(user):
 
 
 def restart_watcher(user):
-    r = subprocess.run(["systemctl", "--user", "-M", user + "@", "restart", "hawkins-awatcher.service"],
+    """Restart the user's awatcher unit. Not `systemctl --user -M user@`: from a system service that
+    failed with "Connection reset by peer" (juno, Dec 15). runuser with the user's bus works."""
+    uid = pwd.getpwnam(user).pw_uid
+    r = subprocess.run(["runuser", "-u", user, "--", "env", "XDG_RUNTIME_DIR=/run/user/%d" % uid,
+                        "DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/%d/bus" % uid,
+                        "systemctl", "--user", "restart", "hawkins-awatcher.service"],
                        capture_output=True, text=True, timeout=30)
+    if r.returncode:
+        print("restart awatcher for %s: %s" % (user, r.stderr.strip()[:200]), file=sys.stderr)
     return r.returncode == 0
 
 
