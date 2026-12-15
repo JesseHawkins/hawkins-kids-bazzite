@@ -52,4 +52,8 @@ for bad in (["award", "leo", "0"], ["award", "bob", "10"], ["sale", "--meter", "
 assert applied == [], "a day in the future does not re-apply the schedule"
 kc.main(["day", "juno", "today", "sick"])
 assert applied == [1], "a day set for today re-applies the schedule now"
+kc.main(["award", "guest", "10"])
+d = json.load(open(os.environ["KIDPC_CREDITS_DATA"]))
+assert d["awards"][-1]["user"] == "guest", "guest by name"
+assert "guest" not in kc.kids("all"), "all is the kids only"
 print("credits admin tests: PASS")
