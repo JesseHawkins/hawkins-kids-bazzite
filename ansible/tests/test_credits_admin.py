@@ -12,6 +12,8 @@ spec = importlib.util.spec_from_file_location("kc", ROOT / "admin" / "kidpc-cred
 kc = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(kc)
 kc.push = lambda d=None, quiet=False: 0          # never touch the PCs from a test
+applied = []
+kc.apply_schedule_now = lambda: applied.append(1)  # never start the real schedule job
 
 cal_dir = pathlib.Path(tempfile.mkdtemp())
 os.environ["HAWKINS_CALENDARS"] = str(cal_dir)
@@ -47,4 +49,7 @@ for bad in (["award", "leo", "0"], ["award", "bob", "10"], ["sale", "--meter", "
         assert e.code not in (0, None)
         continue
     raise SystemExit("FAIL: accepted " + " ".join(bad))
+assert applied == [], "a day in the future does not re-apply the schedule"
+kc.main(["day", "juno", "today", "sick"])
+assert applied == [1], "a day set for today re-applies the schedule now"
 print("credits admin tests: PASS")

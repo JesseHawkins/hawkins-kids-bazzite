@@ -344,4 +344,5 @@ earlier attempt. Konsole was launched from Leo's start menu on Nov 30 at 5:10 PM
 - Fail safe: no map, no school or no file for a kid gives every weekday as a school day (stricter) and a warning. A calendar file with a typo stops the run with the line number, so a break is never dropped quietly.
 - 2026-27 entered from the district PDF (copy in `local/calendars/`). Mar 19 is off unless it becomes a snow make-up day; Jun 15-17 are summer unless 2+ snow days. Summer runs to Aug 31: add the 2027-28 calendars before then.
 - Snow days and other surprise closures: `kidpc-credits.py day all DATE offday NOTE`. Sick days: `day KID DATE sick`.
+- Days a parent sets (CLI or phone) also drive the Timekpr schedule, the web game DNS windows and the usage report: sick, offday and free use the out-of-school set, school forces the in-school set. A day set for today re-runs `kidpc-schedule.service` at once. Lesson (Dec 15): a by-hand `-e timekpr_schedule=out_of_school` for Leo's sick day was undone by the next full `timekpr.yml` run; a parent day survives every run.
 

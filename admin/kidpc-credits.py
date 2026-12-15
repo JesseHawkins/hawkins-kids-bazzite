@@ -98,6 +98,18 @@ def next_off(kid, today):
                                             "%s (%s)" % (nxt, days[nxt]) if nxt else "none in the calendar")
 
 
+def apply_schedule_now():
+    """Re-run the Timekpr schedule (game windows, PC hours) on all PCs now, in the background.
+
+    Same job as the 00:10 timer. Used when a parent sets a day for today: the PCs follow in about
+    a minute instead of at midnight.
+    """
+    r = subprocess.run(["systemctl", "--user", "start", "--no-block", "kidpc-schedule.service"],
+                       capture_output=True, text=True)
+    print("schedule: %s" % ("applying now (about a minute)" if r.returncode == 0 else
+                            "could not start kidpc-schedule.service: " + (r.stderr.strip() or "?")))
+
+
 def status():
     print("%-6s %-8s %-11s %9s %9s %6s %5s  %s" % ("kid", "day", "game hours", "FUN left", "PC left", "bank", "mode", "playing / watcher"))
     for kid, host in PCS.items():
@@ -192,6 +204,9 @@ def main(argv=None):
             else:
                 book[day] = {"kind": args.kind, "note": " ".join(args.note), "at": now}
             print("%s %s: %s" % (args.kid if kid is None else kid, day, args.kind))
+        if day == dt.date.today().isoformat():
+            save(d)
+            apply_schedule_now()
     elif args.cmd == "sale":
         match = {}
         for m in args.match:
