@@ -343,6 +343,10 @@ earlier attempt. Konsole was launched from Leo's start menu on Nov 30 at 5:10 PM
 - Proven: the engine set guest's Timekpr time left to the 4 h school cap; game time 0 outside the window; a stand-in game (`lutris-wrapper` argv) started outside the window was closed within 10 s; awatcher started by itself at login.
 - Bug found (fail open): with no notification service, `notify-send` timed out; the timeout aborted the run before the ledger was saved, every 30 s. No counting, and the game was never closed. Fix: notify never waits or raises; notices go out after the ledger and public file are saved. Regression test reproduces it.
 
+### Dec 15: health alerts for the credit system (#94)
+- `hawkins-guard` (root, every minute) checks the engine's public files. Older than 3 minutes with the PC up 5+ minutes: p4 "screen-time engine stopped" (once per 6 h). A user with an active session whose awatcher is down 3 minutes: restart it, p3 "activity watcher down" (once an hour per user). Fail closed meanwhile: games cost FUN, an open browser counts as FUN.
+- Proven: awatcher starts by itself at a new login (guest on juno, Dec 15).
+
 ### Dec 15: parent commands from the phone (#96)
 - Topic `kidpcs-ctl` on the NAS ntfy, read by `admin/kidpc-ctl.py` on homelab (user service). It calls `kidpc-credits.py` (award, sick, free, offday, school, clear, status) and replies on `kidpcs`.
 - Not the homelab `cmd` topic: writing to `cmd` can restart containers; Angela gets write on `kidpcs-ctl` only.
