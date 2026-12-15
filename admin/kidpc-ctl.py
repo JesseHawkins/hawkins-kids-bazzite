@@ -5,9 +5,9 @@ Type a command in the ntfy app (topic kidpcs-ctl), or tap a button on a kidpcs a
   help                              this list
   status                            FUN, PC TIME and bank of every kid now
   award KID|all MINUTES [note]      add FUN to the bank (1 to 240 minutes)
-  sick KID|all [today|tomorrow|DATE]     sick day: no-school rules
+  sick KID|all [today|tomorrow|DATE] [note]   sick day: no-school rules
   free KID|all [DAY]                no FUN limit that day (PC hours still hold)
-  offday KID|all [DAY]              no-school rules (snow day)
+  offday KID|all [DAY] [note]       no-school rules ('offday all snow day')
   school KID|all [DAY]              school rules even if the calendar says otherwise
   clear KID|all [DAY]               remove a day set above
   no KID [text]                     answer a kid's ask with no (the kid gets a notice)
@@ -89,10 +89,16 @@ def parse(text, today=None):
         if len(words) != 2 or not words[1].isdigit():
             raise ValueError("apply N (a sale from the weekly report)")
         return ["apply", int(words[1])]
-    if head in DAY_KINDS:
-        if len(words) not in (2, 3):
-            raise ValueError("%s KID [today|tomorrow|YYYY-MM-DD]" % head)
-        return ["day", words[1].lower(), day_arg(words[2] if len(words) == 3 else None, today), head]
+    if head in DAY_KINDS:                                         # "offday all [tomorrow] snow day"
+        if len(words) < 2:
+            raise ValueError("%s KID [today|tomorrow|YYYY-MM-DD] [note]" % head)
+        rest = words[2:]
+        when = rest.pop(0) if rest and re.fullmatch(r"today|tomorrow|\d{4}-\d\d-\d\d", rest[0].lower()) else None
+        if rest and re.match(r"\d|to|tm", rest[0].lower()):      # "tomorow", "12/16": a date typo, not a note
+            raise ValueError("day must be today, tomorrow or YYYY-MM-DD, not %r" % rest[0])
+        if head == "clear" and rest:
+            raise ValueError("clear KID [today|tomorrow|YYYY-MM-DD] (no note)")
+        return ["day", words[1].lower(), day_arg(when, today), head] + rest
     raise ValueError("unknown command %r. Send help for the list." % words[0])
 
 
