@@ -23,6 +23,7 @@ assert "plasmashell" not in t and "Counting only" not in t, t
 t = mt.text(dict(P, mode="observe", day="offday", reason="sick day", free=False, fun_window=None))
 assert "No school today (sick day)" in t and "No FUN hours today" in t and "Counting only" in t, t
 assert "FUN: no limit today" in mt.text(dict(P, free=True, day="free"))
+assert mt.text(dict(P, day="offday", reason="no school: snow day")).startswith("No school today (snow day)")
 assert mt.clock("09:30") == "9:30 AM" and mt.clock("12:05") == "12:05 PM" and mt.clock("00:10") == "12:10 AM"
 
 # ask: writes one file named user.<time> in the asks folder

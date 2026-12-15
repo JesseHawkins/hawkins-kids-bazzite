@@ -75,6 +75,9 @@ def text(p):
     lines = []
     day = {"school": "School day", "offday": "No school today", "free": "Free day"}.get(p["day"], p["day"])
     reason = p.get("reason") or ""
+    for prefix in ("no school: ", "free day: ", "school day: "):
+        if reason.startswith(prefix):
+            reason = reason[len(prefix):]                 # "no school: snow day" -> "No school today (snow day)"
     lines.append("%s%s" % (day, (" (%s)" % reason) if reason and reason not in ("school day", "weekend", "free day") else ""))
     lines.append("")
     if p.get("free"):
