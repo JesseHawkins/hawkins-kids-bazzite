@@ -338,6 +338,11 @@ earlier attempt. Konsole was launched from Leo's start menu on Nov 30 at 5:10 PM
 - Gap found: no winter break in the calendar. Fixed the same day (next section).
 - Decision (Jesse, Dec 15): the kids agree to the plan before anything is enforced on them. Until then `credits_mode` stays observe (no notices, no Timekpr changes for kids). `credits_enforce_users` enforces test accounts only (guest), and `hawkins-screentime` skips those users so the two never set the same game time.
 
+### Dec 15: guest enforcement QA on juno (#93)
+- Method: real logind session for guest (`systemd-run -p PAMName=login -p TTYPath=/dev/tty6`, `XDG_SESSION_TYPE=wayland`), Juno's own locked session untouched. KWin got no display (`Failed to open drm device`), so no plasmashell and no notification service; Timekpr, awatcher and the engine worked.
+- Proven: the engine set guest's Timekpr time left to the 4 h school cap; game time 0 outside the window; a stand-in game (`lutris-wrapper` argv) started outside the window was closed within 10 s; awatcher started by itself at login.
+- Bug found (fail open): with no notification service, `notify-send` timed out; the timeout aborted the run before the ledger was saved, every 30 s. No counting, and the game was never closed. Fix: notify never waits or raises; notices go out after the ledger and public file are saved. Regression test reproduces it.
+
 ### Dec 15: parent commands from the phone (#96)
 - Topic `kidpcs-ctl` on the NAS ntfy, read by `admin/kidpc-ctl.py` on homelab (user service). It calls `kidpc-credits.py` (award, sick, free, offday, school, clear, status) and replies on `kidpcs`.
 - Not the homelab `cmd` topic: writing to `cmd` can restart containers; Angela gets write on `kidpcs-ctl` only.

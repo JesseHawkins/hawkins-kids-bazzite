@@ -10,6 +10,7 @@ import importlib.util
 import json
 import os
 import pathlib
+import subprocess
 import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -235,4 +236,26 @@ with tempfile.TemporaryDirectory() as tmp:
     logs = open(os.path.join(tmp, "log", "2026-12-16.jsonl")).read()
     check('"aw_err"' in logs, "awatcher problem logged")
 
+# --- QA Dec 15: a hanging notify-send must not stop counting or enforcement ---
+with tempfile.TemporaryDirectory() as tmp:
+    hc.VAR = tmp
+    calls = []
+    sysfake.update(games=["lutris-wrapper"], aw=True, focus_app=(FF, YT), session=(True, True),
+                   tk={"PLAYTIME_LEFT_DAY": 0, "TIME_LEFT_DAY": 45000})
+    def hang(u, uid, t, b):
+        raise subprocess.TimeoutExpired("notify-send", 10)
+    hc.notify = hang
+    conf = dict(CONF, mode="observe", users=["guest"], enforce_users=["guest"])
+    inp = {"user_days": {"guest": {TUE.isoformat(): {"kind": "offday", "note": "QA"}}}}
+    t = at(12, 52)
+    hc.run_user(conf, inp, "guest", t)
+    led_path = os.path.join(tmp, "state", "guest.json")
+    led = json.load(open(led_path)); led["base_used"] = led["fun_spent"] = 3 * H - 200; json.dump(led, open(led_path, "w"))
+    for i in range(1, 6):
+        hc.run_user(conf, inp, "guest", t + dt.timedelta(seconds=30 * i))
+    g = json.load(open(os.path.join(tmp, "public", "guest.json")))
+    check(g["fun_left"] <= 200 - 120 and g["playing"] == ["lutris-wrapper"], "counting goes on when notify hangs: %r" % g["fun_left"])
+    check(g["reason"] == "no school: QA", "reason wording: %r" % g["reason"])
+    check(any(c[0] == "--setplaytimeleft" for c in calls), "enforcement goes on when notify hangs")
+    check("notify_err" in open(os.path.join(tmp, "log", TUE.isoformat() + ".jsonl")).read(), "notify error logged")
 print("credits tests: PASS")
