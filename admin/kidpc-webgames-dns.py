@@ -134,9 +134,12 @@ def kid_pcs(inventory_text):
     return out
 
 
-def game_window(kid, now, group_vars, calendar_text):
-    """(start, end) minutes for the kid's game window on now's day, or None (no games that day)."""
-    set_name = school.school_schedule(calendar_text, now.date())
+def game_window(kid, now, group_vars, calendar_text, set_name=None):
+    """(start, end) minutes for the kid's game window on now's day, or None (no games that day).
+
+    set_name (in_school, out_of_school) wins; without it the schedule comes from calendar_text.
+    """
+    set_name = set_name or school.school_schedule(calendar_text, now.date())
     windows = tk.extract_windows(kid, group_vars.get("timekpr_schedules") or {}, group_vars["timekpr_schedule_sets"], set_name)
     return screentime.parse_window(windows[str(now.isoweekday())])
 
@@ -250,7 +253,7 @@ def main():
     kids, blocked, report = [], [], []
     for host, kid in kid_pcs((ANSIBLE / "inventory.ini").read_text()):
         ip = socket.gethostbyname(host)  # fails loudly: never drop a kid from the rules by accident
-        win = game_window(kid, now, group_vars, school.kid_calendar(kid)[1])
+        win = game_window(kid, now, group_vars, None, school.kid_school_schedule(kid, now.date()))
         out = outside_window(win, now)
         kids.append((kid, ip))
         report.append((kid, ip, win, out))

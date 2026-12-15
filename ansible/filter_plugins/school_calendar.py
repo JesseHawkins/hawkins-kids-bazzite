@@ -10,9 +10,14 @@ Every date a calendar does not list is a school day (weekends are handled by the
 A kid with no school, or a school with no file, gets every day as a school day (the stricter rules)
 and a warning on stderr. Set HAWKINS_CALENDARS to use another folder (tests do).
 
+A day a parent sets (kidpc-credits.py day, or the phone) wins over the calendar: sick, offday and free
+give the out-of-school schedule, school gives the in-school one. Per-kid days win over all-kid days.
+File: local/credits/parents.json (KIDPC_CREDITS_DATA overrides it).
+
 Used by: timekpr.yml (filter kid_school_schedule), admin/kidpc-webgames-dns.py,
 admin/kidpc-credits.py, admin/kidpc-usage-snapshot.py.
 """
+import json
 import os
 import pathlib
 import re
@@ -24,6 +29,27 @@ _RULE = re.compile(
     r"^out of school:\s*(\d{4}-\d{2}-\d{2})(?:\s+to\s+(\d{4}-\d{2}-\d{2}))?\s*$", re.IGNORECASE
 )
 _NAME = re.compile(r"^[a-z0-9][a-z0-9_-]*$")
+
+
+PARENT_SETS = {"sick": "out_of_school", "offday": "out_of_school", "free": "out_of_school", "school": "in_school"}
+
+
+def parents_file():
+    return pathlib.Path(os.environ.get("KIDPC_CREDITS_DATA") or ROOT / "local" / "credits" / "parents.json")
+
+
+def parent_day(kid, day, path=None):
+    """Kind a parent set for this kid on day (sick, free, offday, school), or None."""
+    try:
+        d = json.loads(pathlib.Path(path or parents_file()).read_text())
+    except (OSError, ValueError):
+        return None
+    iso = _day(day).isoformat()
+    for book in (((d.get("user_days") or {}).get(kid)) or {}, d.get("days") or {}):
+        kind = (book.get(iso) or {}).get("kind")
+        if kind:
+            return kind
+    return None
 
 
 def calendar_dir():
@@ -126,7 +152,14 @@ def kid_calendar(kid, cal_dir=None):
 
 
 def kid_school_schedule(kid, day=None):
-    """Ansible filter: 'in_school' or 'out_of_school' for this kid's school on day (default today)."""
+    """Ansible filter: 'in_school' or 'out_of_school' for this kid on day (default today).
+
+    A day a parent set wins; otherwise the kid's school calendar.
+    """
+    day = _day(day)
+    kind = parent_day(kid, day)
+    if kind in PARENT_SETS:
+        return PARENT_SETS[kind]
     return school_schedule(kid_calendar(kid)[1], day)
 
 

@@ -16,6 +16,7 @@ spec = importlib.util.spec_from_file_location("ctl", ROOT / "admin" / "kidpc-ctl
 ctl = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(ctl)
 ctl.kc.push = lambda d=None, quiet=False: print("kidpc-juno: not reachable, the next push catches up") or 0
+ctl.kc.apply_schedule_now = lambda: print("schedule: applying now (about a minute)")  # never start the real job
 
 T = dt.date(2026, 12, 15)
 assert ctl.parse("award leo 30 room cleaned", T) == ["award", "leo", "30", "room", "cleaned"]

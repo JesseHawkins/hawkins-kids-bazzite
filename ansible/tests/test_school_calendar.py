@@ -10,6 +10,7 @@ from datetime import date
 HERE = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE / "filter_plugins"))
 import school_calendar as sc  # noqa: E402
+os.environ["KIDPC_CREDITS_DATA"] = "/nonexistent/parents.json"   # never read the real parent days
 
 TEXT = "# note\nout of school: 2026-12-19 to 2027-01-03   # winter\nOut Of School: 2027-02-15\n"
 CASES = [("2026-12-18", "in_school"), ("2026-12-19", "out_of_school"), ("2027-01-03", "out_of_school"),
@@ -50,6 +51,20 @@ try:
     raise SystemExit("a calendar with a typo must fail loudly")
 except ValueError as e:
     assert "middle.txt: line 1" in str(e), e
+# A day a parent set wins over the calendar; per kid wins over all kids.
+pf = d / "parents.json"
+pf.write_text('{"user_days": {"leo": {"2026-12-15": {"kind": "sick"}, "2026-12-19": {"kind": "school"}}},'
+              ' "days": {"2026-12-16": {"kind": "offday"}, "2026-12-15": {"kind": "school"}}}')
+os.environ["KIDPC_CREDITS_DATA"] = str(pf)
+assert sc.parent_day("leo", "2026-12-15") == "sick" and sc.parent_day("ruby", "2026-12-15") == "school"
+assert sc.kid_school_schedule("leo", "2026-12-15") == "out_of_school", "sick day: no-school schedule"
+assert sc.kid_school_schedule("ruby", "2026-12-15") == "in_school"
+assert sc.kid_school_schedule("ruby", "2026-12-16") == "out_of_school", "snow day for all"
+assert sc.kid_school_schedule("leo", "2026-12-19") == "in_school", "forced school day beats the break"
+assert sc.kid_school_schedule("ruby", "2026-12-19") == "out_of_school", "calendar when no parent day"
+pf.write_text("not json")
+assert sc.kid_school_schedule("leo", "2026-12-15") == "in_school", "broken parents file: calendar only"
+os.environ["KIDPC_CREDITS_DATA"] = str(d / "missing.json")
 for bad in ("leo elem", "leo: ", ": elem", "leo: el/../x"):
     try:
         sc.kid_schools(bad)
