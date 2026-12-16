@@ -30,12 +30,29 @@ sudo firewall-cmd --permanent --add-rich-rule='rule family="ipv4" source address
 sudo firewall-cmd --reload
 ```
 
-Kindle (Jesse, physical, about 30 minutes). Firmware 5.15.1 is below the WinterBreak limit.
-1. Jailbreak with WinterBreak, then install KUAL and MRPI (steps in the client's JAILBREAK.md).
-2. Install the client: `mbirth/trmnl-kindle` (MIT), tested on a Paperwhite 10th gen with firmware 5.15.1.1.
-   Copy `zip_example/` to `extensions/TRMNL_KINDLE/` on the Kindle.
-3. In `TRMNL.conf`: `BASE_URL="http://10.42.67.245:8091"`, `API_KEY="wall"` (the server ignores it).
-4. Start it from KUAL. Keep the Kindle on its charger.
+Kindle (Jesse, physical). Firmware 5.15.1 (388934 042) is below the WinterBreak limit. Done on this Kindle:
+1. Jailbroken with WinterBreak (`jb.sh v2.6.0`), hotfix run (`libkh/bin/fbink` present).
+2. Files copied from homelab, only into `extensions/` and `mrpackages/`:
+   - `extensions/MRInstaller/` from `kual-mrinstaller-1.7.N-r19303.tar.xz`
+     (sha256 `36b3c28a44ad1a91609cc82d2bb9836ad6d7125ba1f63596307bf93f17a9255e`).
+   - `mrpackages/Update_KUALBooklet_c6ac782_install.bin` from `KUAL-c6ac782-20250419.tar.xz`
+     (tar sha256 `8dace9db8ff7b7de80662a48e830296990e978efc71c281efde43b370bc7afe3`, bin sha256
+     `1cc7bd5d8744e48c390b310717311d513a8c05547101791880af6fd4f241a765`).
+   - `extensions/TRMNL_KINDLE/` from `mbirth/trmnl-kindle` commit `3466e1dd3f08c6c17e3f1c66fb5dbdd7faf5471d`
+     (`zip_example/`), plus `TRMNL.conf` with `BASE_URL="http://10.42.67.245:8091"`, `API_KEY="wall"`.
+   All files came from the MobileRead snapshots thread (https://www.mobileread.com/forums/showthread.php?t=225030).
+3. On the Kindle: eject, type `;log mrpi` in the search bar, wait for the KUAL book, open KUAL, start TRMNL.
+4. Keep the Kindle on its charger. TRMNL stops the Kindle UI. To get the UI back, hold the power button until it restarts.
+
+Surprises:
+- The client's JAILBREAK.md links the HF build of MRPI (`fw.notmarek.com/khf`). That build is for firmware 5.16.3 and
+  later, and the page says not to use it on other firmware. This Kindle runs 5.15.1, so use the stock MRPI above.
+- The client's KUAL link (`kindlemodding.org/.../Update_KUALBooklet_ALLDEVICES_KS2_install.bin`) returns 404. Use the
+  KUAL from the MobileRead snapshots thread.
+- `KUAL-v2.7.37` does not list the Paperwhite 4 (device code `2F7`). MRPI skipped it (see
+  `extensions/MRInstaller/log/mrinstaller.log`). Use `KUAL-c6ac782-20250419`, which lists `2F7`.
+- The KUAL installer is named `Update_*.bin`. It goes in `mrpackages/`, which only MRPI reads. Never put an
+  `update*.bin` in the Kindle root: the Kindle updater reads that.
 
 If the picture shows sideways, set `Environment=WALL_ROTATE=90` in the timer's service (or 270) and re-render.
 

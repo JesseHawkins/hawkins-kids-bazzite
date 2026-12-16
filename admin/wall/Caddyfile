@@ -6,6 +6,12 @@
 }
 
 :8091 {
+	# Access log to stdout (docker logs). Shows when the Kindle fetches. Health checks are skipped.
+	log {
+		output stdout
+		format console
+	}
+	log_skip /healthz
 	handle /healthz {
 		respond "ok" 200
 	}
