@@ -44,6 +44,13 @@ The full text is also on homelab in `local/reports/`.
 | activity watcher down | the PC restarted it; until then an open browser counts as FUN | nothing; tell Claude if it repeats |
 | screen-time engine stopped | meters and limits are not counted on that PC | tell Claude |
 
+## Screenshots when a rule is broken
+
+On a gambling, proxy or VPN site, a VPN in Firefox, or a changed browser policy, the PC saves one picture of the
+screen (only if the screen is unlocked; at most one each 2 minutes). The alert then says "Screenshot saved".
+Look at them on homelab: `python3 admin/kidpc-evidence.py leo` (or `all`), then open `local/evidence/`.
+The PC deletes them after 7 days. Never on a timer, never for game sites outside game hours.
+
 ## Rules we agreed on (Dec 14)
 
 - School day: FUN 1 h (2 h with the bank), PC TIME 4 h. Other days: FUN 3 h (4 h), PC TIME 6 h.

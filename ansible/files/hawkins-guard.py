@@ -30,6 +30,7 @@ import time
 import urllib.request
 
 CONF = os.environ.get("HAWKINS_GUARD_CONF", "/etc/hawkins/guard.json")
+EVIDENCE_BIN = os.environ.get("HAWKINS_EVIDENCE_BIN", "/usr/local/libexec/hawkins-evidence")
 NTFY_ENV = os.environ.get("HAWKINS_GUARD_NTFY", "/etc/hawkins/ntfy.env")
 STATE = os.environ.get("HAWKINS_GUARD_STATE", "/var/lib/hawkins-guard/state.json")
 TIMEKPR_LOG = os.environ.get("HAWKINS_GUARD_TIMEKPR_LOG", "/var/log/timekpr.log")
@@ -258,6 +259,7 @@ def check_policy(conf, alerts):
     os.chmod(tmp, 0o644)
     os.replace(tmp, live)
     alerts.append({"priority": 4, "tags": "warning", "title": "%s: Firefox policy restored" % conf["pc"],
+                   "evidence": ["@seat"], "reason": "Firefox policy file changed",
                    "body": "The Firefox policy file was %s. The guard restored it (VPN off, Shorts blocked, no "
                            "add-ons). Firefox uses it at its next start." % ("missing" if have is None else "changed")})
 
@@ -283,7 +285,7 @@ def check_vpn(conf, state, alerts):
             key = "%s|%s" % (user, prof)
             for line in vpn_alerts(user, os.path.basename(prof), seen.get(key), new):
                 alerts.append({"priority": 4, "tags": "rotating_light", "title": "%s: Firefox VPN or account" % user,
-                               "body": line})
+                               "body": line, "evidence": [user], "reason": line[:200]})
             seen[key] = new
 
 
@@ -329,6 +331,24 @@ def check_games(conf, state, alerts):
         del recent[k]
 
 
+def take_evidence(alerts, run=None):
+    """Rule broken (#113): one screenshot per named user with an unlocked screen; say so in the alert."""
+    run = run or (lambda argv: subprocess.run(argv, capture_output=True, text=True, timeout=60).stdout.strip())
+    for m in alerts:
+        users = m.pop("evidence", None) or []
+        reason = m.pop("reason", m.get("title", ""))
+        saved = []
+        for user in users:
+            try:
+                out = run([EVIDENCE_BIN, user, reason])
+            except (OSError, subprocess.SubprocessError):
+                continue
+            if out.startswith("/"):
+                saved.append(out.rsplit("-", 1)[-1][:-4] if user == "@seat" else user)
+        if saved:
+            m["body"] += "\nScreenshot saved on the PC (%s), kept 7 days." % ", ".join(saved)
+
+
 def main():
     conf = load_json(CONF, None)
     if not conf:
@@ -341,6 +361,10 @@ def main():
             check()
         except Exception as e:  # one broken check must not stop the others
             print("check failed: %r" % e, file=sys.stderr)
+    try:
+        take_evidence(alerts)
+    except Exception as e:  # noqa: BLE001 (the alert matters more than the picture)
+        print("evidence failed: %r" % e, file=sys.stderr)
     now = time.time()
     outbox = [m for m in state.get("outbox", []) if now - m.get("t", now) < OUTBOX_MAX_AGE]
     outbox += [dict(m, t=now) for m in alerts]

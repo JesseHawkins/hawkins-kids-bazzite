@@ -27,6 +27,8 @@ import importlib.util
 import json
 import pathlib
 import re
+import shlex
+import subprocess
 import sys
 import urllib.request
 
@@ -136,6 +138,18 @@ def message(kid, items):
     return title, prio, "\n".join(lines)
 
 
+def evidence(kid, reason):
+    """Ask the kid's PC for one screenshot of whoever is at the screen. Returns a line for the alert, or ''."""
+    try:
+        r = subprocess.run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=5", "jesse@kidpc-" + kid,
+                            "sudo -n /usr/local/libexec/hawkins-evidence @seat " + shlex.quote(reason[:250])],
+                           capture_output=True, text=True, timeout=60)
+    except (OSError, subprocess.SubprocessError):
+        return ""
+    out = r.stdout.strip()
+    return "\nScreenshot saved on the PC (%s), kept 7 days." % out.rsplit("-", 1)[-1][:-4] if out.startswith("/") else ""
+
+
 def post(env, title, prio, body):
     req = urllib.request.Request("%s/%s" % (env["NTFY_URL"].rstrip("/"), env["NTFY_TOPIC"]), data=body.encode(),
                                  headers={"Authorization": "Bearer " + env["NTFY_TOKEN"], "Title": title,
@@ -186,6 +200,8 @@ def main():
     ntfy = dict(l.split("=", 1) for l in NTFY_ENV.read_text().split() if "=" in l)
     for kid, items in found.items():
         title, prio, body = message(kid, items)
+        if any(i[3] == "always" for i in items):          # a rule broken (gambling, proxy, VPN): evidence (#113)
+            body += evidence(kid, "blocked " + ", ".join("%s (%s)" % (i[1], i[2]) for i in items if i[3] == "always"))
         post(ntfy, title, prio, body)  # fails loudly: state is not saved, the next run tries again
         print("[p%d] %s | %s" % (prio, title, body.replace("\n", " | ")))
     STATE_FILE.parent.mkdir(parents=True, exist_ok=True)

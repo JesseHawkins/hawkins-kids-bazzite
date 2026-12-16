@@ -360,6 +360,12 @@ earlier attempt. Konsole was launched from Leo's start menu on Nov 30 at 5:10 PM
 - Hidden until the family agrees (Jesse, Dec 15): `credits_kid_ui: false` keeps the desktop launcher off; asks are ignored in observe mode. The start menu entry needs an image change: add it on switch day.
 - Proven on juno (guest enforced, Dec 15): the window showed guest's meters; an ask reached `kidpcs` with +15, +30 and No; the +15 button (same POST as the phone) put 15 min in the bank within one engine run; a kid cannot list the asks folder.
 
+### Dec 15: evidence when a rule is broken (#113)
+- Decision (Jesse, Dec 15): a screenshot only when a rule is broken, and the Family Screen Plan says so, so a dispute is about what to do next, not about what happened. No screenshots on a timer.
+- Rule broken = `[always]` sites (gambling, proxy, VPN) from `kidpc-infractions`, a Firefox VPN or account signal, or a changed Firefox policy (guard). Not game sites outside game hours: the block did its job.
+- `hawkins-evidence` (root): Spectacle in the user's session, only an active unlocked screen, one per 2 minutes, 30 a day, root 0600, 7 days. `@seat` picks whoever is at the screen (kid or guest). The file the kid's session writes is opened once with O_NOFOLLOW and checked by its descriptor.
+- Mouse log: not needed. awatcher already records active or idle per second, and the engine logs what was focused every 30 s.
+
 ### Dec 15: weekly report (#100)
 - The engine also saves each day per user to `/var/lib/hawkins-credits/days/<date>/<user>.json` (root, 60 days), with every item, not only the top 8. `admin/kidpc-weekly.py collect` copies the kids' days to `local/credits/days/` at 23:55, so a PC that is off on Sunday still counts.
 - Sundays 18:00: the report goes to `kidpcs` (both parents): per kid FUN and PC per day, days a meter ran out, sick days, awards, top items, and learning or making apps nobody opened. It ends with up to 3 proposals (half PC TIME for the least used making categories, next Mon to Sun) and an Apply button for each. A tap sends `apply N`; `kidpc-ctl` runs only that stored proposal, once, within a week. Copy in `local/reports/`.

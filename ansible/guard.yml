@@ -29,6 +29,14 @@
         group: root
         mode: "0755"
 
+    - name: Evidence helper, a screenshot only when a rule is broken (#113)
+      ansible.builtin.copy:
+        src: hawkins-evidence.py
+        dest: /usr/local/libexec/hawkins-evidence
+        owner: root
+        group: root
+        mode: "0755"
+
     - name: Guard config
       ansible.builtin.copy:
         dest: "{{ guard_conf }}"
