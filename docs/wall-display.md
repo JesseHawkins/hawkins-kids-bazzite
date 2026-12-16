@@ -42,7 +42,10 @@ Kindle (Jesse, physical). Firmware 5.15.1 (388934 042) is below the WinterBreak 
      (`zip_example/`), plus `TRMNL.conf` with `BASE_URL="http://10.42.67.245:8091"`, `API_KEY="wall"`.
    All files came from the MobileRead snapshots thread (https://www.mobileread.com/forums/showthread.php?t=225030).
 3. On the Kindle: eject, type `;log mrpi` in the search bar, wait for the KUAL book, open KUAL, start TRMNL.
-4. Keep the Kindle on its charger. TRMNL stops the Kindle UI. To get the UI back, hold the power button until it restarts.
+4. Keep the Kindle on its charger. Frontlight: `BRIGHTNESS=8` in `TRMNL.conf` (0 to 24; set Dec 16, 2026, old file kept
+   as `TRMNL.conf.bak-20261216`). The client sets it once at start. Not yet proven: whether the light stays on while
+   the Kindle sleeps between refreshes.
+   TRMNL stops the Kindle UI. To get the UI back, hold the power button until it restarts.
 
 Surprises:
 - The client's JAILBREAK.md links the HF build of MRPI (`fw.notmarek.com/khf`). That build is for firmware 5.16.3 and
