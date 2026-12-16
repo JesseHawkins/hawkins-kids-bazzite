@@ -248,10 +248,10 @@ def render(data, now):
             fun, frac = "no limit", 1.0
         else:
             fun, frac = hm(p.get("fun_left", 0)), p.get("fun_left", 0) / max(1, p.get("fun_max") or 1)
-        d.text((m, y + 104), "FUN", font=font(40), fill=0)
+        d.text((m, y + 108), "FUN left", font=font(34, True), fill=0)
         d.text((m + 190, y + 88), fun, font=font(76, True), fill=0)
         bar(d, m + 520, y + 104, W - 2 * m - 520, 50, frac)
-        d.text((m, y + 180), "PC", font=font(40), fill=0)
+        d.text((m, y + 182), "PC left", font=font(34, True), fill=0)
         d.text((m + 190, y + 170), hm(p.get("pc_left", 0)), font=font(56), fill=0)
         bar(d, m + 520, y + 180, W - 2 * m - 520, 40, p.get("pc_left", 0) / max(1, p.get("pc_cap") or 1))
         win = p.get("fun_window")
