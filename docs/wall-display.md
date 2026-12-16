@@ -43,8 +43,12 @@ Kindle (Jesse, physical). Firmware 5.15.1 (388934 042) is below the WinterBreak 
    All files came from the MobileRead snapshots thread (https://www.mobileread.com/forums/showthread.php?t=225030).
 3. On the Kindle: eject, type `;log mrpi` in the search bar, wait for the KUAL book, open KUAL, start TRMNL.
 4. Keep the Kindle on its charger. Frontlight: `BRIGHTNESS=8` in `TRMNL.conf` (0 to 24; set Dec 16, 2026, old file kept
-   as `TRMNL.conf.bak-20261216`). The client sets it once at start. Not yet proven: whether the light stays on while
-   the Kindle sleeps between refreshes.
+   as `TRMNL.conf.bak-20261216`).
+   The stock client deep-sleeps between refreshes, and deep sleep turns the frontlight off (seen Dec 16: light on
+   about 10 s per refresh, then off). Fix: `admin/wall/kindle/trmnl-stay-awake.patch` on `TRMNL.sh` (commit 3466e1d,
+   sha256 `a9bd95e2...6d34a1a`; original kept as `TRMNL.sh.orig-3466e1d`) plus `STAY_AWAKE_ON_POWER=1` in `TRMNL.conf`.
+   When the battery says Charging, Full or Not charging, the client stays awake and keeps Wi-Fi and the light on.
+   On battery (Discharging) it deep-sleeps as before. Apply: `patch extensions/TRMNL_KINDLE/TRMNL.sh < admin/wall/kindle/trmnl-stay-awake.patch`.
    TRMNL stops the Kindle UI. To get the UI back, hold the power button until it restarts.
 
 Surprises:
