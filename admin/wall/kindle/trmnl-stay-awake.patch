@@ -1,0 +1,23 @@
+--- a/TRMNL.sh
++++ b/TRMNL.sh
+@@ -244,6 +244,20 @@
+   # Clear grace period indicator
+   eips -d l=ff,w=8,h=8 -x 0 -y 36
+ 
++  # Stay awake on the charger so the frontlight stays on (hawkins-kids-bazzite patch, #101).
++  # Deep sleep turns the frontlight off. On battery, keep the deep sleep below.
++  ON_POWER=0
++  if [ "${STAY_AWAKE_ON_POWER:-0}" = "1" ]; then
++    case "$(cat /sys/class/power_supply/bd71827_bat/status 2>/dev/null)" in
++      Charging|Full|"Not charging") ON_POWER=1 ;;
++    esac
++  fi
++  if [ "$ON_POWER" = "1" ]; then
++    lipc-set-prop com.lab126.powerd flIntensity $BRIGHTNESS
++    sleep $((REFRESH_RATE + 5))
++    continue
++  fi
++
+   # Stop WiFi
+   #stop wifid
+   lipc-set-prop com.lab126.cmd wirelessEnable 0
