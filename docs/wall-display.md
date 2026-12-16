@@ -35,9 +35,9 @@ Kindle (Jesse, physical). Firmware 5.15.1 (388934 042) is below the WinterBreak 
 2. Files copied from homelab, only into `extensions/` and `mrpackages/`:
    - `extensions/MRInstaller/` from `kual-mrinstaller-1.7.N-r19303.tar.xz`
      (sha256 `36b3c28a44ad1a91609cc82d2bb9836ad6d7125ba1f63596307bf93f17a9255e`).
-   - `mrpackages/Update_KUALBooklet_v2.7.37_install.bin` from `KUAL-v2.7.37-gfcb45b5-20250419.tar.xz`
-     (tar sha256 `40c4b68712213adc7b667b9502cdd0c8099761fce1e1bf2b161b84102af54135`, bin sha256
-     `0ffbb284a07be036aeda5e9a8caf352ea41b76f977e206966c230243bcac864f`).
+   - `mrpackages/Update_KUALBooklet_c6ac782_install.bin` from `KUAL-c6ac782-20250419.tar.xz`
+     (tar sha256 `8dace9db8ff7b7de80662a48e830296990e978efc71c281efde43b370bc7afe3`, bin sha256
+     `1cc7bd5d8744e48c390b310717311d513a8c05547101791880af6fd4f241a765`).
    - `extensions/TRMNL_KINDLE/` from `mbirth/trmnl-kindle` commit `3466e1dd3f08c6c17e3f1c66fb5dbdd7faf5471d`
      (`zip_example/`), plus `TRMNL.conf` with `BASE_URL="http://10.42.67.245:8091"`, `API_KEY="wall"`.
    All files came from the MobileRead snapshots thread (https://www.mobileread.com/forums/showthread.php?t=225030).
@@ -49,6 +49,8 @@ Surprises:
   later, and the page says not to use it on other firmware. This Kindle runs 5.15.1, so use the stock MRPI above.
 - The client's KUAL link (`kindlemodding.org/.../Update_KUALBooklet_ALLDEVICES_KS2_install.bin`) returns 404. Use the
   KUAL from the MobileRead snapshots thread.
+- `KUAL-v2.7.37` does not list the Paperwhite 4 (device code `2F7`). MRPI skipped it (see
+  `extensions/MRInstaller/log/mrinstaller.log`). Use `KUAL-c6ac782-20250419`, which lists `2F7`.
 - The KUAL installer is named `Update_*.bin`. It goes in `mrpackages/`, which only MRPI reads. Never put an
   `update*.bin` in the Kindle root: the Kindle updater reads that.
 
