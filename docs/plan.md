@@ -111,6 +111,9 @@ Rebuild order for one PC: stock Bazzite with `jesse` as first account, `kidpc-re
 
 ## Lessons from the build
 
+- Ansible's `Module invocation had junk after the JSON data` came from pam_systemd (systemd 262 on the PCs): it
+  writes an OSC 3008 context marker (`ESC ]3008;end=<id> ESC \`) when a sudo session on a pty closes. Ansible
+  used `ssh -tt` for become. `usetty = False` in `ansible.cfg` removes the pty and the warning (#13).
 - The first account created at install gets `wheel` and owns Homebrew. Create `jesse` first.
 - The cosign key must have no password, or the build fails with `decrypt: encrypted: decryption failed`.
 - `timekpr-next` is not in Fedora's repos; it comes from COPR `johanh/timekpr-next`.
