@@ -54,6 +54,20 @@ Surprises:
 - The KUAL installer is named `Update_*.bin`. It goes in `mrpackages/`, which only MRPI reads. Never put an
   `update*.bin` in the Kindle root: the Kindle updater reads that.
 
+Proven on Dec 15, 2026 (access log, UTC): the Kindle (10.42.67.41, user agent `trmnl-display/0.1.1`) did
+`GET /api/display` then `GET /screen.png?v=...` at 06:20:36 and again at 06:24:13 with a newer picture.
+The picture is upright with no rotation (`WALL_ROTATE` stays 0). The second fetch came 217 s after the first, not 288 s.
+Still unproven: many days of unattended running (RTC wake and Wi-Fi reconnect).
+
+More surprises:
+- `/api/display` must be compact JSON. The client reads it with `sed` and needs `"image_url":"..."` with no space.
+  With spaces the Kindle polled every 64 s and never fetched the image (fixed in #121).
+- While TRMNL runs, the Kindle UI is stopped and USB shows no drive (`Media removed` in `dmesg`). That is normal. Hold the
+  power button about 40 s to get the UI back.
+- Browsing `http://10.42.67.245:8091/` from homelab gets 403: the source address is then 10.42.67.245, not 127.0.0.1.
+  Test from homelab with `http://127.0.0.1:8091/screen.png`.
+- Docker is not enabled at boot on homelab. After a reboot the wall stays stale until Docker starts.
+
 If the picture shows sideways, set `Environment=WALL_ROTATE=90` in the timer's service (or 270) and re-render.
 
 ## Later (needs Jesse)
