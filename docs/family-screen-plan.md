@@ -49,6 +49,9 @@ You can suggest a sale. Mom and Dad pick them.
 ## Fair play
 
 - If you try to get around the rules, the PC tells you why it stopped you, and Mom and Dad find out.
+- When a rule is broken (a VPN, a proxy, a gambling site, changing the browser settings), the PC saves one
+  picture of the screen. That way nobody has to argue about what happened, and we can talk about what to do
+  next. The PC never takes pictures at any other time. Pictures are deleted after 7 days.
 - The first time, we talk about it. We do not take away FUN without talking first.
 
 ## We decide together today
