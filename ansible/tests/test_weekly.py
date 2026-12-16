@@ -28,7 +28,8 @@ def day(date, kid, **kw):
     f.write_text(json.dumps(p))
 
 day("2026-12-15", "leo", reason="sick day", fun_left=300)
-day("2026-12-16", "leo")
+day("2026-12-16", "leo", items={"web:YouTube": 2000, "steam:42910": 1600, "app:org.kde.krita": 1200,
+                                "app:steam_app_42910": 1500})   # Magicka's own window: not a second top item
 day("2026-12-16", "ruby", items={"app:org.stellarium.Stellarium": 600, "app:plasmashell": 900, "app:x": 30})
 day("2026-12-17", "juno", items={"app:x": 30})
 (tmp / "days" / "steam-names.json").write_text(json.dumps({"42910": "Magicka"}))
@@ -37,7 +38,10 @@ text, props = wk.build(dt.date(2026, 12, 20))
 assert "# Weekly report, Mon Dec 14 to Sun Dec 20" in text, text
 assert "2 days with data. FUN 2:00 (1:00 a day), PC 4:00 (2:00 a day)." in text, text
 assert "FUN ran out on 1 day, PC TIME on 0. Sick: Tue. Awards: 1 (0:15)." in text, text
-assert "Top: YouTube 1:06, Magicka 0:53, Art Studio 0:40" in text, text
+assert "Top: YouTube 1:06, Magicka 0:53, Art Studio 0:40\n" in text, text
+assert wk.game_windows({"minecraft": 1, "app:org.prismlauncher.PrismLauncher": 1, "app:steam_app_7": 1}) == {
+    "app:org.prismlauncher.PrismLauncher"}, "steam window without its game is kept"
+assert wk.nice("minecraft", {}) == "Minecraft"
 assert "Top: Explore the Night Sky 0:10\n" in text and "1 day with data." in text, text
 assert "## Juno\n1 day with data." in text and "Top: nothing over a minute" in text, text
 line = [l for l in text.splitlines() if l.startswith("Not opened this week: ")][0]

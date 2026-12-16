@@ -118,7 +118,17 @@ def used_by(items, tok):
     return sum(v for k, v in items.items() if k.startswith("app:") and tok and tok in norm(k))
 
 
+def game_windows(items):
+    """Window items that repeat a running game: the engine counts the game process and its focused window."""
+    out = {k for k in items if k.startswith("app:steam_app_") and "steam:" + k[len("app:steam_app_"):] in items}
+    if "minecraft" in items:
+        out.add("app:org.prismlauncher.PrismLauncher")
+    return out
+
+
 def nice(key, steam, cat=()):
+    if key == "minecraft":
+        return "Minecraft"
     kind, _, rest = key.partition(":")
     if kind == "steam":
         return steam.get(rest, "Steam game " + rest)
@@ -173,7 +183,8 @@ def build(end, today=None):
         if awards:
             line += " Awards: %d (%s)." % (len(awards), hm(sum(a.get("seconds", 0) for a in awards)))
         out.append(line)
-        top = sorted(((k, v) for k, v in items.items() if v >= 60 and k not in SHELL), key=lambda kv: -kv[1])[:5]
+        skip = SHELL | game_windows(items)
+        top = sorted(((k, v) for k, v in items.items() if v >= 60 and k not in skip), key=lambda kv: -kv[1])[:5]
         out.append("Top: " + (", ".join("%s %s" % (nice(k, steam, cat), hm(v)) for k, v in top) or "nothing over a minute"))
         out.append("By day: " + ", ".join("%s %s/%s" % (d.strftime("%a"), hm(p["fun_spent"]), hm(p["pc_spent"]))
                                          for d, p in sorted(days.items())) + " (FUN/PC)")

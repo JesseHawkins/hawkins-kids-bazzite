@@ -5,6 +5,7 @@ import json
 import os
 import pathlib
 import tempfile
+import types
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 os.environ["KIDPC_CREDITS_DATA"] = os.path.join(tempfile.mkdtemp(), "parents.json")
@@ -12,6 +13,15 @@ spec = importlib.util.spec_from_file_location("kc", ROOT / "admin" / "kidpc-cred
 kc = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(kc)
 kc.push = lambda d=None, quiet=False: 0          # never touch the PCs from a test
+
+
+class FixedDate(dt.date):                         # the test dates are fixed, so "today" must be too
+    @classmethod
+    def today(cls):
+        return cls(2026, 12, 15)
+
+
+kc.dt = types.SimpleNamespace(date=FixedDate, datetime=dt.datetime, timedelta=dt.timedelta)
 applied = []
 kc.apply_schedule_now = lambda: applied.append(1)  # never start the real schedule job
 
