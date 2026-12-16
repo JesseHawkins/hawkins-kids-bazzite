@@ -158,7 +158,8 @@ def write(img, out, now):
     disp = {"status": 0, "image_url": "%s/screen.png?v=%s" % (url, now.strftime("%Y%m%d%H%M")),
             "filename": name, "refresh_rate": int(os.environ.get("WALL_REFRESH", "300"))}
     tmp = out / "api" / "display.tmp"
-    tmp.write_text(json.dumps(disp) + "\n")
+    # Compact JSON: the Kindle client parses it with sed and needs no space after the colons.
+    tmp.write_text(json.dumps(disp, separators=(",", ":")) + "\n")
     os.replace(tmp, out / "api" / "display")
     return disp
 
