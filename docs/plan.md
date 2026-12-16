@@ -369,6 +369,7 @@ earlier attempt. Konsole was launched from Leo's start menu on Nov 30 at 5:10 PM
 - `admin/kidpc-wall.py` renders one 1072x1448 gray PNG for the Kindle every 5 minutes (homelab timer). A pinned Caddy container serves it plus `api/display` on port 8091, to the Kindle's address only. Details and setup: `docs/wall-display.md`.
 - Decision: no Terminus server. The TRMNL Kindle client calls only `GET /api/display` (read in its script, Dec 15), so two static files replace a Ruby app, Postgres and an account.
 - Waiting on Jesse: the Kindle jailbreak (physical), one firewall rule on homelab (outside this project), and approval for weather (sends the home location to a weather service) and the calendar link.
+- Dec 15 evening: weather (Open-Meteo) and the family calendar added, both approved by Jesse. The iCal link is a secret in `local/secrets/`; the calendar libraries are pinned in a venv (`admin/wall/requirements.txt`).
 
 ### Dec 15: parent commands from the phone (#96)
 - Topic `kidpcs-ctl` on the NAS ntfy, read by `admin/kidpc-ctl.py` on homelab (user service). It calls `kidpc-credits.py` (award, sick, free, offday, school, clear, status) and replies on `kidpcs`.
