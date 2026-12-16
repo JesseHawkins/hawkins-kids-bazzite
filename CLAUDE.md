@@ -98,7 +98,7 @@ Issues: new work gets an issue with a "Done when" checklist, a milestone, and la
   `/usr/share/factory` + `tmpfiles.d` (`C`) and `sysusers.d`.
 - `/etc` files changed locally are not replaced by image updates; manage daemon-rewritten config with Ansible.
 - Timekpr: trust `/var/lib/timekpr/config/timekpr.<user>.conf` over `timekpra --getuserinfo` for PLAYTIME booleans. Cause: client prints `str(dbus.Boolean)`, which is `"1"` (#2).
-- Ansible prints `Module invocation had junk after the JSON data` on every task; results are correct (#13).
+- Ansible `junk after the JSON data` warning: pam_systemd (systemd 258+) writes an OSC 3008 marker to the sudo pty. Fixed by `usetty = False` in `ansible/ansible.cfg` (#13).
 
 ## Never
 
