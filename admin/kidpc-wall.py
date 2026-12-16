@@ -10,6 +10,11 @@ The container in admin/wall/ serves that folder to the Kindle. The timer kidpc-w
 Usage: kidpc-wall.py [--out DIR] [--from-json FILE] [--now ISO]
   --from-json FILE   {"leo": {...public json...}, ...} instead of ssh (tests, previews)
 Env:   WALL_URL (default http://10.42.67.245:8091), WALL_REFRESH seconds (default 300), WALL_ROTATE degrees (default 0)
+
+Weather (Open-Meteo, no account; Jesse approved Dec 15): location in local/wall-config.json {"lat": .., "lon": ..}.
+Family calendar: the private iCal link in local/secrets/family-calendar.url (never in the repo). Needs the pinned
+libraries in admin/wall/requirements.txt (local/venv); without them the wall shows no calendar. Both are cached in
+local/cache/ (weather 30 min, calendar 15 min) and a failed fetch keeps the last good copy.
 """
 import argparse
 import concurrent.futures
@@ -20,13 +25,30 @@ import pathlib
 import subprocess
 import sys
 
+import urllib.request
+
 from PIL import Image, ImageDraw, ImageFont
+
+try:
+    import icalendar
+    import recurring_ical_events
+except ImportError:                                       # no venv: the wall works, without the calendar
+    icalendar = recurring_ical_events = None
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "ansible/filter_plugins"))
 import school_calendar  # noqa: E402
 
 PCS = {"leo": "kidpc-leo", "ruby": "kidpc-ruby", "juno": "kidpc-juno"}
+LOCAL = ROOT / "local"
+CACHE = pathlib.Path(os.environ.get("WALL_CACHE", LOCAL / "cache"))
+CONFIG = pathlib.Path(os.environ.get("WALL_CONFIG", LOCAL / "wall-config.json"))
+CAL_URL = pathlib.Path(os.environ.get("WALL_CAL_URL", LOCAL / "secrets/family-calendar.url"))
+# WMO weather codes (Open-Meteo docs) in a few words
+WMO = {0: "Clear", 1: "Mostly clear", 2: "Partly cloudy", 3: "Cloudy", 45: "Fog", 48: "Fog", 51: "Drizzle", 53: "Drizzle",
+       55: "Drizzle", 56: "Freezing drizzle", 57: "Freezing drizzle", 61: "Light rain", 63: "Rain", 65: "Heavy rain",
+       66: "Freezing rain", 67: "Freezing rain", 71: "Light snow", 73: "Snow", 75: "Heavy snow", 77: "Snow", 80: "Showers",
+       81: "Showers", 82: "Heavy showers", 85: "Snow showers", 86: "Snow showers", 95: "Thunder", 96: "Thunder", 99: "Thunder"}
 W, H = 1072, 1448
 FONT = "/usr/share/fonts/dejavu-sans-fonts/DejaVuSans.ttf"
 BOLD = "/usr/share/fonts/dejavu-sans-fonts/DejaVuSans-Bold.ttf"
@@ -75,6 +97,111 @@ def next_break(kid, today):
     return "%s %s" % (what, "tomorrow" if n == 1 else "in %d days (%s)" % (n, d.strftime("%a %b %-d")))
 
 
+def cached(name, max_age, fetch_fn, now):
+    """Bytes from local/cache/<name> if younger than max_age s, else fetch_fn(); on a failed fetch the old copy."""
+    path = CACHE / name
+    try:
+        if now.timestamp() - path.stat().st_mtime < max_age:
+            return path.read_bytes()
+    except OSError:
+        pass
+    try:
+        data = fetch_fn()
+        CACHE.mkdir(mode=0o700, parents=True, exist_ok=True)
+        tmp = path.with_suffix(".tmp")
+        tmp.write_bytes(data)
+        os.chmod(tmp, 0o600)
+        os.replace(tmp, path)
+        return data
+    except Exception as err:  # noqa: BLE001 (network down, bad answer: keep the last copy)
+        print("wall: %s fetch failed: %s" % (name, str(err)[:100]), file=sys.stderr)
+        try:
+            return path.read_bytes()
+        except OSError:
+            return None
+
+
+def get(url):
+    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "kidpc-wall"}), timeout=20) as r:
+        return r.read()
+
+
+def weather(now):
+    """('43°', 'Rain, 46° / 38°, rain 80%') or None."""
+    try:
+        c = json.loads(CONFIG.read_text())
+        lat, lon = float(c["lat"]), float(c["lon"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+    url = ("https://api.open-meteo.com/v1/forecast?latitude=%.2f&longitude=%.2f&current=temperature_2m,weather_code"
+           "&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&temperature_unit=fahrenheit"
+           "&timezone=America%%2FLos_Angeles&forecast_days=1" % (lat, lon))
+    raw = cached("weather.json", 1800, lambda: get(url), now)
+    try:
+        w = json.loads(raw)
+        cur, day = w["current"], w["daily"]
+        line = "%s, %d° / %d°" % (WMO.get(cur["weather_code"], "?"), round(day["temperature_2m_max"][0]),
+                                  round(day["temperature_2m_min"][0]))
+        rain = day.get("precipitation_probability_max", [None])[0]
+        if rain:
+            line += ", rain %d%%" % rain
+        return "%d°" % round(cur["temperature_2m"]), line
+    except (TypeError, ValueError, KeyError, IndexError):
+        return None
+
+
+def events(now, limit=4):
+    """[(when, title)] for the rest of today and tomorrow, from the family calendar, or []."""
+    if icalendar is None:
+        return []
+    try:
+        url = CAL_URL.read_text().strip()
+    except OSError:
+        return []
+    raw = cached("family.ics", 900, lambda: get(url), now)
+    if not raw:
+        return []
+    try:
+        cal = icalendar.Calendar.from_ical(raw)
+        today = now.date()
+        found = recurring_ical_events.of(cal).between(today, today + dt.timedelta(days=2))
+    except Exception as err:  # noqa: BLE001 (a bad calendar must not stop the wall)
+        print("wall: calendar parse failed: %s" % str(err)[:100], file=sys.stderr)
+        return []
+    out = []
+    for e in found:
+        start, end = e["DTSTART"].dt, e.get("DTEND").dt if e.get("DTEND") else None
+        title = str(e.get("SUMMARY") or "").strip()
+        if not title:
+            continue
+        if isinstance(start, dt.datetime):
+            start = start.astimezone().replace(tzinfo=None) if start.tzinfo else start
+            if isinstance(end, dt.datetime):
+                end = end.astimezone().replace(tzinfo=None) if end.tzinfo else end
+            if (end or start) < now:
+                continue
+            day, key, when = start.date(), start, clock(start.time())
+        else:
+            day, key, when = start, dt.datetime.combine(start, dt.time()), "All day"
+            if end and end <= today:
+                continue
+            day = max(day, today)
+        if day in (today, today + dt.timedelta(days=1)):
+            key = max(key, dt.datetime.combine(day, dt.time()))      # an all-day event that began earlier sorts first today
+            out.append((key, "%s %s" % ("Today" if day == today else day.strftime("%a"), when), title))
+    out.sort(key=lambda x: x[0])
+    return [(w, t) for _, w, t in out[:limit]]
+
+
+def fit(d, text, f, width):
+    """Cut text with '...' so it fits width pixels."""
+    if d.textlength(text, font=f) <= width:
+        return text
+    while text and d.textlength(text + "...", font=f) > width:
+        text = text[:-1]
+    return text.rstrip() + "..."
+
+
 def day_label(p):
     if p.get("free"):
         return "Free day"
@@ -98,38 +225,51 @@ def render(data, now):
     m = 48
     d.text((m, 36), now.strftime("%A"), font=font(84, True), fill=0)
     d.text((m, 136), now.strftime("%B %-d"), font=font(60), fill=0)
-    d.text((W - m, 150), "as of " + clock(now.time()), font=font(34), fill=80, anchor="ra")
+    wx = weather(now)
+    if wx:
+        d.text((W - m, 30), wx[0], font=font(96, True), fill=0, anchor="ra")
+        d.text((W - m, 150), fit(d, wx[1], font(34), 520), font=font(34), fill=0, anchor="ra")
     nb = next_break("leo", now.date())
     if nb:
         d.text((m, 222), nb, font=font(40), fill=0)
     y = 290
-    block = (H - y - 110) // 3
+    ev = events(now)
+    block = 284 if ev else (H - y - 110) // 3
     for kid in PCS:
         p = data.get(kid)
         d.line([m, y, W - m, y], fill=0, width=3)
-        d.text((m, y + 18), kid.capitalize(), font=font(70, True), fill=0)
+        d.text((m, y + 12), kid.capitalize(), font=font(70, True), fill=0)
         if not p:
-            d.text((m, y + 120), "PC is off", font=font(52), fill=90)
+            d.text((m, y + 110), "PC is off", font=font(52), fill=90)
             y += block
             continue
-        d.text((W - m, y + 34), day_label(p), font=font(44), fill=0, anchor="ra")
+        d.text((W - m, y + 28), day_label(p), font=font(44), fill=0, anchor="ra")
         if p.get("free"):
             fun, frac = "no limit", 1.0
         else:
             fun, frac = hm(p.get("fun_left", 0)), p.get("fun_left", 0) / max(1, p.get("fun_max") or 1)
-        d.text((m, y + 112), "FUN", font=font(40), fill=0)
-        d.text((m + 190, y + 96), fun, font=font(76, True), fill=0)
-        bar(d, m + 520, y + 112, W - 2 * m - 520, 50, frac)
-        d.text((m, y + 196), "PC", font=font(40), fill=0)
-        d.text((m + 190, y + 186), hm(p.get("pc_left", 0)), font=font(56), fill=0)
-        bar(d, m + 520, y + 196, W - 2 * m - 520, 40, p.get("pc_left", 0) / max(1, p.get("pc_cap") or 1))
+        d.text((m, y + 104), "FUN", font=font(40), fill=0)
+        d.text((m + 190, y + 88), fun, font=font(76, True), fill=0)
+        bar(d, m + 520, y + 104, W - 2 * m - 520, 50, frac)
+        d.text((m, y + 180), "PC", font=font(40), fill=0)
+        d.text((m + 190, y + 170), hm(p.get("pc_left", 0)), font=font(56), fill=0)
+        bar(d, m + 520, y + 180, W - 2 * m - 520, 40, p.get("pc_left", 0) / max(1, p.get("pc_cap") or 1))
         win = p.get("fun_window")
         line = ("FUN hours %s to %s" % tuple(clock(t) for t in win.split("-"))) if win else "No FUN hours today"
         if p.get("bank"):
             line += "   Bank %s" % hm(p["bank"])
-        d.text((m, y + 262), line, font=font(36), fill=0)
+        d.text((m, y + 236), line, font=font(36), fill=0)
         y += block
     d.line([m, y, W - m, y], fill=0, width=3)
+    if ev:
+        y += 18
+        col = max(d.textlength(w, font=font(36, True)) for w, _ in ev) + 28
+        for when, title in ev:
+            d.text((m, y), when, font=font(36, True), fill=0)
+            d.text((m + col, y), fit(d, title, font(36), W - 2 * m - col), font=font(36), fill=0)
+            y += 50
+        y += 4
+        d.line([m, y, W - m, y], fill=0, width=3)
     sales = []
     for p in data.values():
         for s in (p or {}).get("sales") or []:
@@ -140,7 +280,8 @@ def render(data, now):
     if modes and modes <= {"observe"}:
         foot = "Counting only. Limits start with the family plan."
     if foot:
-        d.text((m, y + 30), foot[:60], font=font(36), fill=0)
+        d.text((m, H - 44), fit(d, foot, font(30), W - 2 * m - 230), font=font(30), fill=0, anchor="ls")
+    d.text((W - m, H - 44), "as of " + clock(now.time()), font=font(30), fill=80, anchor="rs")
     return img
 
 

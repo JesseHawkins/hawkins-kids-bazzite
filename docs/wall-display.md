@@ -58,6 +58,20 @@ If the picture shows sideways, set `Environment=WALL_ROTATE=90` in the timer's s
 
 ## Later (needs Jesse)
 
-- Weather: needs the home location sent to a weather service (Open-Meteo, no account). Approve first.
-- Family calendar: needs the iCal link.
+- Done Dec 15: weather and the family calendar (see below).
+
+## Weather and family calendar (Jesse approved Dec 15)
+
+- Weather: Open-Meteo, no account. Location in `local/wall-config.json` (`{"lat": .., "lon": ..}`, city level
+  now; put the exact home location there if wanted). Cached 30 minutes in `local/cache/`.
+- Calendar: the private iCal link lives only in `local/secrets/family-calendar.url` (mode 600). It holds a token:
+  never put it in the repo, an issue or a log. Cached 15 minutes. The wall shows up to 4 events, the rest of today
+  and tomorrow.
+- Libraries for the calendar (repeating events): pinned in `admin/wall/requirements.txt`, in a venv:
+  ```
+  python3 -m venv --system-site-packages local/venv
+  local/venv/bin/pip install -r admin/wall/requirements.txt
+  ```
+  Without the venv the wall still works, with no calendar. A failed fetch keeps the last good copy.
+- Calendar test: `local/venv/bin/python3 -I ansible/tests/test_wall.py` (plain python3 skips that part).
 - Too small across the room? A 7.5 inch TRMNL panel uses the same `/api/display` and the same picture logic.

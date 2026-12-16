@@ -1,0 +1,3 @@
+# Wall display calendar (#101). Install: python3 -m venv --system-site-packages local/venv && local/venv/bin/pip install -r admin/wall/requirements.txt
+icalendar==7.3.3
+recurring-ical-events==3.10.3
