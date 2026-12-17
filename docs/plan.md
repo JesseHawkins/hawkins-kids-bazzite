@@ -353,9 +353,10 @@ earlier attempt. Konsole was launched from Leo's start menu on Nov 30 at 5:10 PM
   on `/dev/dri/card1` and kept it after the guest session ended. That is also why the guest KWin got no display.
 - Fix (juno, 17:27): `systemctl stop kmsconvt@tty6 kmsconvt@tty2`, stop the stale `user@1000`, restart
   `plasmalogin`. Autologin started Juno's desktop; KWin holds card1, DP-1 enabled. Leo and Ruby had no kmscon.
-- Rule: never start a test session on a VT with `systemd-run TTYPath=`. For a guest test, use the login screen.
-  Check after any VT test: `sudo fuser -v /dev/dri/card1` must show only the kid's kwin_wayland and Xwayland
-  (plus systemd and logind), never `kmscon`.
+- Rule: never start a test session on a VT with `systemd-run TTYPath=`. Test in the kid's own session on the real
+  screen, in a window Jesse gives. Check after any VT work: `sudo fuser -v /dev/dri/by-path/pci-*-card` must show only
+  the kid's kwin_wayland and Xwayland (plus systemd and logind), never `kmscon`. The card number changes between
+  boots (card1 before the Dec 17 reboot, card0 after), so use the by-path name.
 
 ### Dec 15: health alerts for the credit system (#94)
 - `hawkins-guard` (root, every minute) checks the engine's public files. Older than 3 minutes with the PC up 5+ minutes: p4 "screen-time engine stopped" (once per 6 h). A user with an active session whose awatcher is down 3 minutes: restart it, p3 "activity watcher down" (once an hour per user). Fail closed meanwhile: games cost FUN, an open browser counts as FUN.
