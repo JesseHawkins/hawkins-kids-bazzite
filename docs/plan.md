@@ -342,9 +342,20 @@ earlier attempt. Konsole was launched from Leo's start menu on Nov 30 at 5:10 PM
 - Decision (Jesse, Dec 15): the kids agree to the plan before anything is enforced on them. Until then `credits_mode` stays observe (no notices, no Timekpr changes for kids). `credits_enforce_users` enforces test accounts only (guest), and `hawkins-screentime` skips those users so the two never set the same game time.
 
 ### Dec 15: guest enforcement QA on juno (#93)
-- Method: real logind session for guest (`systemd-run -p PAMName=login -p TTYPath=/dev/tty6`, `XDG_SESSION_TYPE=wayland`), Juno's own locked session untouched. KWin got no display (`Failed to open drm device`), so no plasmashell and no notification service; Timekpr, awatcher and the engine worked.
+- Method: real logind session for guest (`systemd-run -p PAMName=login -p TTYPath=/dev/tty6`, `XDG_SESSION_TYPE=wayland`), Juno's own locked session untouched. Do not reuse this method: it left kmscon holding the display (see Dec 16). KWin got no display (`Failed to open drm device`), so no plasmashell and no notification service; Timekpr, awatcher and the engine worked.
 - Proven: the engine set guest's Timekpr time left to the 4 h school cap; game time 0 outside the window; a stand-in game (`lutris-wrapper` argv) started outside the window was closed within 10 s; awatcher started by itself at login.
 - Bug found (fail open): with no notification service, `notify-send` timed out; the timeout aborted the run before the ledger was saved, every 30 s. No counting, and the game was never closed. Fix: notify never waits or raises; notices go out after the ledger and public file are saved. Regression test reproduces it.
+
+### Dec 16: Juno's screen showed a text console after the guest QA (my test method)
+- Seen: Juno's monitor showed a text console. The PC had not rebooted. Juno's KWin had "no outputs" since Dec 15.
+- Cause: the guest QA above. `systemd-run ... TTYPath=/dev/tty6` made logind start `kmsconvt@tty6`
+  (Fedora 45 uses kmscon for text VTs). kmscon could not open tty6 (the guest session held it) but took DRM master
+  on `/dev/dri/card1` and kept it after the guest session ended. That is also why the guest KWin got no display.
+- Fix (juno, 17:27): `systemctl stop kmsconvt@tty6 kmsconvt@tty2`, stop the stale `user@1000`, restart
+  `plasmalogin`. Autologin started Juno's desktop; KWin holds card1, DP-1 enabled. Leo and Ruby had no kmscon.
+- Rule: never start a test session on a VT with `systemd-run TTYPath=`. For a guest test, use the login screen.
+  Check after any VT test: `sudo fuser -v /dev/dri/card1` must show only the kid's kwin_wayland and Xwayland
+  (plus systemd and logind), never `kmscon`.
 
 ### Dec 15: health alerts for the credit system (#94)
 - `hawkins-guard` (root, every minute) checks the engine's public files. Older than 3 minutes with the PC up 5+ minutes: p4 "screen-time engine stopped" (once per 6 h). A user with an active session whose awatcher is down 3 minutes: restart it, p3 "activity watcher down" (once an hour per user). Fail closed meanwhile: games cost FUN, an open browser counts as FUN.
