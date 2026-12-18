@@ -197,6 +197,50 @@
       changed_when: pin.stdout == "added"
       when: credits_kid_ui | bool and not ansible_check_mode
 
+    - name: KWin script folder for centered warnings (#154)
+      ansible.builtin.file:
+        path: /usr/local/share/kwin/scripts/hawkins-osd-center/contents/code
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: KWin script that moves on-screen messages to the middle of the screen (#154)
+      ansible.builtin.copy:
+        src: "kwin-osd-center/{{ item.src }}"
+        dest: "/usr/local/share/kwin/scripts/hawkins-osd-center/{{ item.dest }}"
+        owner: root
+        group: root
+        mode: "0644"
+      loop:
+        - {src: metadata.json, dest: metadata.json}
+        - {src: main.js, dest: contents/code/main.js}
+      register: osd_script
+
+    - name: Centered warnings on for the kid (KWin reloads the script when it or its switch changed)
+      ansible.builtin.shell: |
+        set -e
+        uid={{ getent_passwd[kid][1] }}
+        E="env HOME=/var/home/{{ kid }} XDG_RUNTIME_DIR=/run/user/$uid DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$uid/bus"
+        cur=$(runuser -u {{ kid }} -- $E kreadconfig6 --file kwinrc --group Plugins --key hawkins-osd-centerEnabled)
+        out=same
+        if [ "$cur" != "true" ]; then
+          runuser -u {{ kid }} -- $E kwriteconfig6 --file kwinrc --group Plugins --key hawkins-osd-centerEnabled true
+          out=set
+        fi
+        if [ "$out" = set ] || [ "{{ osd_script.changed }}" = True ]; then
+          if [ -S /run/user/$uid/bus ]; then
+            runuser -u {{ kid }} -- $E gdbus call --session -d org.kde.KWin -o /Scripting \
+              -m org.kde.kwin.Scripting.unloadScript hawkins-osd-center >/dev/null || true
+            runuser -u {{ kid }} -- $E gdbus call --session -d org.kde.KWin -o /KWin -m org.kde.KWin.reconfigure >/dev/null
+          fi
+          out=set
+        fi
+        echo $out
+      register: osd_on
+      changed_when: osd_on.stdout == "set"
+      when: credits_kid_ui | bool and not ansible_check_mode
+
     - name: Credit rules
       ansible.builtin.copy:
         dest: "{{ credits_conf }}"

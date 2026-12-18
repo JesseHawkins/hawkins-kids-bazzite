@@ -410,6 +410,15 @@ earlier attempt. Konsole was launched from Leo's start menu on Nov 30 at 5:10 PM
 - Snow days and other surprise closures: `kidpc-credits.py day all DATE offday NOTE`. Sick days: `day KID DATE sick`.
 - Days a parent sets (CLI or phone) also drive the Timekpr schedule, the web game DNS windows and the usage report: sick, offday and free use the out-of-school set, school forces the in-school set. A day set for today re-runs `kidpc-schedule.service` at once. Lesson (Dec 15): a by-hand `-e timekpr_schedule=out_of_school` for Leo's sick day was undone by the next full `timekpr.yml` run; a parent day survives every run.
 
+### Dec 18: warnings kids can read (#154)
+
+- Text: "N mins until this computer locks" (PC hours, PC TIME), "N mins until the FUN and GAMES stop"
+  (FUN, game window), "2 mins to save your game". Jesse chose the words for little kids.
+- 15 min: popup for 10 s. 5 min, 1 min and save: Plasma on-screen message (OSD) in the middle of the screen,
+  with a shading ramp on both sides. Plasma hides an OSD 1.8 s after the last send (hard-coded in QML), so
+  the engine sends it again every 1.2 s: 2 sends (about 3 s) for 5 and 1 min, 4 sends for save.
+- Plasma has no setting for the OSD position. A KWin script (`ansible/files/kwin-osd-center`) moves every OSD
+  to the middle of its screen. Installed in /usr/local/share/kwin/scripts, enabled per kid in kwinrc.
 ### Dec 18: warnings over full-screen games (#152)
 
 - Plasma turns on Do Not Disturb when a window is full screen (plasmanotifyrc [DoNotDisturb]
