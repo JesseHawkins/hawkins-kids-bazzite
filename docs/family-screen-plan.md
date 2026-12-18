@@ -20,7 +20,7 @@ DRAFT for the family meeting. We make this plan together. It starts when we all 
 
 FUN you do not use today does not carry over. It is a new day tomorrow.
 
-The **My Screen Time** icon on your desktop shows your meters any time: FUN left, PC TIME left, your bank,
+The **My Screen Time** button on your taskbar (the clock) shows your meters any time: FUN left, PC TIME left, your bank,
 sales, and what you used today.
 
 ## Earn more FUN

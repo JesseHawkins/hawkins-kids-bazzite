@@ -142,39 +142,59 @@
         group: root
         mode: "0755"
 
-    - name: Desktop folder of each tracked user (kid UI on only)
-      ansible.builtin.file:
-        path: "/var/home/{{ item }}/Desktop"
-        state: directory
-        owner: "{{ item }}"
-        group: "{{ item }}"
-        mode: "0755"
-      loop: "{{ credits_users }}"
-      when: credits_kid_ui | bool
-
-    - name: My Screen Time launcher on the desktop (only after the family agrees, credits_kid_ui)
+    - name: Taskbar pin helper (#137)
       ansible.builtin.copy:
-        dest: "/var/home/{{ item }}/Desktop/my-screen-time.desktop"
+        src: hawkins-pin-launcher.py
+        dest: /usr/local/libexec/hawkins/hawkins-pin-launcher
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: My Screen Time in the app list and search (kid UI on only, #137)
+      ansible.builtin.copy:
+        dest: /usr/local/share/applications/hawkins-my-screen-time.desktop
         content: |
           [Desktop Entry]
           Type=Application
           Name=My Screen Time
-          Comment=FUN and PC TIME left, and ask for more
+          GenericName=FUN and PC TIME
+          Comment=See your FUN and PC TIME left
+          Keywords=screen;time;fun;pc;timer;clock;ask;
           Exec=/usr/local/bin/hawkins-mytime
           Icon=clock
           Terminal=false
-        owner: "{{ item }}"
-        group: "{{ item }}"
-        mode: "0755"
-      loop: "{{ credits_users }}"
+          Categories=X-Hawkins-Kids;
+        owner: root
+        group: root
+        mode: "0644"
       when: credits_kid_ui | bool
 
-    - name: No launcher before the family agrees
+    - name: No app entry before the family agrees
+      ansible.builtin.file:
+        path: /usr/local/share/applications/hawkins-my-screen-time.desktop
+        state: absent
+      when: not (credits_kid_ui | bool)
+
+    - name: Old desktop-icon launcher is gone (Plasma shows no desktop icons, #137)
       ansible.builtin.file:
         path: "/var/home/{{ item }}/Desktop/my-screen-time.desktop"
         state: absent
       loop: "{{ credits_users }}"
-      when: not (credits_kid_ui | bool)
+
+    - name: Kid's uid, for the taskbar pin
+      ansible.builtin.getent:
+        database: passwd
+        key: "{{ kid }}"
+      when: credits_kid_ui | bool
+
+    - name: My Screen Time pinned to the kid's taskbar (kid UI on only, #137)
+      ansible.builtin.command:
+        argv: [runuser, -u, "{{ kid }}", --, env, "XDG_RUNTIME_DIR=/run/user/{{ getent_passwd[kid][1] }}",
+               "DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/{{ getent_passwd[kid][1] }}/bus",
+               /usr/local/libexec/hawkins/hawkins-pin-launcher, "applications:hawkins-my-screen-time.desktop"]
+      register: pin
+      changed_when: pin.stdout == "added"
+      when: credits_kid_ui | bool and not ansible_check_mode
 
     - name: Credit rules
       ansible.builtin.copy:
