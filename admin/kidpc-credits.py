@@ -133,7 +133,7 @@ def status():
                 ",".join(p.get("playing") or []) or "-", "" if p.get("awatcher_ok") else "  (watcher not running)"))
             print("%-6s   reason: %s; spent FUN %s, PC %s; top: %s" % (
                 "", p.get("reason"), mm(p["fun_spent"]), mm(p["pc_spent"]),
-                ", ".join("%s %s" % (k, mm(v)) for k, v in p.get("top", [])[:4]) or "-"))
+                ", ".join("%s %s" % (p.get("names", {}).get(k, k), mm(v)) for k, v in p.get("top", [])[:4]) or "-"))
             if user == kid:
                 print("%-6s   %s" % ("", next_off(kid, dt.date.today())))
     return 0

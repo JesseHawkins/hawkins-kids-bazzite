@@ -24,6 +24,13 @@ t = mt.text(dict(P, mode="observe", day="offday", reason="sick day", free=False,
 assert "No school today (sick day)" in t and "No FUN hours today" in t and "Counting only" in t, t
 assert "FUN: no limit today" in mt.text(dict(P, free=True, day="free"))
 assert mt.text(dict(P, day="offday", reason="no school: snow day")).startswith("No school today (snow day)")
+# Steam ids never show raw (#145)
+mt.steam_name = lambda appid: {"42910": "Magicka"}.get(appid, "Steam game %s" % appid)
+S = dict(P, top=[["steam:42910", 660], ["app:steam_app_42910", 420], ["app:steam_app_7", 300], ["steam:8", 120]],
+         names={"steam:8": "Peak"})
+t = mt.text(S)
+assert "0:11  Magicka" in t and "0:05  Steam game 7" in t and "0:02  Peak" in t and "steam_app" not in t, t
+assert t.count("Magicka") == 1, t
 assert mt.clock("09:30") == "9:30 AM" and mt.clock("12:05") == "12:05 PM" and mt.clock("00:10") == "12:10 AM"
 
 # ask: writes one file named user.<time> in the asks folder
