@@ -56,11 +56,11 @@ for skip in ("||m.icloud.com^$dnsrewrite=NXDOMAIN;;", "@@||ok.com^", "! note", "
 pcs = wg.kid_pcs((REPO / "ansible/inventory.ini").read_text())
 assert pcs == [("kidpc-leo", "leo"), ("kidpc-ruby", "ruby"), ("kidpc-juno", "juno")], pcs
 
-# Windows from the real group_vars. Monday in school: 16:15-19:30. Wednesday: 13:45-19:30.
+# Windows from the real group_vars. Monday in school: 16:15-19:30. Wednesday: 14:45-19:30.
 gv = yaml.safe_load((REPO / "ansible/group_vars/kidpcs.yml").read_text())
 mon = datetime(2026, 12, 14, 12, 0)
 assert wg.game_window("leo", mon, gv, "") == (975, 1170)
-assert wg.game_window("leo", datetime(2026, 12, 16, 12, 0), gv, "") == (825, 1170)
+assert wg.game_window("leo", datetime(2026, 12, 16, 12, 0), gv, "") == (885, 1170)
 assert wg.game_window("leo", mon, gv, "out of school: 2026-12-14\n") == (570, 1170)  # out_of_school: 09:30-19:30
 W = (975, 1170)
 for hhmm, out in (("16:14", True), ("16:15", False), ("19:29", False), ("19:30", True), ("00:00", True)):

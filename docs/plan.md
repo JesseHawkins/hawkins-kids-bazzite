@@ -340,6 +340,7 @@ earlier attempt. Konsole was launched from Leo's start menu on Nov 30 at 5:10 PM
 - Known gaps: YouTube in the Steam overlay browser is not seen (it only runs with a game, which costs FUN anyway); web games are matched by tab title (aw-watcher-web would give URLs).
 - Gap found: no winter break in the calendar. Fixed the same day (next section).
 - Decision (Jesse, Dec 15): the kids agree to the plan before anything is enforced on them. Until then `credits_mode` stays observe (no notices, no Timekpr changes for kids). `credits_enforce_users` enforces test accounts only (guest), and `hawkins-screentime` skips those users so the two never set the same game time.
+- Decision (Jesse, Dec 17): the family agreed to the plan with one change: on school Wednesdays FUN starts at 14:45 (was 13:45). The switch to enforce mode waits for Jesse's date (#99).
 
 ### Dec 15: guest enforcement QA on juno (#93)
 - Method: real logind session for guest (`systemd-run -p PAMName=login -p TTYPath=/dev/tty6`, `XDG_SESSION_TYPE=wayland`), Juno's own locked session untouched. Do not reuse this method: it left kmscon holding the display (see Dec 16). KWin got no display (`Failed to open drm device`), so no plasmashell and no notification service; Timekpr, awatcher and the engine worked.
