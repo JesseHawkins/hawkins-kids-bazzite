@@ -170,6 +170,13 @@ The Kindle wall display updates itself every 5 minutes from the same meters and 
 | First move from stock Bazzite to the custom image | `bash admin/kidpc-rebase.sh` |
 | Wake PCs (Wake on LAN) | `bash admin/kidpc-wake.sh` |
 
+Nightly maintenance window, 22:00 to 23:00 every day (`ansible/maintenance.yml`, #150): uupd downloads and
+stages the newest image and Flatpaks at 22:00; the PC reboots at 22:50 to apply them. The reboot skips a night
+when uupd still runs, when the screen is unlocked (someone uses the PC), or when held:
+`ssh jesse@kidpc-<name> 'sudo -n touch /run/hawkins-hold-reboot'` (gone at the next boot). A merge to `main`
+reaches the PCs the same night; a bad image rolls back from the boot menu (previous deployment).
+Why log: `ssh jesse@kidpc-<name> journalctl -u hawkins-maintenance-reboot --since yesterday`.
+
 Git flow: issue, branch `<issue>-<slug>`, PR, wait for green build, `gh pr merge N --merge`.
 Never push to `main`. Changes under `recipes/`, `files/` or `catalog/` rebuild the image.
 Changes under `admin/`, `ansible/` and `docs/` do not.

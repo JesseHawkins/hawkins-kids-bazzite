@@ -1,0 +1,87 @@
+# Nightly maintenance window (#150, Jesse Dec 17): 22:00 to 23:00, every day.
+#   22:00  uupd starts (bootc image, Flatpaks, distrobox): downloads and stages, nothing changes yet.
+#   22:50  reboot: the staged image and Flatpaks take effect. Skipped when held, when uupd still runs,
+#          or when the screen is unlocked (someone uses the PC; a late gift of time, for example).
+# Note: uupd.timer is Persistent. Moving it to 22:00 starts one update right away when 22:00 has passed today.
+# Hold tonight's reboot on one PC:  ssh jesse@kidpc-<name> 'sudo -n touch /run/hawkins-hold-reboot'
+# Run from this folder:  ansible-playbook maintenance.yml [-l kidpc-leo] [--check]
+- name: Maintenance window
+  hosts: kidpcs
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Drop-in folder for uupd.timer
+      ansible.builtin.file:
+        path: /etc/systemd/system/uupd.timer.d
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Updates start when the window opens
+      ansible.builtin.copy:
+        dest: /etc/systemd/system/uupd.timer.d/hawkins-window.conf
+        content: |
+          # Maintenance window (#150): updates at {{ maintenance_start }}, reboot at {{ maintenance_reboot }}.
+          [Timer]
+          OnCalendar=
+          OnCalendar=*-*-* {{ maintenance_start }}:00
+          RandomizedDelaySec=5m
+        owner: root
+        group: root
+        mode: "0644"
+      notify: Reload systemd
+
+    - name: Reboot check
+      ansible.builtin.copy:
+        src: hawkins-maintenance-reboot-ok
+        dest: /usr/local/libexec/hawkins/maintenance-reboot-ok
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Reboot service and timer
+      ansible.builtin.copy:
+        dest: "/etc/systemd/system/{{ item.name }}"
+        content: "{{ item.text }}"
+        owner: root
+        group: root
+        mode: "0644"
+      loop:
+        - name: hawkins-maintenance-reboot.service
+          text: |
+            [Unit]
+            Description=Nightly reboot in the maintenance window (#150)
+            [Service]
+            Type=oneshot
+            ExecCondition=/usr/local/libexec/hawkins/maintenance-reboot-ok
+            ExecStart=/usr/bin/systemctl reboot
+        - name: hawkins-maintenance-reboot.timer
+          text: |
+            [Unit]
+            Description=Nightly reboot at {{ maintenance_reboot }} (#150)
+            [Timer]
+            OnCalendar=*-*-* {{ maintenance_reboot }}:00
+            AccuracySec=1min
+            # Never catch up: a PC that was off at {{ maintenance_reboot }} must not reboot when it starts.
+            Persistent=false
+            [Install]
+            WantedBy=timers.target
+      loop_control:
+        label: "{{ item.name }}"
+      notify: Reload systemd
+
+    - name: Apply unit changes now
+      ansible.builtin.meta: flush_handlers
+
+    - name: Reboot timer on
+      ansible.builtin.systemd_service:
+        name: hawkins-maintenance-reboot.timer
+        enabled: true
+        state: started
+      when: not ansible_check_mode                         # the unit does not exist yet in check mode
+
+  handlers:
+    - name: Reload systemd
+      ansible.builtin.systemd_service:
+        daemon_reload: true
