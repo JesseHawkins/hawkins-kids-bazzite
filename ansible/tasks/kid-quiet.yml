@@ -1,0 +1,55 @@
+---
+# One voice, no stack (#139). For each kid account (and guest):
+# - The Timekpr client (tray icon and pop-ups) does not start. Timekpr's daemon still enforces: it locked
+#   Ruby's session 12 s after an unlock with the client paused (Dec 17). The client sent a critical
+#   "0 seconds left" every hour all night, and Plasma keeps critical pop-ups until clicked: a stack at
+#   breakfast. The credit engine sends the warnings instead (game window, PC hours; FUN in enforce mode),
+#   each once a day, normal urgency (they fade and go to the history).
+# - No "Donate to KDE" pop-up (kded module donationmessage).
+# - No KDE Wallet prompt after autologin (KDE Online Accounts asked for it; autologin cannot unlock it).
+- name: Autostart folder of {{ q_user }}
+  ansible.builtin.file:
+    path: "/var/home/{{ q_user }}/.config/autostart"
+    state: directory
+    owner: "{{ q_user }}"
+    group: "{{ q_user }}"
+    mode: "0755"
+
+- name: Timekpr client does not start for {{ q_user }}
+  ansible.builtin.copy:
+    dest: "/var/home/{{ q_user }}/.config/autostart/timekpr-client.desktop"
+    content: |
+      [Desktop Entry]
+      Type=Application
+      Name=Timekpr-nExT Client
+      Hidden=true
+    owner: "{{ q_user }}"
+    group: "{{ q_user }}"
+    mode: "0644"
+
+- name: No donation pop-up and no wallet for {{ q_user }} (KDE's own config tool)
+  ansible.builtin.shell: |
+    set -e
+    cur=$(runuser -u {{ q_user }} -- kreadconfig6 --file {{ item.file }} --group {{ item.group }} --key {{ item.key }})
+    if [ "$cur" = "{{ item.value }}" ]; then echo same; exit 0; fi
+    runuser -u {{ q_user }} -- env HOME=/var/home/{{ q_user }} \
+      kwriteconfig6 --file {{ item.file }} --group {{ item.group }} --key {{ item.key }} {{ item.value }}
+    echo set
+  environment:
+    HOME: "/var/home/{{ q_user }}"
+  loop:
+    - {file: kded6rc, group: Module-donationmessage, key: autoload, value: "false"}
+    - {file: kwalletrc, group: Wallet, key: Enabled, value: "false"}
+  loop_control:
+    label: "{{ q_user }} {{ item.file }}"
+  register: q_kde
+  changed_when: q_kde.stdout == "set"
+  check_mode: false
+  when: not ansible_check_mode
+
+- name: Stop a running Timekpr client of {{ q_user }} (it does not come back at the next login)
+  ansible.builtin.command: pkill -u {{ q_user }} -f timekpr/client/timekprc
+  register: q_kill
+  changed_when: q_kill.rc == 0
+  failed_when: q_kill.rc not in [0, 1]
+  when: not ansible_check_mode

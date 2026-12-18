@@ -62,3 +62,10 @@
       loop: "{{ [kid] + timekpr_extra_users }}"
       loop_control:
         loop_var: tk_user
+
+    - name: One voice, no stack (#139)
+      ansible.builtin.include_tasks: tasks/kid-quiet.yml
+      loop: "{{ [kid] + timekpr_extra_users }}"
+      loop_control:
+        loop_var: q_user
+      when: kid_quiet_manage | default(true) | bool      # tests/run.sh turns it off (it runs on homelab)
