@@ -410,6 +410,13 @@ earlier attempt. Konsole was launched from Leo's start menu on Nov 30 at 5:10 PM
 - Snow days and other surprise closures: `kidpc-credits.py day all DATE offday NOTE`. Sick days: `day KID DATE sick`.
 - Days a parent sets (CLI or phone) also drive the Timekpr schedule, the web game DNS windows and the usage report: sick, offday and free use the out-of-school set, school forces the in-school set. A day set for today re-runs `kidpc-schedule.service` at once. Lesson (Dec 15): a by-hand `-e timekpr_schedule=out_of_school` for Leo's sick day was undone by the next full `timekpr.yml` run; a parent day survives every run.
 
+### Dec 18: go-live (#99)
+
+- Decision (Jesse, Dec 18): the full system goes live: `credits_mode: enforce` for all three kids. The engine
+  sets Timekpr's game time and time left from the FUN and PC TIME meters, sends every warning, and takes
+  asks. hawkins-screentime is off (credits.yml stops it; timekpr.yml no longer starts it, #157).
+  Penalties stay off.
+
 ### Dec 18: warnings kids can read (#154)
 
 - Text: "N mins until this computer locks" (PC hours, PC TIME), "N mins until the FUN and GAMES stop"

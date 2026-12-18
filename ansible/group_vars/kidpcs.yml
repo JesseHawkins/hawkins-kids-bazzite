@@ -90,7 +90,7 @@ ff_policy_reference: /etc/hawkins/firefox-policies.json
 # credits_mode: observe = measure and log only (Timekpr and the kids see no change).
 #               enforce = the engine sets Timekpr's game time and time left, and sends notices;
 #                         hawkins-screentime (game windows only) is switched off.
-credits_mode: observe
+credits_mode: enforce                     # go-live, Jesse, Dec 18 (#99)
 # Users enforced while credits_mode is observe: test accounts only, never a kid before the family
 # agrees to the plan (Jesse, Dec 15). hawkins-screentime skips them. Set per PC with -e or host vars.
 credits_enforce_users: []

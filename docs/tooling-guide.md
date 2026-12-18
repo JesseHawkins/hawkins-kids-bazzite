@@ -62,6 +62,7 @@ Publisher: write-only user `pub-kidpcs`; token in `local/secrets/ntfy-kidpcs.env
 | Job | Command |
 | --- | --- |
 | Meters of every kid now (FUN left, PC left, bank, what they spent it on) | `python3 admin/kidpc-credits.py status` |
+| All three PCs side by side: image, scripts, config, timers, leftovers from tests (`!` marks a difference) | `python3 admin/kidpc-state.py` |
 | Give FUN (goes to the bank; the daily max still holds) | `python3 admin/kidpc-credits.py award leo 30 Room cleaned --by Dad` |
 | Sick day (weekend rules for one kid), free day, force school | `python3 admin/kidpc-credits.py day ruby today sick` (`free`, `school`, `offday`, `clear`; `all` for every kid) |
 | Sale for a week | `python3 admin/kidpc-credits.py sale --meter pc --rate 0.5 --match app=krita Story and drawing` |
