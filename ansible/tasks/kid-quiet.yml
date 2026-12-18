@@ -7,6 +7,9 @@
 #   each once a day, normal urgency (they fade and go to the history).
 # - No "Donate to KDE" pop-up (kded module donationmessage).
 # - No KDE Wallet prompt after autologin (KDE Online Accounts asked for it; autologin cannot unlock it).
+# - Warnings show over full-screen games (#152). Plasma turns on Do Not Disturb when a window is full screen
+#   (plasmanotifyrc [DoNotDisturb] WhenFullscreen, default true), which hid every warning during a game.
+#   plasmashell reads the key at start only, so a change restarts it (the game and other windows stay).
 - name: Autostart folder of {{ q_user }}
   ansible.builtin.file:
     path: "/var/home/{{ q_user }}/.config/autostart"
@@ -27,7 +30,7 @@
     group: "{{ q_user }}"
     mode: "0644"
 
-- name: No donation pop-up and no wallet for {{ q_user }} (KDE's own config tool)
+- name: No donation pop-up, no wallet, warnings over full screen for {{ q_user }} (KDE's own config tool)
   ansible.builtin.shell: |
     set -e
     cur=$(runuser -u {{ q_user }} -- kreadconfig6 --file {{ item.file }} --group {{ item.group }} --key {{ item.key }})
@@ -40,12 +43,25 @@
   loop:
     - {file: kded6rc, group: Module-donationmessage, key: autoload, value: "false"}
     - {file: kwalletrc, group: Wallet, key: Enabled, value: "false"}
+    - {file: plasmanotifyrc, group: DoNotDisturb, key: WhenFullscreen, value: "false"}
   loop_control:
     label: "{{ q_user }} {{ item.file }}"
   register: q_kde
   changed_when: q_kde.stdout == "set"
   check_mode: false
   when: not ansible_check_mode
+
+- name: Restart plasmashell of {{ q_user }} so the full-screen setting applies now (only if it runs)
+  ansible.builtin.shell: |
+    uid=$(id -u {{ q_user }})
+    [ -S /run/user/$uid/bus ] || { echo "not logged in"; exit 0; }
+    runuser -u {{ q_user }} -- env XDG_RUNTIME_DIR=/run/user/$uid \
+      DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$uid/bus \
+      systemctl --user try-restart plasma-plasmashell.service
+  changed_when: true
+  when:
+    - not ansible_check_mode
+    - q_kde.results | selectattr('item.file', 'equalto', 'plasmanotifyrc') | selectattr('stdout', 'equalto', 'set') | list | length > 0
 
 - name: Stop a running Timekpr client of {{ q_user }} (it does not come back at the next login)
   ansible.builtin.command: pkill -u {{ q_user }} -f timekpr/client/timekprc
