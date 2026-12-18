@@ -42,7 +42,7 @@ Health 2015; Valkenburg et al.); token economy meta-analysis K-5 (PubMed 3478478
 | FUN base per day | 3 h | 1 h |
 | FUN max per day (base + earned) | 4 h | 2 h |
 | PC TIME cap per day (everything) | 6 h | 4 h |
-| When FUN can be spent | 09:30 to 19:30 | 16:15 to 19:30 (Wed 13:45) |
+| When FUN can be spent | 09:30 to 19:30 | 16:15 to 19:30 (Wed 14:15) |
 | PC hours | 08:30 to 20:00 | 07:30 to 20:00 |
 
 - Two meters. FUN: games (Steam, Minecraft, Lutris), YouTube, web games. PC TIME: everything on
