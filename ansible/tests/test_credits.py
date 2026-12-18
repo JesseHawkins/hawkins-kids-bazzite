@@ -169,12 +169,25 @@ check([k for k, _, _ in n] == ["save"], "save notice")
 n = hc.notices(r_free, hc.new_ledger("x", "free", ""), 0, True, True, False, at(16, 30))
 check(n == [], "no notices on a free day")
 
+# --- Steam titles (#145): no screen shows a raw id; a game's window and its process are one game ---
+with tempfile.TemporaryDirectory() as home:
+    lib = os.path.join(home, ".local/share/Steam/steamapps")
+    os.makedirs(lib)
+    open(os.path.join(lib, "appmanifest_42910.acf"), "w").write('"AppState"\n{\n\t"appid"\t\t"42910"\n\t"name"\t\t"Magicka"\n}\n')
+    titles = hc.steam_titles(home)
+check(titles == {"42910": "Magicka"}, "steam titles from manifests")
+items = {"steam:42910": 660, "app:steam_app_42910": 420, "app:steam": 480, "app:steam_app_999": 60, "web:YouTube": 3300}
+check(hc.item_names(items, titles) == {"steam:42910": "Magicka", "app:steam_app_42910": "Magicka",
+                                       "app:steam_app_999": "Steam game 999"}, "item names")
+check(hc.top_items(items) == [["web:YouTube", 3300], ["steam:42910", 660], ["app:steam", 480], ["app:steam_app_999", 60]],
+      "top drops the window of a counted game")
+
 # --- run_user end to end with fake system calls (scenarios 6, 12; observe vs enforce) ---
 with tempfile.TemporaryDirectory() as tmp:
     hc.VAR = tmp
     calls = []
     sysfake = {"games": [], "focus_app": (FF, YT), "session": (True, True), "aw": True, "tk": {"PLAYTIME_LEFT_DAY": 0, "TIME_LEFT_DAY": 45000}}
-    hc.pwd.getpwnam = lambda u: type("P", (), {"pw_uid": 1000})()
+    hc.pwd.getpwnam = lambda u: type("P", (), {"pw_uid": 1000, "pw_dir": "/nonexistent"})()
     hc.sessions = lambda u: sysfake["session"]
     hc.game_ids = lambda uid, masks: list(sysfake["games"])
     hc.aw_genuine = lambda port, exe: sysfake["aw"]
@@ -283,7 +296,7 @@ with tempfile.TemporaryDirectory() as tmp:
 with tempfile.TemporaryDirectory() as tmp:
     hc.VAR = tmp
     me = os.getuid()
-    hc.pwd.getpwnam = lambda u: type("P", (), {"pw_uid": me})()
+    hc.pwd.getpwnam = lambda u: type("P", (), {"pw_uid": me, "pw_dir": "/nonexistent"})()
     notes, posts = [], []
     hc.notify = lambda u, uid, t, b: notes.append(t)
     hc.post_ask = lambda user, text, summary: posts.append((user, text, summary))

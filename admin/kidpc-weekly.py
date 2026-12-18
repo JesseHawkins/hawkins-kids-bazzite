@@ -127,9 +127,12 @@ def game_windows(items):
 
 
 def nice(key, steam, cat=()):
+    """Readable name. Steam ids never show raw (#145): 'app:steam_app_N' and 'steam:N' -> title or 'Steam game N'."""
     if key == "minecraft":
         return "Minecraft"
     kind, _, rest = key.partition(":")
+    if kind == "app" and rest.startswith("steam_app_"):
+        kind, rest = "steam", rest[len("steam_app_"):]
     if kind == "steam":
         return steam.get(rest, "Steam game " + rest)
     if kind == "app":
@@ -160,6 +163,10 @@ def build(end, today=None):
                 days[d] = json.loads((DAYS / kid / (d.isoformat() + ".json")).read_text())
             except (OSError, ValueError):
                 continue
+            for k, n in (days[d].get("names") or {}).items():     # titles the engine saw that day (#145)
+                appid = k.rpartition("_")[2] if k.startswith("app:steam_app_") else k.partition(":")[2]
+                if appid.isdigit() and not n.startswith("Steam game "):
+                    steam.setdefault(appid, n)
             for k, v in (days[d].get("items") or {}).items():
                 items[k] = items.get(k, 0) + v
                 week_items[k] = week_items.get(k, 0) + v

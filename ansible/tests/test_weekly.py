@@ -42,6 +42,8 @@ assert "Top: YouTube 1:06, Magicka 0:53, Art Studio 0:40\n" in text, text
 assert wk.game_windows({"minecraft": 1, "app:org.prismlauncher.PrismLauncher": 1, "app:steam_app_7": 1}) == {
     "app:org.prismlauncher.PrismLauncher"}, "steam window without its game is kept"
 assert wk.nice("minecraft", {}) == "Minecraft"
+assert wk.nice("app:steam_app_42910", {"42910": "Magicka"}) == "Magicka"            # #145: never a raw id
+assert wk.nice("app:steam_app_7", {}) == "Steam game 7" and wk.nice("steam:7", {}) == "Steam game 7"
 assert "Top: Explore the Night Sky 0:10\n" in text and "1 day with data." in text, text
 assert "## Juno\n1 day with data." in text and "Top: nothing over a minute" in text, text
 line = [l for l in text.splitlines() if l.startswith("Not opened this week: ")][0]
