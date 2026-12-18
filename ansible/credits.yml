@@ -12,6 +12,7 @@
     credits_users: "{{ [kid] + timekpr_extra_users }}"
     credits_ctl_env: "{{ playbook_dir }}/../local/secrets/ntfy-kidpcs-ctl.env"
     awatcher_run: /usr/local/libexec/hawkins/awatcher-run
+    aw_web_run: /usr/local/libexec/hawkins/aw-web-forward
   tasks:
     - name: awatcher binary on homelab has the pinned checksum
       delegate_to: localhost
@@ -36,6 +37,7 @@
         group: root
         mode: "0755"
       loop: [/usr/local/libexec/hawkins, /etc/hawkins, /etc/systemd/user/graphical-session.target.wants,
+             /etc/systemd/user/sockets.target.wants,
              /usr/local/share/applications]
 
     - name: awatcher binary
@@ -107,6 +109,68 @@
       loop: "{{ aw_logged_in.stdout_lines }}"
       when: not ansible_check_mode
       changed_when: aw_bin is changed or aw_unit is changed or aw_link is changed
+
+    - name: aw-watcher-web forward script (#94)
+      ansible.builtin.copy:
+        dest: "{{ aw_web_run }}"
+        content: |
+          #!/bin/sh
+          # Managed by ansible/credits.yml (#94). Socket-activated by hawkins-aw-web.socket (kid only).
+          # aw-watcher-web sends to 127.0.0.1:{{ awatcher_web_port }}; forward it to this user's awatcher.
+          exec /usr/lib/systemd/systemd-socket-proxyd "127.0.0.1:$(( {{ awatcher_port_base }} + $(id -u) ))"
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: aw-watcher-web user units (socket on the fixed port, kid only)
+      ansible.builtin.copy:
+        dest: "/etc/systemd/user/{{ item.name }}"
+        content: "{{ item.content }}"
+        owner: root
+        group: root
+        mode: "0644"
+      loop:
+        - name: hawkins-aw-web.socket
+          content: |
+            # Managed by ansible/credits.yml (#94). Firefox tab data (aw-watcher-web) for the kid's awatcher.
+            # Kid only: while the kid is logged in, a guest's Firefox also sends here (accepted, Dec 18).
+            [Unit]
+            Description=Browser tab watcher port (aw-watcher-web)
+            ConditionUser={{ kid }}
+
+            [Socket]
+            ListenStream=127.0.0.1:{{ awatcher_web_port }}
+
+            [Install]
+            WantedBy=sockets.target
+        - name: hawkins-aw-web.service
+          content: |
+            # Managed by ansible/credits.yml (#94).
+            [Unit]
+            Description=Forward browser tab data to awatcher
+            Requires=hawkins-aw-web.socket
+            After=hawkins-aw-web.socket
+
+            [Service]
+            ExecStart={{ aw_web_run }}
+      loop_control:
+        label: "{{ item.name }}"
+      register: aw_web_units
+
+    - name: Enable the aw-watcher-web socket
+      ansible.builtin.file:
+        src: /etc/systemd/user/hawkins-aw-web.socket
+        dest: /etc/systemd/user/sockets.target.wants/hawkins-aw-web.socket
+        state: link
+        force: true
+      register: aw_web_link
+
+    - name: Start (or reload) the aw-watcher-web socket in an open kid session
+      ansible.builtin.shell: |
+        systemctl --user -M {{ kid }}@ daemon-reload
+        systemctl --user -M {{ kid }}@ restart hawkins-aw-web.socket
+      when: not ansible_check_mode and kid in aw_logged_in.stdout_lines and (aw_web_units is changed or aw_web_link is changed)
+      changed_when: true
 
     - name: Credit engine
       ansible.builtin.copy:
