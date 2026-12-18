@@ -364,4 +364,48 @@ with tempfile.TemporaryDirectory() as tmp:
     posts.clear()
     hc.run_user(dict(CONF, mode="observe"), {}, "leo", at(17, 6))
     check(posts == [] and os.listdir(asks) == ["leo.4"], "observe mode sends no asks")
+
+# --- #136: a game Timekpr closed gets one clear notice, at most once a minute ---
+check(hc.closed_text(r_school, 3600, at(6, 47)) == "Games are closed now. FUN starts at 4:15 PM", "before the window")
+check(hc.closed_text(r_school, 3600, at(19, 40)) == "Games are closed for today", "after the window")
+check(hc.closed_text(r_school, 0, at(17, 0)) == "No FUN left today", "FUN used up")
+check(hc.closed_text(r_free, 0, at(10, 0)) == "No FUN left today", "free day: FUN used up")
+check(hc.center_shows("closed") == 2, "closed is a center message")
+with tempfile.TemporaryDirectory() as tmp:
+    hc.VAR = tmp
+    hc.TK_LOG = os.path.join(tmp, "timekpr.log")
+    with open(hc.TK_LOG, "w") as f:
+        f.write('2026-12-17 06:00:00.0: killing 2 PT processes for uid "1000" \n')
+    check(hc.timekpr_kills() == {}, "first run starts at the end: old kills not replayed")
+    with open(hc.TK_LOG, "a") as f:
+        f.write('2026-12-17 06:47:06.9: killing 3 PT processes for uid "1000" \n'
+                '2026-12-17 06:47:06.9: killing 0 PT processes for uid "1001" \n'
+                '2026-12-17 06:47:07.0: sending terminate signal to process 21656\n'
+                '2026-12-17 06:47:07.1: killing 1 PT processes for uid "1002"')   # line not complete yet
+    check(hc.timekpr_kills() == {1000: 1}, "new kill lines; 0 kills ignored; half line waits")
+    with open(hc.TK_LOG, "a") as f:
+        f.write(' \n')
+    check(hc.timekpr_kills() == {1002: 1}, "the completed line is read next run")
+    check(hc.timekpr_kills() == {}, "nothing new")
+    os.rename(hc.TK_LOG, hc.TK_LOG + ".1")                # log rotation: a new file
+    with open(hc.TK_LOG, "w") as f:
+        f.write('2026-12-18 07:00:00.0: killing 1 PT processes for uid "1000" \n')
+    check(hc.timekpr_kills() == {1000: 1}, "after rotation the new file is read from the start")
+
+    calls = []
+    sysfake.update(games=[], session=(True, True), tk={"PLAYTIME_LEFT_DAY": 0, "TIME_LEFT_DAY": 45000})
+    hc.sessions = lambda u: sysfake["session"]
+    hc.game_ids = lambda uid, masks: list(sysfake["games"])
+    hc.center = lambda u, uid, t, n: calls.append(("center", t, n))
+    hc.notify = lambda u, uid, t, b, ms=None: calls.append(("notify", t))
+    conf = dict(CONF, mode="enforce")
+    hc.run_user(conf, {}, "leo", at(6, 47), {1000: 1})
+    check(calls[-1:] == [("center", hc.center_text("Games are closed now. FUN starts at 4:15 PM"), 2)], "kill notice: %r" % calls)
+    n = len(calls)
+    hc.run_user(conf, {}, "leo", at(6, 47) + dt.timedelta(seconds=30), {1000: 1})
+    check(not [c for c in calls[n:] if "closed" in c[1]], "at most once a minute")
+    hc.run_user(conf, {}, "leo", at(6, 49), {1001: 1})
+    check(not [c for c in calls[n:] if "closed" in c[1]], "another user's kill: no notice")
+    hc.run_user(dict(CONF, mode="observe"), {}, "leo", at(6, 50), {1000: 1})
+    check(calls[-1:] == [("center", hc.center_text("Games are closed now. FUN starts at 4:15 PM"), 2)], "observe mode explains too")
 print("credits tests: PASS")
