@@ -410,6 +410,16 @@ earlier attempt. Konsole was launched from Leo's start menu on Nov 30 at 5:10 PM
 - Snow days and other surprise closures: `kidpc-credits.py day all DATE offday NOTE`. Sick days: `day KID DATE sick`.
 - Days a parent sets (CLI or phone) also drive the Timekpr schedule, the web game DNS windows and the usage report: sick, offday and free use the out-of-school set, school forces the in-school set. A day set for today re-runs `kidpc-schedule.service` at once. Lesson (Dec 15): a by-hand `-e timekpr_schedule=out_of_school` for Leo's sick day was undone by the next full `timekpr.yml` run; a parent day survives every run.
 
+### Dec 18: one tool for real-screen tests (#134)
+
+- `admin/kidpc-input.py PC start|stop|wake|unlock|type|key|click|shot|lock`. ydotoold runs as a root unit with
+  a 0600 socket (stops itself after 1 h); text is sent as explicit key presses with Shift, because
+  `ydotool type` drops Shift; key presses go over stdin, so sudo logs only `sh -s`; the kid's password comes
+  from local/secrets and is never printed.
+- Proven on Leo: unlock, menu search "notepad", Enter opened KWrite, a click on "New File" landed, typed
+  "Hello from Dad's test! 1+1=2 (ok?)" arrived exactly. As `leo` the socket gives "Permission denied"; after
+  `stop` the unit is inactive and the socket is gone.
+
 ### Dec 18: kid desktop tidy-up (#155)
 
 - Decision (Jesse, Dec 18): Bazzite Portal, Bazaar and Konsole are not pinned on the kids' taskbars and not
