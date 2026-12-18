@@ -1,0 +1,18 @@
+#!/bin/sh
+# Nightly reboot check (#150). Exit 0: reboot now. Exit 1: skip tonight (reason in the journal).
+# Skips when someone holds the reboot, an update is still running, or the screen is in use.
+if [ -e /run/hawkins-hold-reboot ]; then
+    echo "skip: /run/hawkins-hold-reboot exists (remove it, or it goes away at the next boot)"; exit 1
+fi
+# A oneshot service is "activating" while it runs, and is-active says no then (Dec 17: leo rebooted mid-update).
+case "$(systemctl show -p ActiveState --value uupd.service)" in
+    activating|active|deactivating|reloading) echo "skip: uupd is still updating"; exit 1 ;;
+esac
+for s in $(loginctl list-sessions --no-legend | awk '$4 == "seat0" {print $1}'); do
+    if [ "$(loginctl show-session "$s" -p Active --value)" = yes ] &&
+       [ "$(loginctl show-session "$s" -p LockedHint --value)" = no ]; then
+        echo "skip: session $s ($(loginctl show-session "$s" -p Name --value)) is unlocked: someone is using the PC"; exit 1
+    fi
+done
+echo "ok: rebooting for the maintenance window"
+exit 0

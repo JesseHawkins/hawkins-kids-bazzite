@@ -410,3 +410,10 @@ earlier attempt. Konsole was launched from Leo's start menu on Nov 30 at 5:10 PM
 - Snow days and other surprise closures: `kidpc-credits.py day all DATE offday NOTE`. Sick days: `day KID DATE sick`.
 - Days a parent sets (CLI or phone) also drive the Timekpr schedule, the web game DNS windows and the usage report: sick, offday and free use the out-of-school set, school forces the in-school set. A day set for today re-runs `kidpc-schedule.service` at once. Lesson (Dec 15): a by-hand `-e timekpr_schedule=out_of_school` for Leo's sick day was undone by the next full `timekpr.yml` run; a parent day survives every run.
 
+### Dec 17: nightly maintenance window (#150)
+- Decision (Jesse, Dec 17): a standard maintenance window 22:00 to 23:00, every day.
+- Found: no regular reboot. uupd ran at 04:00 and only staged. Juno ran 11 days and Ruby 14 days on old images.
+- `ansible/maintenance.yml`: uupd.timer drop-in at 22:00; `hawkins-maintenance-reboot.timer` at 22:50 (Persistent=false: no catch-up reboot at power-on). `ExecCondition` skips the night when held (`/run/hawkins-hold-reboot`), when uupd still runs, or when a seat0 session is unlocked.
+- Proven on leo: each skip path; one reboot through the service (back in about a minute, same image, Flatpaks intact).
+- Lesson: a oneshot service is `activating` while it runs, and `systemctl is-active` says no. The first check missed a running uupd and leo rebooted mid-update (harmless: uupd was killed, nothing half-applied). Check `ActiveState` instead.
+- Lesson: uupd.timer is Persistent. Moving OnCalendar to a time already past today starts one update at once.
