@@ -223,7 +223,7 @@ with tempfile.TemporaryDirectory() as tmp:
     hc.process_running = lambda uid, names: True
     hc.tk_info = lambda u: dict(sysfake["tk"])
     hc.tk_set = lambda flag, u, s: calls.append((flag, u, s))
-    hc.notify = lambda u, uid, t, b, ms=None: calls.append(("notify", t))
+    hc.notify = lambda u, uid, t, b, ms=None, urgent=False: calls.append(("notify", t))
     hc.center = lambda u, uid, t, n: calls.append(("center", t, n))
 
     conf = dict(CONF, mode="observe")
@@ -328,7 +328,7 @@ with tempfile.TemporaryDirectory() as tmp:
     me = os.getuid()
     hc.pwd.getpwnam = lambda u: type("P", (), {"pw_uid": me, "pw_dir": "/nonexistent"})()
     notes, posts = [], []
-    hc.notify = lambda u, uid, t, b, ms=None: notes.append(t)
+    hc.notify = lambda u, uid, t, b, ms=None, urgent=False: notes.append(t)
     hc.center = lambda u, uid, t, n: notes.append(t)
     hc.post_ask = lambda user, text, summary: posts.append((user, text, summary))
     sysfake.update(games=[], aw=True, focus_app=(FF, YT), session=(True, True))
@@ -397,7 +397,7 @@ with tempfile.TemporaryDirectory() as tmp:
     hc.sessions = lambda u: sysfake["session"]
     hc.game_ids = lambda uid, masks: list(sysfake["games"])
     hc.center = lambda u, uid, t, n: calls.append(("center", t, n))
-    hc.notify = lambda u, uid, t, b, ms=None: calls.append(("notify", t))
+    hc.notify = lambda u, uid, t, b, ms=None, urgent=False: calls.append(("notify", t))
     conf = dict(CONF, mode="enforce")
     hc.run_user(conf, {}, "leo", at(6, 47), {1000: 1})
     check(calls[-1:] == [("center", hc.center_text("Games are closed now. FUN starts at 4:15 PM"), 2)], "kill notice: %r" % calls)
@@ -408,4 +408,11 @@ with tempfile.TemporaryDirectory() as tmp:
     check(not [c for c in calls[n:] if "closed" in c[1]], "another user's kill: no notice")
     hc.run_user(dict(CONF, mode="observe"), {}, "leo", at(6, 50), {1000: 1})
     check(calls[-1:] == [("center", hc.center_text("Games are closed now. FUN starts at 4:15 PM"), 2)], "observe mode explains too")
+    # sticky parent message (a rejected chore, #167): critical urgency; a plain one stays normal
+    urg = []
+    hc.notify = lambda u, uid, t, b, ms=None, urgent=False: urg.append((b, urgent))
+    inp2 = {"messages": [{"id": "m1", "user": "leo", "text": "Not accepted yet: Feed the dog.", "sticky": True},
+                         {"id": "m2", "user": "leo", "text": "Not this time."}]}
+    hc.run_user(conf, inp2, "leo", at(6, 55))
+    check(("Not accepted yet: Feed the dog.", True) in urg and ("Not this time.", False) in urg, "sticky notice urgency: %r" % urg)
 print("credits tests: PASS")

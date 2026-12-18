@@ -46,6 +46,7 @@ python3 -I tests/test_usage_snapshot.py
 python3 -I tests/test_credits.py
 python3 -I tests/test_credits_admin.py >/dev/null
 python3 -I tests/test_ctl.py >/dev/null
+python3 -I tests/test_tidyquest.py >/dev/null
 python3 -I tests/test_mytime.py
 python3 -I tests/test_wall.py
 python3 -I tests/test_weekly.py

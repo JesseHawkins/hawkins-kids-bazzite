@@ -11,13 +11,13 @@ catches up. Every change command pushes at once.
 Usage:
   kidpc-credits.py status                       meters of every kid now
   kidpc-credits.py push                         send inputs to the PCs (the timer runs this)
-  kidpc-credits.py award KID MINUTES [NOTE...] [--by NAME]   FUN to the kid's bank (KID can be all)
+  kidpc-credits.py award KID MINUTES [NOTE...] [--by NAME] [--id ID]   FUN to the kid's bank (KID can be all); --id: a repeat with the same id is skipped
   kidpc-credits.py day KID|all DATE|today KIND [NOTE...]     KIND: sick, free, school, offday, clear
   kidpc-credits.py sale --meter fun|pc --rate 0.5 --match game=steam:427520|app=REGEX|title=REGEX
                         [--users leo,ruby] [--from DATE] [--to DATE] NOTE...
   kidpc-credits.py sales                        list sales; `unsale ID` ends one now
   kidpc-credits.py penalty KID MINUTES NOTE...   recorded; applied only when penalties are on
-  kidpc-credits.py message KID TEXT...          a notice on the kid's PC (the phone's "no" uses it)
+  kidpc-credits.py message KID TEXT... [--sticky]  a notice on the kid's PC (the phone's "no" uses it); --sticky stays until clicked
 """
 import argparse
 import datetime as dt
@@ -162,6 +162,7 @@ def main(argv=None):
     a.add_argument("minutes", type=int)
     a.add_argument("note", nargs="*")
     a.add_argument("--by", default="")
+    a.add_argument("--id", default="", help="fixed award id: a second award with the same id is skipped (TidyQuest chores)")
     p = sub.add_parser("penalty")
     p.add_argument("kid")
     p.add_argument("minutes", type=int)
@@ -183,6 +184,7 @@ def main(argv=None):
     mg = sub.add_parser("message")
     mg.add_argument("kid")
     mg.add_argument("text", nargs="+")
+    mg.add_argument("--sticky", action="store_true", help="the notice stays on the kid's screen until clicked")
     u = sub.add_parser("unsale")
     u.add_argument("id")
     args = ap.parse_args(argv)
@@ -197,7 +199,11 @@ def main(argv=None):
         if not 0 < args.minutes <= 240:
             raise SystemExit("minutes must be 1 to 240")
         for kid in kids(args.kid):
-            d.setdefault(args.cmd + "s", []).append({"id": uuid.uuid4().hex[:12], "user": kid, "seconds": args.minutes * 60,
+            aid = (getattr(args, "id", "") + "-" + kid) if getattr(args, "id", "") else uuid.uuid4().hex[:12]
+            if any(x.get("id") == aid for x in d.get(args.cmd + "s", [])):
+                print("already given: %s" % aid)
+                continue
+            d.setdefault(args.cmd + "s", []).append({"id": aid, "user": kid, "seconds": args.minutes * 60,
                                                     "by": getattr(args, "by", ""), "note": " ".join(args.note), "at": now})
             print("%s %d min for %s" % (args.cmd, args.minutes, kid))
     elif args.cmd == "day":
@@ -231,7 +237,7 @@ def main(argv=None):
     elif args.cmd == "message":
         for kid in kids(args.kid):
             d.setdefault("messages", []).append({"id": uuid.uuid4().hex[:12], "user": kid, "text": " ".join(args.text)[:200],
-                                                 "at": now})
+                                                 "at": now, **({"sticky": True} if args.sticky else {})})
             print("message for %s" % kid)
     elif args.cmd == "sales":
         for s in d.get("sales", []):

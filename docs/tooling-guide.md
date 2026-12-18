@@ -69,6 +69,13 @@ Publisher: write-only user `pub-kidpcs`; token in `local/secrets/ntfy-kidpcs.env
 | Sale for a week | `python3 admin/kidpc-credits.py sale --meter pc --rate 0.5 --match app=krita Story and drawing` |
 | Mode: observe (count only) or enforce | `credits_mode` in `ansible/group_vars/kidpcs.yml`, then `ansible-playbook credits.yml` |
 
+Chores (#167): kids tick chores in TidyQuest; the parents get "Juno did: Put away backpack" on `kidpcs` with
+Approve and Reject buttons. Approve adds FUN (1 coin = 1 minute); reject un-ticks it and the kid gets a notice that stays
+until clicked. Service: `kidpc-tidyquest.service` (user unit, copy from `admin/systemd/`, `systemctl --user enable --now`).
+Status: `python3 admin/kidpc-tidyquest.py status`. One pass: `python3 admin/kidpc-tidyquest.py poll`.
+Config: `local/secrets/tidyquest.env` (TQ_URL, TQ_HOST, TQ_USER, TQ_PASS; TidyQuest admin account `bridge`).
+Set chore values in TidyQuest (task coins). Keep kid chores in assignment mode "first".
+
 Every change is pushed to the PCs at once; the `kidpc-credits.timer` pushes every 5 minutes so a PC
 that was off catches up. Breaks and holidays come from each kid's school calendar (`local/calendars/`). On each PC the
 engine logs every 30 s to `/var/lib/hawkins-credits/log/<date>.jsonl` (root, 14 days).
@@ -84,6 +91,7 @@ arrives on `kidpcs` within seconds. Jesse and Angela can write to it.
 | `free all`, `offday all 2027-01-05`, `school ruby`, `clear leo` | other day kinds; `offday all` for a snow day |
 | `no leo` / `no leo after dinner` | answer a kid's ask with no (the kid gets a notice) |
 | `apply 2` | start sale 2 from the weekly report (`admin/kidpc-weekly.py report` prints it any day) |
+| `tq approve 12` / `tq reject 12` | a TidyQuest chore tick (the chore message buttons send this, #167) |
 | `help` | the list |
 
 Listener: `admin/kidpc-ctl.py` (user unit `kidpc-ctl.service`, installed by `kidpc-schedule-timer.sh`).

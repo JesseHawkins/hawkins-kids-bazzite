@@ -1,0 +1,12 @@
+[Unit]
+Description=Chores earn FUN: TidyQuest ticks to ntfy approvals to awards (#167)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/bin/python3 -I %h/ai-root/claude/hawkins-kids-bazzite/hawkins-kids-bazzite/admin/kidpc-tidyquest.py run
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=default.target
