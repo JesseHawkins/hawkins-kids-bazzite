@@ -326,6 +326,44 @@ def notices(rules, led, left, spending, games_running, grace_started, now, enfor
     return [n for n in out if n[0] not in sent]
 
 
+STEAM_ROOTS = (".local/share/Steam", ".steam/steam", ".var/app/com.valvesoftware.Steam/.local/share/Steam")
+STEAM_KEY = re.compile(r"(?:steam:|app:steam_app_)(\d+)")
+
+
+def steam_titles(home):
+    """{appid: title} from the Steam library manifests in this home (#145)."""
+    out = {}
+    for root in STEAM_ROOTS:
+        for path in glob.glob(os.path.join(home, root, "steamapps", "appmanifest_*.acf")):
+            try:
+                with open(path, errors="replace") as f:
+                    m = re.search(r'"name"\s+"([^"]+)"', f.read())
+            except OSError:
+                continue
+            if m:
+                out[re.sub(r"\D", "", os.path.basename(path))] = m.group(1)
+    return out
+
+
+def item_names(items, titles):
+    """Titles for Steam items, so no screen ever shows a raw id (#145).
+
+    'steam:42910' (the game process) and 'app:steam_app_42910' (its window) -> 'Magicka'; unknown -> 'Steam game 42910'.
+    """
+    out = {}
+    for k in items:
+        m = STEAM_KEY.fullmatch(k)
+        if m:
+            out[k] = titles.get(m.group(1), "Steam game " + m.group(1))
+    return out
+
+
+def top_items(items, n=8):
+    """Biggest items. A game's focused window is dropped when its process is counted: they are one game."""
+    dup = {k for k in items if k.startswith("app:steam_app_") and "steam:" + k[len("app:steam_app_"):] in items}
+    return sorted(([k, round(v)] for k, v in items.items() if k not in dup), key=lambda x: -x[1])[:n]
+
+
 def new_ledger(today, kind, reason):
     return {"date": today, "kind": kind, "reason": reason, "fun_spent": 0.0, "pc_spent": 0.0,
             "base_used": 0.0, "bank_used": 0.0, "over": 0.0, "web_fun": 0.0, "items": {},
@@ -543,7 +581,8 @@ def prune_logs(now):
 
 
 def run_user(conf, inputs, user, now):
-    uid = pwd.getpwnam(user).pw_uid
+    pw = pwd.getpwnam(user)
+    uid, home = pw.pw_uid, pw.pw_dir
     today = now.date().isoformat()
     enforce = conf.get("mode") == "enforce" or user in conf.get("enforce_users", [])
     mode = "enforce" if enforce else "observe"
@@ -681,7 +720,8 @@ def run_user(conf, inputs, user, now):
         "bank_used_today": round(led["bank_used"]), "over": round(led["over"]), "asks_left": max(0, ASK_MAX - led.get("asks", 0)),
         "fun_window": "%02d:%02d-%02d:%02d" % (divmod(w[0], 60) + divmod(w[1], 60)) if w else None,
         "playing": games, "awatcher_ok": aw_ok, "aw_down_today": round(led["aw_down"]),
-        "top": sorted(([k, round(v)] for k, v in led["items"].items()), key=lambda x: -x[1])[:8],
+        "top": top_items(led["items"]),
+        "names": item_names(led["items"], steam_titles(home)),
         "sales": [{"note": s.get("note", ""), "rate": s.get("rate"), "meter": s.get("meter", "fun")}
                   for s in inputs.get("sales") or [] if s.get("from", "") <= today <= (s.get("to") or "9999")
                   and ("*" in (s.get("users") or ["*"]) or user in s.get("users", []))],

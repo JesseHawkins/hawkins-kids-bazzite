@@ -19,7 +19,7 @@ hc = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(hc)
 
 H = 3600
-SCHOOL_WIN = {"1": "1615-1930", "2": "1615-1930", "3": "1445-1930", "4": "1615-1930", "5": "1615-1930",
+SCHOOL_WIN = {"1": "1615-1930", "2": "1615-1930", "3": "1415-1930", "4": "1615-1930", "5": "1615-1930",
               "6": "0930-1930", "7": "0930-1930"}
 CONF = {
     "mode": "enforce", "users": ["leo"], "grace": 120, "bank_max": 3 * H, "penalties_enabled": False,
@@ -64,7 +64,7 @@ r_school = hc.day_rules(CONF, "school", 2)
 r_wed = hc.day_rules(CONF, "school", 3)
 r_off = hc.day_rules(CONF, "offday", 6)
 r_free = hc.day_rules(CONF, "free", 6)
-check(r_school["fun_window"] == (975, 1170) and r_wed["fun_window"] == (885, 1170), "school windows by weekday")
+check(r_school["fun_window"] == (975, 1170) and r_wed["fun_window"] == (855, 1170), "school windows by weekday")
 check(r_off["fun_base"] == 3 * H and r_off["pc_cap"] == 6 * H and r_off["pc_hours"] == (510, 1200), "offday rules")
 check(r_free["fun_base"] >= 86400 and r_free["fun_window"] == (570, 1170), "free day: no FUN limit, window holds")
 
@@ -188,12 +188,25 @@ check([(k, t) for k, t, _ in n] == [("pc5", "PC TIME runs out in 5 minutes")], "
 n = hc.notices(r_free, hc.new_ledger("x", "free", ""), 0, False, False, False, at(19, 50), enforce=False)
 check([k for k, _, _ in n] == ["pc15"], "free day: PC hours still warn")
 
+# --- Steam titles (#145): no screen shows a raw id; a game's window and its process are one game ---
+with tempfile.TemporaryDirectory() as home:
+    lib = os.path.join(home, ".local/share/Steam/steamapps")
+    os.makedirs(lib)
+    open(os.path.join(lib, "appmanifest_42910.acf"), "w").write('"AppState"\n{\n\t"appid"\t\t"42910"\n\t"name"\t\t"Magicka"\n}\n')
+    titles = hc.steam_titles(home)
+check(titles == {"42910": "Magicka"}, "steam titles from manifests")
+items = {"steam:42910": 660, "app:steam_app_42910": 420, "app:steam": 480, "app:steam_app_999": 60, "web:YouTube": 3300}
+check(hc.item_names(items, titles) == {"steam:42910": "Magicka", "app:steam_app_42910": "Magicka",
+                                       "app:steam_app_999": "Steam game 999"}, "item names")
+check(hc.top_items(items) == [["web:YouTube", 3300], ["steam:42910", 660], ["app:steam", 480], ["app:steam_app_999", 60]],
+      "top drops the window of a counted game")
+
 # --- run_user end to end with fake system calls (scenarios 6, 12; observe vs enforce) ---
 with tempfile.TemporaryDirectory() as tmp:
     hc.VAR = tmp
     calls = []
     sysfake = {"games": [], "focus_app": (FF, YT), "session": (True, True), "aw": True, "tk": {"PLAYTIME_LEFT_DAY": 0, "TIME_LEFT_DAY": 45000}}
-    hc.pwd.getpwnam = lambda u: type("P", (), {"pw_uid": 1000})()
+    hc.pwd.getpwnam = lambda u: type("P", (), {"pw_uid": 1000, "pw_dir": "/nonexistent"})()
     hc.sessions = lambda u: sysfake["session"]
     hc.game_ids = lambda uid, masks: list(sysfake["games"])
     hc.aw_genuine = lambda port, exe: sysfake["aw"]
@@ -302,7 +315,7 @@ with tempfile.TemporaryDirectory() as tmp:
 with tempfile.TemporaryDirectory() as tmp:
     hc.VAR = tmp
     me = os.getuid()
-    hc.pwd.getpwnam = lambda u: type("P", (), {"pw_uid": me})()
+    hc.pwd.getpwnam = lambda u: type("P", (), {"pw_uid": me, "pw_dir": "/nonexistent"})()
     notes, posts = [], []
     hc.notify = lambda u, uid, t, b: notes.append(t)
     hc.post_ask = lambda user, text, summary: posts.append((user, text, summary))

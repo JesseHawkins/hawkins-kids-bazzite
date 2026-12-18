@@ -54,11 +54,16 @@ def steam_name(appid):
                 continue
             if m:
                 return m.group(1)
-    return "Steam game"
+    return "Steam game %s" % appid
 
 
-def nice(key):
-    """'steam:427520' -> 'Factorio', 'web:YouTube' -> 'YouTube', 'app:org.kde.krita' -> 'Krita'."""
+def nice(key, names=None):
+    """'steam:427520' -> 'Factorio', 'web:YouTube' -> 'YouTube', 'app:org.kde.krita' -> 'Krita'.
+
+    Steam ids never show raw (#145): the engine's names map first, then the manifests, then 'Steam game N'.
+    """
+    if names and key in names:
+        return names[key]
     kind, _, rest = key.partition(":")
     if kind == "steam":
         return steam_name(rest)
@@ -67,6 +72,8 @@ def nice(key):
     if kind == "app":
         if rest in ("?", "plasmashell", "kwin_wayland", "org.kde.plasmashell"):
             return None                                   # the desktop itself, not an app
+        if rest.startswith("steam_app_"):
+            return steam_name(rest[len("steam_app_"):])
         return desktop_name(rest) or rest.rsplit(".", 1)[-1]
     return key.capitalize() if not rest else key
 
@@ -99,7 +106,10 @@ def text(p):
         for s in sales:
             lines.append("   %s (%s %s)" % (s.get("note") or "a sale", "half" if s.get("rate") == 0.5 else
                                             "%d%%" % round(100 * (s.get("rate") or 0)), "FUN" if s.get("meter") == "fun" else "PC TIME"))
-    used = [(nice(k), v) for k, v in p.get("top", []) if v >= 60]
+    top = p.get("top", [])
+    keys = {k for k, _ in top}
+    top = [(k, v) for k, v in top if not (k.startswith("app:steam_app_") and "steam:" + k[len("app:steam_app_"):] in keys)]
+    used = [(nice(k, p.get("names")), v) for k, v in top if v >= 60]
     used = [(n, v) for n, v in used if n]
     if used:
         lines.append("")
