@@ -27,7 +27,7 @@ printf '[SESSION]\nTIMEKPR_USERS_EXCL = testtimekpr;gdm;gdm3;kdm;lightdm;mdm;lxd
 printf '[kidpcs]\nlocalhost ansible_connection=local kid=leo ansible_python_interpreter=%s\n' "$(command -v python3)" > "$T/inv.ini"
 X=(-i "$T/inv.ini" -e @group_vars/kidpcs.yml -e ansible_become=false -e timekpra_bin="$PWD/tests/timekpra-mock"
    -e screentime_bin="$T/bin/hawkins-screentime" -e screentime_conf="$T/etc/screentime.json" -e screentime_unit_dir="$T/units" -e screentime_manage_systemd=false -e screentime_owner="$(id -un)"
-   -e timekpr_conf="$T/timekpr.conf" -e timekpr_user_dir="$TK_DIR" -e timekpr_manage_service=false)
+   -e timekpr_conf="$T/timekpr.conf" -e timekpr_user_dir="$TK_DIR" -e timekpr_manage_service=false -e kid_quiet_manage=false)
 recap() { grep -E '^localhost +:' | sed 's/  */ /g'; }
 fail() { echo "FAIL: $*"; exit 1; }
 

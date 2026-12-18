@@ -267,31 +267,62 @@ def targets(now, rules, led, bank, games_running, grace):
     return int(max(0, play)), int(min(pc_left, BIG)), started
 
 
-def notices(rules, led, left, spending, games_running, grace_started, now):
-    """New notices (key, title, body) for this run. Each key is sent once a day."""
+def ampm(minutes):
+    """975 -> '4:15 PM'."""
+    h, m = divmod(int(minutes) % 1440, 60)
+    return "%d:%02d %s" % (h % 12 or 12, m, "AM" if h < 12 else "PM")
+
+
+def closest_due(led, sent, prefix, mins_left):
+    """The one warning (15, 5 or 1 min) due now, or None. Skipped levels are marked sent: never a burst."""
+    due = [m for m in (1, 5, 15) if mins_left <= m and "%s%d" % (prefix, m) not in sent]
+    if not due:
+        return None
+    led["sent"].extend("%s%d" % (prefix, m) for m in due[1:])
+    return due[0]
+
+
+def notices(rules, led, left, spending, games_running, grace_started, now, enforce=True, pc_left=None):
+    """New notices (key, title, body) for this run. Each key is sent once a day (#139: one voice, no stack).
+
+    FUN notices only in enforce mode. Game-window and PC-hours warnings in every mode: Timekpr and
+    hawkins-screentime enforce those today, and this engine replaces the Timekpr client's warnings.
+    """
     out = []
     sent = set(led.setdefault("sent", []))
-    if rules["free"]:
-        return out
-    if spending and left > 0:
-        due = [m for m in (1, 5, 15) if left <= m * 60 and "fun%d" % m not in sent]
-        if due:
-            mins = due[0]                                  # only the closest one; mark the others sent
-            led["sent"].extend("fun%d" % m for m in due[1:])
-            out.append(("fun%d" % mins, "%d minute%s of FUN left" % (mins, "" if mins == 1 else "s"),
-                        "Games, YouTube and web games use FUN. Find a good place to stop."))
-    if grace_started:
-        out.append(("save", "FUN is used up: save your game now",
-                    "Your game closes in 2 minutes. Building, making and school apps still work."))
-    elif left <= 0 and spending and "empty" not in sent and not games_running:
-        out.append(("empty", "FUN is used up for today",
-                    "YouTube and web games stop in a minute or two. Building, making and school apps still work."))
+    now_min = now.hour * 60 + now.minute + now.second / 60.0
+    if enforce and not rules["free"]:
+        if spending and left > 0:
+            mins = closest_due(led, sent, "fun", left / 60.0)
+            if mins:
+                out.append(("fun%d" % mins, "%d minute%s of FUN left" % (mins, "" if mins == 1 else "s"),
+                            "Games, YouTube and web games use FUN. Find a good place to stop."))
+        if grace_started:
+            out.append(("save", "FUN is used up: save your game now",
+                        "Your game closes in 2 minutes. Building, making and school apps still work."))
+        elif left <= 0 and spending and "empty" not in sent and not games_running:
+            out.append(("empty", "FUN is used up for today",
+                        "YouTube and web games stop in a minute or two. Building, making and school apps still work."))
     w = rules["fun_window"]
-    if w and games_running:
-        to_end = w[1] - (now.hour * 60 + now.minute)
-        if 0 < to_end <= 15 and left > to_end * 60 and "win15" not in sent:
-            out.append(("win15", "Game time ends at %02d:%02d" % divmod(w[1], 60),
-                        "Games close in %d minutes. Find a good place to stop." % to_end))
+    if w and games_running and not rules["free"]:
+        to_end = w[1] - now_min
+        if 0 < to_end <= 15 and (not enforce or left > to_end * 60):
+            mins = closest_due(led, sent, "win", to_end)
+            if mins:
+                out.append(("win%d" % mins, "Games close at %s" % ampm(w[1]),
+                            "%d minute%s left for games. Find a good place to stop." % (mins, "" if mins == 1 else "s")))
+    h0, h1 = rules["pc_hours"]
+    if h0 <= now_min < h1:
+        to_end = h1 - now_min
+        if enforce and pc_left is not None and pc_left / 60.0 < to_end:
+            to_end, why = pc_left / 60.0, "PC TIME runs out"
+        else:
+            why = "The PC locks at %s" % ampm(h1)
+        if 0 < to_end <= 15:
+            mins = closest_due(led, sent, "pc", to_end)
+            if mins:
+                out.append(("pc%d" % mins, "%s in %d minute%s" % (why, mins, "" if mins == 1 else "s"),
+                            "Save your work now."))
     return [n for n in out if n[0] not in sent]
 
 
@@ -591,10 +622,14 @@ def run_user(conf, inputs, user, now):
             led["dns_flush_at"] = t1
             rec["dns_flush"] = dns_flush()
     outbox = []                                    # notices go out only after the ledger is saved
-    for key, title, body in notices(rules, led, left, spending, bool(games), grace_started, now):
+    clock_only = []                                # observe mode: only the game-window and PC-hours warnings
+    for key, title, body in notices(rules, led, left, spending, bool(games), grace_started, now, enforce,
+                                    max(0, rules["pc_cap"] - led["pc_spent"])):
         led["sent"].append(key)
         events.append({"event": "notice", "key": key, "title": title})
         outbox.append((title, body))
+        if key.startswith(("win", "pc")):
+            clock_only.append((title, body))
     # Messages from the parents (a "no" to an ask, or anything typed with `message`), once each.
     seen = set(bank.setdefault("seen", []))
     for m in inputs.get("messages") or []:
@@ -655,8 +690,8 @@ def run_user(conf, inputs, user, now):
     # The day so far with every item, for the weekly report (#100). Root only; homelab copies it nightly.
     save(os.path.join(VAR, "days", today, user + ".json"),
          dict(public, items={k: round(v) for k, v in led["items"].items()}))
-    if enforce and has_session:
-        for title, body in outbox:
+    if has_session:
+        for title, body in (outbox if enforce else clock_only):
             try:
                 notify(user, uid, title, body)
             except Exception as err:  # noqa: BLE001 (a notice must never undo the run)

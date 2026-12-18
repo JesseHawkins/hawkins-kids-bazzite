@@ -167,7 +167,26 @@ check([k for k, _, _ in n] == ["fun1"] and "fun5" in led["sent"], "jump to 1 min
 n = hc.notices(r_school, led, 0, True, True, True, at(16, 30))
 check([k for k, _, _ in n] == ["save"], "save notice")
 n = hc.notices(r_free, hc.new_ledger("x", "free", ""), 0, True, True, False, at(16, 30))
-check(n == [], "no notices on a free day")
+check([k for k, _, _ in n if not k.startswith("pc")] == [], "no FUN or game notices on a free day")
+
+# one voice (#139): observe mode warns only about what is enforced today (game window, PC hours), once each
+led = hc.new_ledger("x", "school", "")
+check(hc.notices(r_school, led, 300, True, True, False, at(16, 30), enforce=False) == [], "observe: no FUN notices")
+n = hc.notices(r_school, led, 3600, True, True, False, at(19, 20), enforce=False)
+check([(k, t) for k, t, _ in n] == [("win15", "Games close at 7:30 PM")], "observe: game window 15 min")
+led["sent"] += [k for k, _, _ in n]
+n = hc.notices(r_school, led, 3600, True, True, False, at(19, 29) + dt.timedelta(seconds=30), enforce=False)
+check([k for k, _, _ in n] == ["win1"] and "win5" in led["sent"], "observe: jump to 1 min, one notice")
+led["sent"] += [k for k, _, _ in n]
+n = hc.notices(r_school, led, 3600, False, False, False, at(19, 46), enforce=False)
+check([(k, t) for k, t, _ in n] == [("pc15", "The PC locks at 8:00 PM in 15 minutes")], "observe: PC hours 15 min")
+led["sent"] += [k for k, _, _ in n]
+check(hc.notices(r_school, led, 3600, False, False, False, at(19, 47), enforce=False) == [], "no repeat")
+check(hc.notices(r_school, led, 3600, False, False, False, at(20, 5), enforce=False) == [], "nothing after hours")
+n = hc.notices(r_school, hc.new_ledger("x", "school", ""), 3600, False, False, False, at(17, 0), pc_left=240)
+check([(k, t) for k, t, _ in n] == [("pc5", "PC TIME runs out in 5 minutes")], "enforce: PC TIME cap")
+n = hc.notices(r_free, hc.new_ledger("x", "free", ""), 0, False, False, False, at(19, 50), enforce=False)
+check([k for k, _, _ in n] == ["pc15"], "free day: PC hours still warn")
 
 # --- run_user end to end with fake system calls (scenarios 6, 12; observe vs enforce) ---
 with tempfile.TemporaryDirectory() as tmp:

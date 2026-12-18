@@ -13,6 +13,8 @@ timekpr_global:
   # seconds, all night while the PC is locked out. 60 (default) meant 60 per hour. 3600 means 1 per hour.
   TIMEKPR_FINAL_NOTIFICATION_TIME: "3600"
 
+# Dec 17 (#139): the Timekpr client no longer starts for the kids (tasks/kid-quiet.yml); the credit engine
+# warns once at 15, 5 and 1 minutes. These levels only matter if the client is turned back on.
 # Warnings before time or game time runs out (Jesse, Dec 4): 15, 10, 5, 2 and 1 minutes.
 # Client setting, seconds[priority]: 3 low, 2 warning, 1 important, 0 critical.
 # Normal time: the first level after login is silent in Timekpr, so a silent 3600 level comes first.
