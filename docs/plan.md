@@ -410,6 +410,14 @@ earlier attempt. Konsole was launched from Leo's start menu on Nov 30 at 5:10 PM
 - Snow days and other surprise closures: `kidpc-credits.py day all DATE offday NOTE`. Sick days: `day KID DATE sick`.
 - Days a parent sets (CLI or phone) also drive the Timekpr schedule, the web game DNS windows and the usage report: sick, offday and free use the out-of-school set, school forces the in-school set. A day set for today re-runs `kidpc-schedule.service` at once. Lesson (Dec 15): a by-hand `-e timekpr_schedule=out_of_school` for Leo's sick day was undone by the next full `timekpr.yml` run; a parent day survives every run.
 
+### Dec 18: a closed game says why (#136)
+
+- Timekpr closes a game launched outside FUN hours (or with no FUN left) within a second or two, between two
+  engine runs. Its log is the only trace: `killing 3 PT processes for uid "1000"`. The engine reads the new
+  lines of /var/log/timekpr.log each run (offset in /var/lib/hawkins-credits/timekpr-log.json) and shows a
+  center message, at most once a minute: "Games are closed now. FUN starts at 4:15 PM", "Games are closed
+  for today" or "No FUN left today". All modes: it explains a close that really happened.
+- Proven on Leo's screen (Stardew Valley at 08:02): closed at 08:02:44, message at 08:03:00.
 ### Dec 18: kid desktop tidy-up (#155)
 
 - Decision (Jesse, Dec 18): Bazzite Portal, Bazaar and Konsole are not pinned on the kids' taskbars and not
