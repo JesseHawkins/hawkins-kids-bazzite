@@ -1,0 +1,10 @@
+{
+    "KPlugin": {
+        "Id": "hawkins-osd-center",
+        "Name": "Center on-screen messages",
+        "Description": "Moves Plasma on-screen messages (the screen-time warnings) to the middle of the screen (#154).",
+        "Version": "1"
+    },
+    "X-Plasma-API": "javascript",
+    "KPackageStructure": "KWin/Script"
+}

@@ -273,6 +273,11 @@ def ampm(minutes):
     return "%d:%02d %s" % (h % 12 or 12, m, "AM" if h < 12 else "PM")
 
 
+def mins_text(n):
+    """5 -> '5 mins', 1 -> '1 min' (words little kids read, #154)."""
+    return "%d min%s" % (n, "" if n == 1 else "s")
+
+
 def closest_due(led, sent, prefix, mins_left):
     """The one warning (15, 5 or 1 min) due now, or None. Skipped levels are marked sent: never a burst."""
     due = [m for m in (1, 5, 15) if mins_left <= m and "%s%d" % (prefix, m) not in sent]
@@ -295,13 +300,13 @@ def notices(rules, led, left, spending, games_running, grace_started, now, enfor
         if spending and left > 0:
             mins = closest_due(led, sent, "fun", left / 60.0)
             if mins:
-                out.append(("fun%d" % mins, "%d minute%s of FUN left" % (mins, "" if mins == 1 else "s"),
+                out.append(("fun%d" % mins, "%s until the FUN and GAMES stop" % mins_text(mins),
                             "Games, YouTube and web games use FUN. Find a good place to stop."))
         if grace_started:
-            out.append(("save", "FUN is used up: save your game now",
-                        "Your game closes in 2 minutes. Building, making and school apps still work."))
+            out.append(("save", "2 mins to save your game",
+                        "Then games close. Building, making and school apps still work."))
         elif left <= 0 and spending and "empty" not in sent and not games_running:
-            out.append(("empty", "FUN is used up for today",
+            out.append(("empty", "FUN is done for today",
                         "YouTube and web games stop in a minute or two. Building, making and school apps still work."))
     w = rules["fun_window"]
     if w and games_running and not rules["free"]:
@@ -309,19 +314,17 @@ def notices(rules, led, left, spending, games_running, grace_started, now, enfor
         if 0 < to_end <= 15 and (not enforce or left > to_end * 60):
             mins = closest_due(led, sent, "win", to_end)
             if mins:
-                out.append(("win%d" % mins, "Games close at %s" % ampm(w[1]),
-                            "%d minute%s left for games. Find a good place to stop." % (mins, "" if mins == 1 else "s")))
+                out.append(("win%d" % mins, "%s until the FUN and GAMES stop" % mins_text(mins),
+                            "Games close at %s. Find a good place to stop." % ampm(w[1])))
     h0, h1 = rules["pc_hours"]
     if h0 <= now_min < h1:
         to_end = h1 - now_min
         if enforce and pc_left is not None and pc_left / 60.0 < to_end:
-            to_end, why = pc_left / 60.0, "PC TIME runs out"
-        else:
-            why = "The PC locks at %s" % ampm(h1)
+            to_end = pc_left / 60.0                 # PC TIME runs out first: the computer locks then
         if 0 < to_end <= 15:
             mins = closest_due(led, sent, "pc", to_end)
             if mins:
-                out.append(("pc%d" % mins, "%s in %d minute%s" % (why, mins, "" if mins == 1 else "s"),
+                out.append(("pc%d" % mins, "%s until this computer locks" % mins_text(mins),
                             "Save your work now."))
     return [n for n in out if n[0] not in sent]
 
@@ -471,8 +474,42 @@ def aw_events(port, t0, t1):
     return out["window"], out["afk"], any(b.startswith("aw-watcher-window_") for b in buckets)
 
 
-def notify(user, uid, title, body):
-    """Show a notice in the user's session. Never waits and never raises.
+RAMP = "\u2591" * 5 + "\u2592" * 3 + "\u2593" * 2 + "\u2588"     # light to solid shading (#154)
+CENTER_HOLD = 1.2        # s between OSD sends; Plasma hides an OSD 1.8 s after the last send
+
+
+def center_shows(key):
+    """How many times to send a warning as a center-of-screen message, or 0 for a popup (#154).
+
+    5 and 1 min warnings: 2 sends (about 3 s on screen). The 2-minute save warning: 4 sends.
+    """
+    if key == "save":
+        return 4
+    return 2 if key and re.fullmatch(r"(fun|win|pc)[15]", key) else 0
+
+
+def center_text(title):
+    return "%s   %s   %s" % (RAMP, title, RAMP[::-1])
+
+
+def center(user, uid, text, shows):
+    """Show text in the middle of the user's screen (Plasma's on-screen display), held by sending it again
+    every CENTER_HOLD s. A KWin script moves it to the middle (#154). Never waits and never raises."""
+    env = {"DBUS_SESSION_BUS_ADDRESS": "unix:path=/run/user/%d/bus" % uid, "PATH": "/usr/bin:/bin"}
+    loop = ('i=0; while [ $i -lt %d ]; do timeout 5 gdbus call --session -d org.kde.plasmashell '
+            '-o /org/kde/osdService -m org.kde.osdService.showText clock "$0"; i=$((i+1)); '
+            '[ $i -lt %d ] && sleep %s; done; true' % (shows, shows, CENTER_HOLD))
+    try:
+        subprocess.Popen(["timeout", "30", "runuser", "-u", user, "--", "sh", "-c", loop, text], env=env,
+                         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                         start_new_session=True)
+        return True
+    except OSError:
+        return False
+
+
+def notify(user, uid, title, body, ms=None):
+    """Show a notice in the user's session. Never waits and never raises. ms: how long it shows.
 
     A hung or missing notification service (plasmashell crashed) once made notify-send time out,
     which aborted the run before the ledger was saved: no counting, no enforcement (QA, Dec 15).
@@ -480,7 +517,7 @@ def notify(user, uid, title, body):
     env = {"DBUS_SESSION_BUS_ADDRESS": "unix:path=/run/user/%d/bus" % uid, "PATH": "/usr/bin:/bin"}
     try:
         subprocess.Popen(["timeout", "20", "runuser", "-u", user, "--", "notify-send", "-a", "Screen time",
-                          "-u", "normal", "-i", "clock", title, body], env=env, stdin=subprocess.DEVNULL,
+                          "-u", "normal", "-i", "clock"] + (["-t", str(ms)] if ms else []) + [title, body], env=env, stdin=subprocess.DEVNULL,
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
         return True
     except OSError:
@@ -666,16 +703,16 @@ def run_user(conf, inputs, user, now):
                                     max(0, rules["pc_cap"] - led["pc_spent"])):
         led["sent"].append(key)
         events.append({"event": "notice", "key": key, "title": title})
-        outbox.append((title, body))
+        outbox.append((key, title, body))
         if key.startswith(("win", "pc")):
-            clock_only.append((title, body))
+            clock_only.append((key, title, body))
     # Messages from the parents (a "no" to an ask, or anything typed with `message`), once each.
     seen = set(bank.setdefault("seen", []))
     for m in inputs.get("messages") or []:
         if m.get("user") == user and m.get("id") and m["id"] not in seen:
             bank["seen"].append(m["id"])
             events.append({"event": "message", "id": m["id"], "text": m.get("text", "")})
-            outbox.append(("From Mom and Dad", m.get("text", "")))
+            outbox.append((None, "From Mom and Dad", m.get("text", "")))
     # Asks for more FUN (#95): enforced users only, ASK_MAX a day. A failed send keeps the file for the next run.
     led.setdefault("asks", 0)
     if enforce:
@@ -684,8 +721,8 @@ def run_user(conf, inputs, user, now):
             if led["asks"] >= ASK_MAX or rules["free"]:
                 os.remove(path)
                 events.append({"event": "ask_refused", "text": text})
-                outbox.append(("You asked %d times today" % ASK_MAX, "Ask again tomorrow.") if not rules["free"]
-                              else ("Today is a free day", "There is no FUN limit today."))
+                outbox.append((None, "You asked %d times today" % ASK_MAX, "Ask again tomorrow.") if not rules["free"]
+                              else (None, "Today is a free day", "There is no FUN limit today."))
                 continue
             try:
                 post_ask(user, text, "FUN left %s (today %s, up to %s with the bank). Bank %s. PC TIME left %s." % (
@@ -698,11 +735,11 @@ def run_user(conf, inputs, user, now):
             led["asks"] += 1
             events.append({"event": "ask", "text": text})
             n = ASK_MAX - led["asks"]
-            outbox.append(("Sent to Mom and Dad", "They answer on their phone. You can ask %d more time%s today."
+            outbox.append((None, "Sent to Mom and Dad", "They answer on their phone. You can ask %d more time%s today."
                            % (n, "" if n == 1 else "s")))
     for e in events:
         if e["event"] == "award":
-            outbox.append(("+%d minutes of FUN%s" % (e["seconds"] // 60, (" from " + e["by"]) if e["by"] else ""),
+            outbox.append((None, "+%d minutes of FUN%s" % (e["seconds"] // 60, (" from " + e["by"]) if e["by"] else ""),
                            (e["note"] + " " if e["note"] else "") + "Bank: %d min. You can use up to %d min a day on top "
                            "of your base." % (e["bank"] // 60, (rules["fun_max"] - rules["fun_base"]) // 60)))
         log(now, dict(e, user=user))
@@ -731,9 +768,13 @@ def run_user(conf, inputs, user, now):
     save(os.path.join(VAR, "days", today, user + ".json"),
          dict(public, items={k: round(v) for k, v in led["items"].items()}))
     if has_session:
-        for title, body in (outbox if enforce else clock_only):
+        for key, title, body in (outbox if enforce else clock_only):
             try:
-                notify(user, uid, title, body)
+                shows = center_shows(key)
+                if shows:
+                    center(user, uid, center_text(title), shows)
+                else:
+                    notify(user, uid, title, body, 10000 if key and key.endswith("15") else None)
             except Exception as err:  # noqa: BLE001 (a notice must never undo the run)
                 log(now, {"user": user, "notify_err": str(err)[:120]})
     return rec

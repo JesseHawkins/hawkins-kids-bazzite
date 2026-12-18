@@ -164,8 +164,17 @@ check([k for k, _, _ in n] == ["fun15"], "15 min notice")
 led["sent"].append("fun15")
 n = hc.notices(r_school, led, 50, True, True, False, at(16, 30))
 check([k for k, _, _ in n] == ["fun1"] and "fun5" in led["sent"], "jump to 1 min: only one notice")
+check(n[0][1] == "1 min until the FUN and GAMES stop", "1 min text: %r" % n[0][1])
 n = hc.notices(r_school, led, 0, True, True, True, at(16, 30))
-check([k for k, _, _ in n] == ["save"], "save notice")
+check([(k, t) for k, t, _ in n] == [("save", "2 mins to save your game")], "save notice")
+
+# #154: 15 min is a popup; 5 and 1 min and the save warning are center messages, held 2 and 4 sends
+check([hc.center_shows(k) for k in ("fun15", "win15", "pc15", None, "empty")] == [0] * 5, "popups")
+check([hc.center_shows(k) for k in ("fun5", "fun1", "win5", "win1", "pc5", "pc1")] == [2] * 6, "center 5 and 1")
+check(hc.center_shows("save") == 4, "save held 4 sends")
+check(hc.center_text("1 min until this computer locks") ==
+      "\u2591\u2591\u2591\u2591\u2591\u2592\u2592\u2592\u2593\u2593\u2588   1 min until this computer locks   "
+      "\u2588\u2593\u2593\u2592\u2592\u2592\u2591\u2591\u2591\u2591\u2591", "shading ramp both sides")
 n = hc.notices(r_free, hc.new_ledger("x", "free", ""), 0, True, True, False, at(16, 30))
 check([k for k, _, _ in n if not k.startswith("pc")] == [], "no FUN or game notices on a free day")
 
@@ -173,18 +182,18 @@ check([k for k, _, _ in n if not k.startswith("pc")] == [], "no FUN or game noti
 led = hc.new_ledger("x", "school", "")
 check(hc.notices(r_school, led, 300, True, True, False, at(16, 30), enforce=False) == [], "observe: no FUN notices")
 n = hc.notices(r_school, led, 3600, True, True, False, at(19, 20), enforce=False)
-check([(k, t) for k, t, _ in n] == [("win15", "Games close at 7:30 PM")], "observe: game window 15 min")
+check([(k, t) for k, t, _ in n] == [("win15", "15 mins until the FUN and GAMES stop")], "observe: game window 15 min")
 led["sent"] += [k for k, _, _ in n]
 n = hc.notices(r_school, led, 3600, True, True, False, at(19, 29) + dt.timedelta(seconds=30), enforce=False)
 check([k for k, _, _ in n] == ["win1"] and "win5" in led["sent"], "observe: jump to 1 min, one notice")
 led["sent"] += [k for k, _, _ in n]
 n = hc.notices(r_school, led, 3600, False, False, False, at(19, 46), enforce=False)
-check([(k, t) for k, t, _ in n] == [("pc15", "The PC locks at 8:00 PM in 15 minutes")], "observe: PC hours 15 min")
+check([(k, t) for k, t, _ in n] == [("pc15", "15 mins until this computer locks")], "observe: PC hours 15 min")
 led["sent"] += [k for k, _, _ in n]
 check(hc.notices(r_school, led, 3600, False, False, False, at(19, 47), enforce=False) == [], "no repeat")
 check(hc.notices(r_school, led, 3600, False, False, False, at(20, 5), enforce=False) == [], "nothing after hours")
 n = hc.notices(r_school, hc.new_ledger("x", "school", ""), 3600, False, False, False, at(17, 0), pc_left=240)
-check([(k, t) for k, t, _ in n] == [("pc5", "PC TIME runs out in 5 minutes")], "enforce: PC TIME cap")
+check([(k, t) for k, t, _ in n] == [("pc5", "5 mins until this computer locks")], "enforce: PC TIME cap")
 n = hc.notices(r_free, hc.new_ledger("x", "free", ""), 0, False, False, False, at(19, 50), enforce=False)
 check([k for k, _, _ in n] == ["pc15"], "free day: PC hours still warn")
 
@@ -214,7 +223,8 @@ with tempfile.TemporaryDirectory() as tmp:
     hc.process_running = lambda uid, names: True
     hc.tk_info = lambda u: dict(sysfake["tk"])
     hc.tk_set = lambda flag, u, s: calls.append((flag, u, s))
-    hc.notify = lambda u, uid, t, b: calls.append(("notify", t))
+    hc.notify = lambda u, uid, t, b, ms=None: calls.append(("notify", t))
+    hc.center = lambda u, uid, t, n: calls.append(("center", t, n))
 
     conf = dict(CONF, mode="observe")
     t = at(16, 20)
@@ -281,9 +291,10 @@ with tempfile.TemporaryDirectory() as tmp:
     calls = []
     sysfake.update(games=["lutris-wrapper"], aw=True, focus_app=(FF, YT), session=(True, True),
                    tk={"PLAYTIME_LEFT_DAY": 0, "TIME_LEFT_DAY": 45000})
-    def hang(u, uid, t, b):
+    def hang(u, uid, t, b, ms=None):
         raise subprocess.TimeoutExpired("notify-send", 10)
     hc.notify = hang
+    hc.center = lambda u, uid, t, n: hang(u, uid, t, None)
     conf = dict(CONF, mode="observe", users=["guest"], enforce_users=["guest"])
     inp = {"user_days": {"guest": {TUE.isoformat(): {"kind": "offday", "note": "QA"}}}}
     t = at(12, 52)
@@ -317,7 +328,8 @@ with tempfile.TemporaryDirectory() as tmp:
     me = os.getuid()
     hc.pwd.getpwnam = lambda u: type("P", (), {"pw_uid": me, "pw_dir": "/nonexistent"})()
     notes, posts = [], []
-    hc.notify = lambda u, uid, t, b: notes.append(t)
+    hc.notify = lambda u, uid, t, b, ms=None: notes.append(t)
+    hc.center = lambda u, uid, t, n: notes.append(t)
     hc.post_ask = lambda user, text, summary: posts.append((user, text, summary))
     sysfake.update(games=[], aw=True, focus_app=(FF, YT), session=(True, True))
     asks = os.path.join(tmp, "asks")
