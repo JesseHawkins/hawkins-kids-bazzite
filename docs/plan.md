@@ -410,6 +410,19 @@ earlier attempt. Konsole was launched from Leo's start menu on Nov 30 at 5:10 PM
 - Snow days and other surprise closures: `kidpc-credits.py day all DATE offday NOTE`. Sick days: `day KID DATE sick`.
 - Days a parent sets (CLI or phone) also drive the Timekpr schedule, the web game DNS windows and the usage report: sick, offday and free use the out-of-school set, school forces the in-school set. A day set for today re-runs `kidpc-schedule.service` at once. Lesson (Dec 15): a by-hand `-e timekpr_schedule=out_of_school` for Leo's sick day was undone by the next full `timekpr.yml` run; a parent day survives every run.
 
+### Dec 18: Konsole hidden from kids; Minecraft pin for Leo (Jesse)
+
+- Kid menu search listed Konsole (the menu itself never did) and its "Global Shortcuts" (open a window or tab).
+  Fix, off the shelf: a copy of the desktop file in `~/.local/share/applications` with `NoDisplay=true` and
+  no `X-KDE-Shortcuts` (`kid_hidden_apps`); the search plugin `krunner_keys` off; the running shortcut
+  service unregisters the app's shortcuts (Ctrl+Alt+T). Konsole stays installed.
+- Lesson: KDE's app cache (sycoca) notices changes by folder time only. A rewritten file in an existing folder
+  is not seen until the folder is touched. `kbuildsycoca6` run through runuser exits 255 without a word.
+- Seen on Leo's screen: "konsole" finds only the Default Applications settings page; Ctrl+Alt+T opens nothing
+  (before: Konsole). All 3 PCs: no Konsole shortcut component left. After the next login: not yet seen.
+- Leo got the Minecraft taskbar pin Ruby and Juno have (Jesse), one-off through Plasma's script API.
+- credits-design.md: Wednesday FUN starts at 14:15 (the config already did).
+
 ### Dec 18: kid menu search offers no installs and no commands (#138)
 
 - Plasma's menu search uses KRunner plugins. Off for kids and guest (`kid_search_off`, kid-desktop.yml,

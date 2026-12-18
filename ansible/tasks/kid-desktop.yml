@@ -2,7 +2,7 @@
 # - Bazzite Portal, Bazaar and Konsole are not pinned on the taskbar and not in the start menu Favorites.
 #   They stay installed (the menu hides what kids should not open; see catalog/).
 # - The lock screen shows the user's desktop wallpaper, not the gold default.
-# - Menu search offers no app installs and runs no commands (#138).
+# - Menu search offers no app installs and runs no commands (#138), and does not list kid_hidden_apps.
 # For the PC's kid only: the login screen (Plasma Login) shows the kid's desktop wallpaper too.
 # The helper uses Plasma's own APIs when the session runs, else it edits the files (read at the next login).
 - name: Kid desktop helper
@@ -46,6 +46,47 @@
     echo $out
   register: kd_search
   changed_when: kd_search.stdout == "changed"
+  when: not ansible_check_mode
+
+- name: Menu search of {{ q_user }} - hidden apps (NoDisplay copy of the desktop file)
+  ansible.builtin.shell: |
+    set -e
+    uid=$(id -u {{ q_user }})
+    dir=/var/home/{{ q_user }}/.local/share/applications
+    out=same
+    for id in {{ kid_hidden_apps | join(' ') }}; do
+      src=""
+      for d in /usr/share/applications /var/lib/flatpak/exports/share/applications; do
+        [ -f "$d/$id" ] && { src="$d/$id"; break; }
+      done
+      [ -n "$src" ] || continue
+      want=$(sed '/^NoDisplay=/d; /^X-KDE-Shortcuts=/d; 0,/^\[Desktop Entry\]/s//[Desktop Entry]\nNoDisplay=true/' "$src")
+      if [ "$(cat "$dir/$id" 2>/dev/null)" != "$want" ]; then
+        runuser -u {{ q_user }} -- mkdir -p "$dir"
+        printf '%s\n' "$want" | runuser -u {{ q_user }} -- tee "$dir/$id" >/dev/null
+        out=changed
+      fi
+    done
+    # The KDE app cache (sycoca) notices changes by folder time only: touch the folder after a rewrite.
+    [ $out = changed ] && runuser -u {{ q_user }} -- touch "$dir"
+    if [ $out = changed ] && [ -S /run/user/$uid/bus ]; then
+      runuser -u {{ q_user }} -- env HOME=/var/home/{{ q_user }} XDG_RUNTIME_DIR=/run/user/$uid \
+        DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$uid/bus kbuildsycoca6 >/dev/null 2>&1 || true
+    fi
+    # The copy has no X-KDE-Shortcuts (Konsole: Ctrl+Alt+T); the running shortcut service drops them now.
+    if [ -S /run/user/$uid/bus ]; then
+      G="runuser -u {{ q_user }} -- env DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$uid/bus gdbus call --session --dest org.kde.kglobalaccel"
+      for id in {{ kid_hidden_apps | join(' ') }}; do
+        path=/component/$(echo "$id" | tr '.-' '__')
+        for a in $($G --object-path $path --method org.kde.kglobalaccel.Component.shortcutNames 2>/dev/null | grep -o "'[^']*'" | tr -d "'"); do
+          $G --object-path /kglobalaccel --method org.kde.KGlobalAccel.unregister "$id" "$a" >/dev/null
+          out=changed
+        done
+      done
+    fi
+    echo $out
+  register: kd_hide
+  changed_when: kd_hide.stdout == "changed"
   when: not ansible_check_mode
 
 - name: Restart plasmashell of {{ q_user }} when Favorites changed (the start menu caches them until it restarts)
