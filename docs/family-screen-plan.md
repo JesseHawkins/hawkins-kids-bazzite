@@ -20,7 +20,7 @@ We made this plan together and agreed on it on December 17, 2026.
 
 FUN you do not use today does not carry over. It is a new day tomorrow.
 
-The **My Screen Time** icon on your desktop shows your meters any time: FUN left, PC TIME left, your bank,
+The **My Screen Time** button on your taskbar (the clock) shows your meters any time: FUN left, PC TIME left, your bank,
 sales, and what you used today.
 
 ## Earn more FUN
