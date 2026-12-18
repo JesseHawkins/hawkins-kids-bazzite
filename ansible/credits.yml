@@ -35,7 +35,8 @@
         owner: root
         group: root
         mode: "0755"
-      loop: [/usr/local/libexec/hawkins, /etc/hawkins, /etc/systemd/user/graphical-session.target.wants]
+      loop: [/usr/local/libexec/hawkins, /etc/hawkins, /etc/systemd/user/graphical-session.target.wants,
+             /usr/local/share/applications]
 
     - name: awatcher binary
       ansible.builtin.copy:
