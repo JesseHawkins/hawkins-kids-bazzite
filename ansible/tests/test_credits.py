@@ -19,7 +19,7 @@ hc = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(hc)
 
 H = 3600
-SCHOOL_WIN = {"1": "1615-1930", "2": "1615-1930", "3": "1445-1930", "4": "1615-1930", "5": "1615-1930",
+SCHOOL_WIN = {"1": "1615-1930", "2": "1615-1930", "3": "1415-1930", "4": "1615-1930", "5": "1615-1930",
               "6": "0930-1930", "7": "0930-1930"}
 CONF = {
     "mode": "enforce", "users": ["leo"], "grace": 120, "bank_max": 3 * H, "penalties_enabled": False,
@@ -64,7 +64,7 @@ r_school = hc.day_rules(CONF, "school", 2)
 r_wed = hc.day_rules(CONF, "school", 3)
 r_off = hc.day_rules(CONF, "offday", 6)
 r_free = hc.day_rules(CONF, "free", 6)
-check(r_school["fun_window"] == (975, 1170) and r_wed["fun_window"] == (885, 1170), "school windows by weekday")
+check(r_school["fun_window"] == (975, 1170) and r_wed["fun_window"] == (855, 1170), "school windows by weekday")
 check(r_off["fun_base"] == 3 * H and r_off["pc_cap"] == 6 * H and r_off["pc_hours"] == (510, 1200), "offday rules")
 check(r_free["fun_base"] >= 86400 and r_free["fun_window"] == (570, 1170), "free day: no FUN limit, window holds")
 
