@@ -40,6 +40,23 @@ with tempfile.TemporaryDirectory() as d:
     wall.main(["--from-json", str(src), "--out", str(out), "--now", "2026-12-15T14:10"])
     assert Image.open(out / "screen.png").size == (1448, 1072)
 
+# bath day (#142): odd dates show the badge between the day name and the weather, even dates do not
+import datetime as dt  # noqa: E402
+assert wall.bath_day(dt.date(2026, 12, 17)) and wall.bath_day(dt.date(2026, 12, 31)) and wall.bath_day(dt.date(2027, 1, 1))
+assert not wall.bath_day(dt.date(2026, 12, 18)) and not wall.bath_day(dt.date(2026, 12, 30))
+with tempfile.TemporaryDirectory() as d:
+    src = pathlib.Path(d, "in.json")
+    def badge_ink(day):
+        src.write_text(json.dumps({k: dict(P, date=day) for k in ("leo", "ruby", "juno")}))
+        wall.main(["--from-json", str(src), "--out", d, "--now", day + "T15:00"])
+        img = Image.open(pathlib.Path(d, "screen.png"))
+        if img.size != (1072, 1448):
+            img = img.rotate(-90, expand=True)
+        box = img.crop((600, 20, 760, 145))             # between "Wednesday" (ends x 590) and the weather column
+        return sum(box.histogram()[:128])
+    assert badge_ink("2026-12-23") > 500, "Wednesday Dec 23 must show the badge"
+    assert badge_ink("2026-12-24") == 0, "Thursday Dec 24 must not"
+
 # weather: from a fresh cached Open-Meteo answer (no network)
 import datetime as dt  # noqa: E402
 now = dt.datetime(2026, 12, 15, 14, 5)
