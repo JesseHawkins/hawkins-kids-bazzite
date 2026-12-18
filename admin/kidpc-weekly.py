@@ -3,7 +3,9 @@
 
 Data: the credit engine on each PC keeps one file per user per day (/var/lib/hawkins-credits/days/, 60 days).
 `collect` copies the kids' files to local/credits/days/<kid>/<date>.json (gitignored), so a PC that is off
-on Sunday still counts. `report` builds the week from those, plus awards from local/credits/parents.json
+on Sunday still counts. It also saves minutes per website for the last 8 days to local/credits/web/<kid>/<date>.json:
+Firefox tab addresses from aw-watcher-web (#94), counted only while Firefox was the kid's focused window and the
+kid was not idle (this also drops most guest browsing that reached the kid's awatcher). `report` builds the week from those, plus awards from local/credits/parents.json
 and the kid software catalog (catalog/software.yml).
 
 Proposals are half PC TIME sales for the learning and making categories the kids used least. The ntfy
@@ -12,7 +14,8 @@ runs that stored proposal (nothing free-form from the phone).
 
 Usage:
   kidpc-weekly.py collect                        copy the day files from the PCs (nightly)
-  kidpc-weekly.py report [--end DATE] [--send]   print (and with --send, post) the 7 days ending DATE
+  kidpc-weekly.py report [--end DATE] [--send]   print (and with --send, post and save the proposals) the
+                                                 7 days ending DATE
   kidpc-weekly.py auto                           collect; on Sunday from 18:00, send the report once (the timer)
 """
 import argparse
@@ -32,6 +35,7 @@ LOCAL = ROOT / "local"
 DAYS = pathlib.Path(os.environ.get("KIDPC_WEEKLY_DAYS", LOCAL / "credits/days"))
 PROPOSALS = pathlib.Path(os.environ.get("KIDPC_PROPOSALS", LOCAL / "credits/proposals.json"))
 PARENTS = pathlib.Path(os.environ.get("KIDPC_CREDITS_DATA", LOCAL / "credits/parents.json"))
+WEB = pathlib.Path(os.environ.get("KIDPC_WEEKLY_WEB", LOCAL / "credits/web"))
 REPORTS = pathlib.Path(os.environ.get("KIDPC_REPORTS", LOCAL / "reports"))
 SENT = LOCAL / "credits/weekly-sent.json"
 ENV = LOCAL / "secrets/ntfy-kidpcs-ctl.env"
@@ -53,6 +57,39 @@ for p in glob.glob("/var/home/*/.local/share/Steam/steamapps/appmanifest_*.acf")
     m = re.search(r'"name"\s+"([^"]+)"', open(p, errors="replace").read())
     if m:
         out["steam"][re.sub(r"\D", "", os.path.basename(p))] = m.group(1)
+out["web"] = {}
+try:
+    import datetime as dt, pwd, urllib.request
+    conf = json.load(open("/etc/hawkins/credits.json"))
+    api = "http://127.0.0.1:%d/api/0/" % (int(conf.get("aw_port_base", 20000)) + pwd.getpwnam(KID).pw_uid)
+    host = json.load(urllib.request.urlopen(api + "info", timeout=10))["hostname"]
+    bucket = json.load(urllib.request.urlopen(api + "buckets/", timeout=10)).get("aw-watcher-web-firefox_" + host)
+    if bucket:
+        first = dt.datetime.fromisoformat(bucket["created"]).astimezone().date()   # no data before the install
+        today = dt.date.today()
+        dates = [today - dt.timedelta(days=i) for i in range(8) if today - dt.timedelta(days=i) >= first]
+        mid = lambda d: dt.datetime.combine(d, dt.time()).astimezone().isoformat()
+        query = ['afk = flood(query_bucket("aw-watcher-afk_%s"));' % host,
+                 'not_afk = filter_keyvals(afk, "status", ["not-afk"]);',
+                 'win = flood(query_bucket("aw-watcher-window_%s"));' % host,
+                 'win = filter_period_intersect(win, not_afk);',
+                 'ff = filter_keyvals_regex(win, "app", "(?i)firefox");',
+                 'web = flood(query_bucket("aw-watcher-web-firefox_%s"));' % host,
+                 'web = filter_period_intersect(web, ff);',
+                 'web = split_url_events(web);',
+                 'RETURN = merge_events_by_keys(web, ["$domain"]);']
+        req = urllib.request.Request(api + "query/", method="POST", headers={"Content-Type": "application/json"},
+                                     data=json.dumps({"query": query, "timeperiods": [
+                                         "%s/%s" % (mid(d), mid(d + dt.timedelta(days=1))) for d in dates]}).encode())
+        for d, events in zip(dates, json.load(urllib.request.urlopen(req, timeout=60))):
+            sites = {}
+            for e in events:
+                dom = re.sub(r"^(www|m)\.", "", (e["data"].get("$domain") or "").lower())
+                if "." in dom:
+                    sites[dom] = sites.get(dom, 0) + round(e["duration"])
+            out["web"][d.isoformat()] = sites
+except Exception as e:
+    out["web_err"] = "%s: %s" % (type(e).__name__, e)
 print(json.dumps(out))
 """
 
@@ -87,8 +124,11 @@ def collect():
             continue
         for date, day in got["days"].items():
             save(DAYS / kid / (date + ".json"), day)
+        for date, sites in got.get("web", {}).items():
+            save(WEB / kid / (date + ".json"), sites)
         names.update(got["steam"])
-        print("%s: %d days" % (host, len(got["days"])))
+        print("%s: %d days, %d days of websites%s" % (host, len(got["days"]), len(got.get("web", {})),
+                                                     " (%s)" % got["web_err"] if got.get("web_err") else ""))
     save(DAYS / "steam-names.json", names)
 
 
@@ -193,6 +233,19 @@ def build(end, today=None):
         skip = SHELL | game_windows(items)
         top = sorted(((k, v) for k, v in items.items() if v >= 60 and k not in skip), key=lambda kv: -kv[1])[:5]
         out.append("Top: " + (", ".join("%s %s" % (nice(k, steam, cat), hm(v)) for k, v in top) or "nothing over a minute"))
+        sites, web_days = {}, 0
+        for i in range(7):
+            try:
+                got = json.loads((WEB / kid / ((start + dt.timedelta(days=i)).isoformat() + ".json")).read_text())
+            except (OSError, ValueError):
+                continue
+            web_days += 1
+            for k, v in got.items():
+                sites[k] = sites.get(k, 0) + v
+        if web_days:
+            top = sorted(((k, v) for k, v in sites.items() if v >= 60), key=lambda kv: -kv[1])[:5]
+            out.append("Websites (Firefox in front, %d day%s): " % (web_days, "" if web_days == 1 else "s") + (", ".join("%s %s" % (k, hm(v)) for k, v in top)
+                                                          or "nothing over a minute"))
         out.append("By day: " + ", ".join("%s %s/%s" % (d.strftime("%a"), hm(p["fun_spent"]), hm(p["pc_spent"]))
                                          for d, p in sorted(days.items())) + " (FUN/PC)")
         out.append("")
@@ -239,8 +292,9 @@ def send(text, proposals, end):
 
 def report(end, do_send):
     text, proposals = build(end)
-    save(PROPOSALS, {"week_end": end.isoformat(), "created": dt.datetime.now().isoformat(timespec="seconds"),
-                     "items": proposals, "applied": []})
+    if do_send:   # only the sent report's buttons may apply; a preview must not replace them or reset "applied"
+        save(PROPOSALS, {"week_end": end.isoformat(), "created": dt.datetime.now().isoformat(timespec="seconds"),
+                         "items": proposals, "applied": []})
     REPORTS.mkdir(mode=0o700, parents=True, exist_ok=True)
     path = REPORTS / ("weekly-%s.md" % end.isoformat())
     path.write_text(text)

@@ -10,7 +10,8 @@ import tempfile
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 tmp = pathlib.Path(tempfile.mkdtemp())
 os.environ.update(KIDPC_WEEKLY_DAYS=str(tmp / "days"), KIDPC_PROPOSALS=str(tmp / "proposals.json"),
-                  KIDPC_CREDITS_DATA=str(tmp / "parents.json"), KIDPC_REPORTS=str(tmp / "reports"))
+                  KIDPC_CREDITS_DATA=str(tmp / "parents.json"), KIDPC_REPORTS=str(tmp / "reports"),
+                  KIDPC_WEEKLY_WEB=str(tmp / "web"))
 loader = importlib.machinery.SourceFileLoader("wk", str(ROOT / "admin/kidpc-weekly.py"))
 spec = importlib.util.spec_from_loader("wk", loader)
 wk = importlib.util.module_from_spec(spec)
@@ -32,6 +33,13 @@ day("2026-12-16", "leo", items={"web:YouTube": 2000, "steam:42910": 1600, "app:o
                                 "app:steam_app_42910": 1500})   # Magicka's own window: not a second top item
 day("2026-12-16", "ruby", items={"app:org.stellarium.Stellarium": 600, "app:plasmashell": 900, "app:x": 30})
 day("2026-12-17", "juno", items={"app:x": 30})
+for date, sites in (("2026-12-15", {"youtube.com": 1500, "scratch.mit.edu": 600, "en.wikipedia.org": 59}),
+                    ("2026-12-16", {"youtube.com": 900}), ("2026-12-21", {"coolmathgames.com": 9000})):
+    f = tmp / "web" / "leo" / (date + ".json")
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text(json.dumps(sites))
+(tmp / "web" / "ruby").mkdir()
+(tmp / "web" / "ruby" / "2026-12-16.json").write_text("{}")
 (tmp / "days" / "steam-names.json").write_text(json.dumps({"42910": "Magicka"}))
 (tmp / "parents.json").write_text(json.dumps({"awards": [{"user": "leo", "seconds": 900, "at": "2026-12-16T10:00"}]}))
 text, props = wk.build(dt.date(2026, 12, 20))
@@ -39,6 +47,11 @@ assert "# Weekly report, Mon Dec 14 to Sun Dec 20" in text, text
 assert "2 days with data. FUN 2:00 (1:00 a day), PC 4:00 (2:00 a day)." in text, text
 assert "FUN ran out on 1 day, PC TIME on 0. Sick: Tue. Awards: 1 (0:15)." in text, text
 assert "Top: YouTube 1:06, Magicka 0:53, Art Studio 0:40\n" in text, text
+# Websites (#94): summed over the week, under a minute left out, a day after the week not counted.
+assert "Websites (Firefox in front, 2 days): youtube.com 0:40, scratch.mit.edu 0:10\n" in text, text
+assert "Websites (Firefox in front, 1 day): nothing over a minute" in text, text       # ruby: data, no browsing
+assert text.count("Websites (") == 2, text                                      # juno: no data, no line
+compile(wk.REMOTE, "REMOTE", "exec")
 assert wk.game_windows({"minecraft": 1, "app:org.prismlauncher.PrismLauncher": 1, "app:steam_app_7": 1}) == {
     "app:org.prismlauncher.PrismLauncher"}, "steam window without its game is kept"
 assert wk.nice("minecraft", {}) == "Minecraft"
@@ -54,6 +67,9 @@ assert "Half PC TIME: Art" not in cats and "Half PC TIME: Explore & Discover" no
 assert props[0]["argv"][props[0]["argv"].index("--from") + 1] == "2026-12-21", props[0]
 assert "nobody ran out of PC TIME" in text
 assert wk.report(dt.date(2026, 12, 20), False) == 0
+assert not (tmp / "proposals.json").exists(), "a preview must not replace the sent proposals"
+wk.send = lambda text, proposals, end: 200
+assert wk.report(dt.date(2026, 12, 20), True) == 0
 saved = json.loads((tmp / "proposals.json").read_text())
 assert saved["week_end"] == "2026-12-20" and len(saved["items"]) == 3 and saved["applied"] == []
 assert oct((tmp / "reports" / "weekly-2026-12-20.md").stat().st_mode & 0o777) == "0o600"
