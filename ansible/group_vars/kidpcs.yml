@@ -131,6 +131,9 @@ awatcher_src: "{{ playbook_dir }}/../local/awatcher/awatcher-0.4.0"
 awatcher_sha256: bf232c777b8ee914b552433ccaa6c8453d95ff54dd9e57cb5710d29518e2cb23
 awatcher_bin: /usr/local/libexec/hawkins/awatcher
 awatcher_port_base: 20000      # each user's awatcher listens on 127.0.0.1:<base + uid>
+# aw-watcher-web (Firefox tab URLs, #94) sends only to 127.0.0.1:5600 (fixed in 0.6.1; upstream PR
+# ActivityWatch/aw-watcher-web#277 adds a setting). A kid-only socket forwards it to the kid's awatcher.
+awatcher_web_port: 5600
 
 # Maintenance window (Jesse, Dec 17, #150): 22:00 to 23:00 every day. ansible/maintenance.yml.
 # Kids are locked out then (PC hours end at 20:00). Updates start at the open, the reboot comes near the end.

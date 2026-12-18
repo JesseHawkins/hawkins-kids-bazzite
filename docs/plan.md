@@ -337,7 +337,7 @@ earlier attempt. Konsole was launched from Leo's start menu on Nov 30 at 5:10 PM
 - `admin/kidpc-credits.py` is the parent side: status, award, day (sick, free), sale, push. Data in `local/credits/parents.json` (gitignored).
 - Proven: unit tests (`bash ansible/tests/run.sh`); on all three PCs the engine runs, awatcher listens, `status` reads the meters, inputs push. Timekpr `--settimeleft = X` gives min(X, allowed hours left) (tested on guest).
 - Not proven yet: counts against a real kid day (observe mode from Dec 15, compare with Timekpr and the usage snapshot); awatcher autostart at the next kid login.
-- Known gaps: YouTube in the Steam overlay browser is not seen (it only runs with a game, which costs FUN anyway); web games are matched by tab title (aw-watcher-web would give URLs).
+- Known gaps: YouTube in the Steam overlay browser is not seen (it only runs with a game, which costs FUN anyway); web games are matched by tab title (aw-watcher-web gives URLs since Dec 18, not used yet).
 - Gap found: no winter break in the calendar. Fixed the same day (next section).
 - Decision (Jesse, Dec 15): the kids agree to the plan before anything is enforced on them. Until then `credits_mode` stays observe (no notices, no Timekpr changes for kids). `credits_enforce_users` enforces test accounts only (guest), and `hawkins-screentime` skips those users so the two never set the same game time.
 - Decision (Jesse, Dec 17): the family agreed to the plan with one change: on school Wednesdays FUN starts at 14:15 (was 13:45; Jesse corrected 14:45 to 14:15 the same night). The switch to enforce mode waits for Jesse's date (#99).
@@ -409,6 +409,23 @@ earlier attempt. Konsole was launched from Leo's start menu on Nov 30 at 5:10 PM
 - 2026-27 entered from the district PDF (copy in `local/calendars/`). Mar 19 is off unless it becomes a snow make-up day; Jun 15-17 are summer unless 2+ snow days. Summer runs to Aug 31: add the 2027-28 calendars before then.
 - Snow days and other surprise closures: `kidpc-credits.py day all DATE offday NOTE`. Sick days: `day KID DATE sick`.
 - Days a parent sets (CLI or phone) also drive the Timekpr schedule, the web game DNS windows and the usage report: sick, offday and free use the out-of-school set, school forces the in-school set. A day set for today re-runs `kidpc-schedule.service` at once. Lesson (Dec 15): a by-hand `-e timekpr_schedule=out_of_school` for Leo's sick day was undone by the next full `timekpr.yml` run; a parent day survives every run.
+
+### Dec 18: Firefox tab addresses for ActivityWatch (#94)
+
+- aw-watcher-web 0.6.1 is force-installed by the Firefox policy (private windows too). The policy's managed
+  storage (`consentOfflineDataCollection: true`) skips its consent page: the parents consent.
+- It sends only to 127.0.0.1:5600 (fixed in 0.6.1). Upstream PR ActivityWatch/aw-watcher-web#277 adds a port
+  setting, not merged yet. Our awatcher keeps one port per user (20000+uid), so `credits.yml` adds a kid-only
+  user socket on 5600 (`hawkins-aw-web.socket`, `ConditionUser=<kid>`) that `systemd-socket-proxyd` forwards
+  to the kid's awatcher. The engine and its port check do not change.
+- Decision (Jesse, Dec 18): install now. While the kid is logged in, a guest's (or jesse's) Firefox also sends
+  to that port, so the kid's `aw-watcher-web-firefox_<pc>` bucket can hold some guest browsing until the port
+  setting ships. Guests are rare. Reports that join tab data with the kid's focused-window and not-idle data
+  drop most of it.
+- Proven on Leo (Firefox started behind the lock screen): the extension installed, no consent page, events with
+  URL, title and private flag in the kid's awatcher; no PC or FUN time used. All 3 PCs: port 5600 answers with
+  the kid's awatcher; credits.yml and firefox-policy.yml second runs changed=0.
+- Not used yet by the engine (it still matches tab titles) or the weekly report.
 
 ### Dec 18: Konsole hidden from kids; Minecraft pin for Leo (Jesse)
 
