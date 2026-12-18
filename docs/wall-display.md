@@ -96,3 +96,10 @@ If the picture shows sideways, set `Environment=WALL_ROTATE=90` in the timer's s
   Without the venv the wall still works, with no calendar. A failed fetch keeps the last good copy.
 - Calendar test: `local/venv/bin/python3 -I ansible/tests/test_wall.py` (plain python3 skips that part).
 - Too small across the room? A 7.5 inch TRMNL panel uses the same `/api/display` and the same picture logic.
+
+## Bath day (Jesse, Dec 17, #142)
+
+- On odd-numbered dates the header shows a bathtub icon and BATH DAY! between the day name and the temperature, all day.
+- Icon: U+1F6C1 from the black and white Noto Emoji font (`google-noto-emoji-fonts`, on homelab). Without that font
+  the words still show.
+- The words shrink to fit between "Wednesday" and a 3-digit temperature.

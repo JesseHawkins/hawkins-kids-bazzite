@@ -52,11 +52,38 @@ WMO = {0: "Clear", 1: "Mostly clear", 2: "Partly cloudy", 3: "Cloudy", 45: "Fog"
 W, H = 1072, 1448
 FONT = "/usr/share/fonts/dejavu-sans-fonts/DejaVuSans.ttf"
 BOLD = "/usr/share/fonts/dejavu-sans-fonts/DejaVuSans-Bold.ttf"
+EMOJI = "/usr/share/fonts/google-noto-emoji-fonts/NotoEmoji-Regular.ttf"   # black and white (Fedora google-noto-emoji-fonts)
+BATHTUB = "\U0001F6C1"                                  # Noto draws a bathtub with a shower head
 DAY = {"school": "School day", "offday": "No school", "free": "Free day"}
 
 
 def font(size, bold=False):
     return ImageFont.truetype(BOLD if bold else FONT, size)
+
+
+def bath_day(day):
+    """Odd-numbered dates are bath days (Jesse, Dec 17): the kids shower that day."""
+    return day.day % 2 == 1
+
+
+def bath_badge(d, x0, x1):
+    """Bathtub icon over 'BATH DAY!', centered between x0 (end of the day name) and x1 (start of the temperature).
+
+    Fits in the first header row (y 24 to 140), above the date and the weather words.
+    """
+    cx, room = (x0 + x1) / 2, x1 - x0 - 40
+    size = 40
+    while size > 24 and d.textlength("BATH DAY!", font=font(size, True)) > room:
+        size -= 2
+    words = font(size, True)
+    top = 140 - (d.textbbox((0, 0), "BATH DAY!", font=words, anchor="ls")[3] - d.textbbox((0, 0), "BATH DAY!", font=words, anchor="ls")[1])
+    try:
+        icon = ImageFont.truetype(EMOJI, 76)
+        box = d.textbbox((0, 0), BATHTUB, font=icon)
+        d.text((cx - (box[0] + box[2]) / 2, top - 8 - box[3]), BATHTUB, font=icon, fill=0)
+    except OSError:                                       # no emoji font: the words still show
+        pass
+    d.text((cx, 140), "BATH DAY!", font=words, fill=0, anchor="ms")
 
 
 def hm(secs):
@@ -229,6 +256,10 @@ def render(data, now):
     if wx:
         d.text((W - m, 30), wx[0], font=font(96, True), fill=0, anchor="ra")
         d.text((W - m, 150), fit(d, wx[1], font(34), 520), font=font(34), fill=0, anchor="ra")
+    if bath_day(now.date()):
+        x0 = m + d.textlength(now.strftime("%A"), font=font(84, True))
+        x1 = W - m - (d.textlength(wx[0], font=font(96, True)) if wx else 0)
+        bath_badge(d, x0, x1)
     nb = next_break("leo", now.date())
     if nb:
         d.text((m, 222), nb, font=font(40), fill=0)
