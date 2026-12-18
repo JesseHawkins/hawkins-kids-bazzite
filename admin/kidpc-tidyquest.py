@@ -39,6 +39,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 TQ_ENV = pathlib.Path(os.environ.get("KIDPC_TQ_ENV", ROOT / "local/secrets/tidyquest.env"))
 NTFY_ENV = pathlib.Path(os.environ.get("KIDPC_CTL_ENV", ROOT / "local/secrets/ntfy-kidpcs-ctl.env"))
 STATE = pathlib.Path(os.environ.get("KIDPC_TQ_STATE", ROOT / "local/credits/tq-state.json"))
+TOKEN = STATE.with_name("tq-token")      # shared by the service and the phone commands: TidyQuest allows 20 logins per 15 min
 POLL = int(os.environ.get("KIDPC_TQ_POLL", "20"))
 MAX_SINGLE = int(os.environ.get("KIDPC_TQ_MAX_SINGLE", "10"))   # single messages per kid per WINDOW; the rest go into a digest
 WINDOW = 300
@@ -63,7 +64,11 @@ class TQ:
 
     def __init__(self, env):
         self.url, self.host = env["TQ_URL"].rstrip("/"), env.get("TQ_HOST", "")
-        self.user, self.pw, self.token = env["TQ_USER"], env["TQ_PASS"], None
+        self.user, self.pw, self.last_login = env["TQ_USER"], env["TQ_PASS"], 0.0
+        try:
+            self.token = TOKEN.read_text().strip() or None
+        except OSError:
+            self.token = None
 
     def call(self, method, path, body=None, retry=True):
         headers = {"Content-Type": "application/json"}
@@ -87,10 +92,18 @@ class TQ:
 
     def login(self):
         self.token = None
+        if time.time() - self.last_login < 60:
+            raise RuntimeError("TidyQuest login throttled: tried less than 60 s ago")
+        self.last_login = time.time()
         st, d = self.call("POST", "/api/auth/login", {"username": self.user, "password": self.pw}, retry=False)
         if st != 200 or not d or "token" not in d:
             raise RuntimeError("TidyQuest login failed (%s)" % st)
         self.token = d["token"]
+        TOKEN.parent.mkdir(parents=True, exist_ok=True)
+        tmp = TOKEN.with_suffix(".tmp")
+        tmp.write_text(self.token)
+        os.chmod(tmp, 0o600)
+        os.replace(tmp, TOKEN)
 
     def get(self, path):
         st, d = self.call("GET", path)

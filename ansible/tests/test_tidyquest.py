@@ -13,6 +13,7 @@ tmp = tempfile.mkdtemp()
 os.environ["KIDPC_CREDITS_DATA"] = os.path.join(tmp, "parents.json")
 os.environ["KIDPC_TQ_STATE"] = os.path.join(tmp, "tq-state.json")
 os.environ["KIDPC_CTL_STATE"] = os.path.join(tmp, "ctl-state.json")
+os.environ["KIDPC_CREDITS_DATA"] = os.path.join(tmp, "parents.json")
 os.environ["HAWKINS_CALENDARS"] = str(ROOT / "ansible/calendars.example")
 
 
@@ -227,6 +228,22 @@ c6 = tick("juno", "Smile", "Kitchen", 0)
 tq.poll(client, env)
 tq.act(client, env, "approve", [c6])
 assert len(parents()["awards"]) == n
+
+# 10b. The token is saved: a second client (a phone tap) logs in zero times; a rejected token logs in once, not in a loop.
+logins = TQS["logins"]
+c2 = tq.TQ({"TQ_URL": "http://127.0.0.1:%d" % a.server_port, "TQ_USER": "bridge", "TQ_PASS": "pw"})
+assert c2.token == "t0k" and os.stat(tq.TOKEN).st_mode & 0o777 == 0o600
+tq.poll(c2, env)
+assert TQS["logins"] == logins, "reused the saved token"
+c2.token = "stale"
+tq.poll(c2, env)
+assert TQS["logins"] == logins + 1 and c2.token == "t0k"
+c2.token = "stale"
+try:
+    c2.call("GET", "/api/completions/pending")
+    raise SystemExit("FAIL: relogin inside 60 s")
+except RuntimeError as err:
+    assert "throttled" in str(err)
 
 # 11. kidpc-ctl parses the phone text and only digits get through.
 ctl = load("ctl", "kidpc-ctl.py")
