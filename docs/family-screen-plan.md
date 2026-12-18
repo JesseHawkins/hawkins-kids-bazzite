@@ -1,6 +1,6 @@
 # Our Screen Time Plan
 
-DRAFT for the family meeting. We make this plan together. It starts when we all agree.
+We made this plan together and agreed on it on December 17, 2026.
 
 ## Two meters
 
@@ -15,7 +15,7 @@ DRAFT for the family meeting. We make this plan together. It starts when we all 
 | FUN each day                   | 1 hour                              | 3 hours                                           |
 | Most FUN in a day (with bank)  | 2 hours                             | 4 hours                                           |
 | PC TIME each day               | 4 hours                             | 6 hours                                           |
-| FUN can be used                | 4:15 to 7:30 PM (Wednesday 1:45 PM) | 9:30 AM to 7:30 PM                                |
+| FUN can be used                | 4:15 to 7:30 PM (Wednesday 2:45 PM) | 9:30 AM to 7:30 PM                                |
 | PC is on                       | 7:30 AM to 8 PM                     | 8:30 AM to 8 PM                                   |
 
 FUN you do not use today does not carry over. It is a new day tomorrow.
