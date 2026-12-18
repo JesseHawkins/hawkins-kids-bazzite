@@ -425,7 +425,10 @@ earlier attempt. Konsole was launched from Leo's start menu on Nov 30 at 5:10 PM
 - Proven on Leo (Firefox started behind the lock screen): the extension installed, no consent page, events with
   URL, title and private flag in the kid's awatcher; no PC or FUN time used. All 3 PCs: port 5600 answers with
   the kid's awatcher; credits.yml and firefox-policy.yml second runs changed=0.
-- Not used yet by the engine (it still matches tab titles) or the weekly report.
+- Not used by the engine yet (it still matches tab titles).
+- Weekly report: a "Websites" line per kid (top 5 sites, minutes while Firefox was the kid's focused window and
+  the kid was not idle; ActivityWatch query on the PC). `collect` saves `local/credits/web/<kid>/<date>.json`
+  from the install day on. Leo checked live (Dec 18: the behind-the-lock test counts 0, as it should).
 
 ### Dec 18: Konsole hidden from kids; Minecraft pin for Leo (Jesse)
 
