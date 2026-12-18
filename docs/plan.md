@@ -410,6 +410,20 @@ earlier attempt. Konsole was launched from Leo's start menu on Nov 30 at 5:10 PM
 - Snow days and other surprise closures: `kidpc-credits.py day all DATE offday NOTE`. Sick days: `day KID DATE sick`.
 - Days a parent sets (CLI or phone) also drive the Timekpr schedule, the web game DNS windows and the usage report: sick, offday and free use the out-of-school set, school forces the in-school set. A day set for today re-runs `kidpc-schedule.service` at once. Lesson (Dec 15): a by-hand `-e timekpr_schedule=out_of_school` for Leo's sick day was undone by the next full `timekpr.yml` run; a parent day survives every run.
 
+### Dec 18: kid desktop tidy-up (#155)
+
+- Decision (Jesse, Dec 18): Bazzite Portal, Bazaar and Konsole are not pinned on the kids' taskbars and not
+  in their start menu Favorites (`kid_desktop_drop`). Lock screen and login screen show the kid's own
+  desktop wallpaper, not the gold default.
+- How: `tasks/kid-desktop.yml` and `files/hawkins-kid-desktop.py`. Pins through Plasma scripting
+  (evaluateScript), Favorites through the activity manager (UnlinkResourceFromActivity); the start menu
+  caches Favorites, so plasmashell restarts when they change. Lock screen: kscreenlockerrc. Login screen:
+  /etc/plasmalogin.conf (Plasma Login; default image /usr/share/backgrounds/default.jxl).
+- Lesson: `ydotool type` drops Shift on these PCs ('abcXYZ!7' arrived as 'abcxyz17'). Send explicit
+  Shift key presses. The lock screen's auth worker starts a few seconds after the screen wakes: typing
+  earlier is lost ("Worker not ready yet").
+- Lesson: PC TIME counts only focused, non-AFK time from awatcher, so an unlocked idle screen costs nothing.
+
 ### Dec 18: go-live (#99)
 
 - Decision (Jesse, Dec 18): the full system goes live: `credits_mode: enforce` for all three kids. The engine

@@ -1,0 +1,68 @@
+# Kid desktop tidy-up (#155, Jesse Dec 18). For each kid account (and guest):
+# - Bazzite Portal, Bazaar and Konsole are not pinned on the taskbar and not in the start menu Favorites.
+#   They stay installed (the menu hides what kids should not open; see catalog/).
+# - The lock screen shows the user's desktop wallpaper, not the gold default.
+# For the PC's kid only: the login screen (Plasma Login) shows the kid's desktop wallpaper too.
+# The helper uses Plasma's own APIs when the session runs, else it edits the files (read at the next login).
+- name: Kid desktop helper
+  ansible.builtin.copy:
+    src: hawkins-kid-desktop.py
+    dest: /usr/local/libexec/hawkins/hawkins-kid-desktop
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Desktop of {{ q_user }} - no pins and no Favorites for the dropped apps, lock screen wallpaper
+  ansible.builtin.shell: |
+    set -e
+    uid=$(id -u {{ q_user }})
+    runuser -u {{ q_user }} -- env HOME=/var/home/{{ q_user }} XDG_RUNTIME_DIR=/run/user/$uid \
+      DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$uid/bus \
+      /usr/local/libexec/hawkins/hawkins-kid-desktop {{ item }} | tail -1
+  loop:
+    - "unpin {{ kid_desktop_drop | join(' ') }}"
+    - "unfavorite {{ kid_desktop_drop | join(' ') }}"
+    - lockscreen
+  loop_control:
+    label: "{{ q_user }} {{ item.split(' ')[0] }}"
+  register: kd_run
+  changed_when: kd_run.stdout == "changed"
+  failed_when: kd_run.rc != 0 or kd_run.stdout == "failed"
+  when: not ansible_check_mode
+
+- name: Restart plasmashell of {{ q_user }} when Favorites changed (the start menu caches them until it restarts)
+  ansible.builtin.shell: |
+    uid=$(id -u {{ q_user }})
+    [ -S /run/user/$uid/bus ] || { echo "not logged in"; exit 0; }
+    runuser -u {{ q_user }} -- env XDG_RUNTIME_DIR=/run/user/$uid \
+      DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$uid/bus \
+      systemctl --user try-restart plasma-plasmashell.service
+  changed_when: true
+  when:
+    - not ansible_check_mode
+    - kd_run.results | selectattr('item', 'match', 'unfavorite') | selectattr('stdout', 'equalto', 'changed') | list | length > 0
+
+- name: Desktop wallpaper of {{ q_user }}, for the login screen
+  ansible.builtin.command:
+    argv: [runuser, -u, "{{ q_user }}", --, /usr/local/libexec/hawkins/hawkins-kid-desktop, wallpaper]
+  register: kd_wall
+  changed_when: false
+  when: q_user == kid and not ansible_check_mode   # the helper is not installed in a first check run
+
+- name: Login screen shows {{ q_user }}'s wallpaper (Plasma Login reads /etc/plasmalogin.conf)
+  ansible.builtin.shell: |
+    set -e
+    want='{{ kd_wall.stdout }}'
+    k() { kreadconfig6 --file /etc/plasmalogin.conf --group Greeter --group Wallpaper --group org.kde.image --group General --key "$1"; }
+    w() { kwriteconfig6 --file /etc/plasmalogin.conf --group Greeter --group Wallpaper --group org.kde.image --group General --key "$1" "$want"; }
+    out=same
+    for key in Image PreviewImage; do
+      if [ "$(k $key)" != "$want" ]; then w $key; out=changed; fi
+    done
+    echo $out
+  register: kd_login
+  changed_when: kd_login.stdout == "changed"
+  when:
+    - q_user == kid
+    - not ansible_check_mode
+    - kd_wall.stdout is match('file:///usr/share/')   # the login screen user cannot read a home folder

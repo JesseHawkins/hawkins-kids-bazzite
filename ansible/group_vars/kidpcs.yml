@@ -97,6 +97,11 @@ credits_enforce_users: []
 # The kid's "My Screen Time" app (app list, search, taskbar pin; #95, #137). On since the family agreed
 # (Jesse, Dec 17). In observe mode it shows the meters only: no Ask button until enforce mode.
 credits_kid_ui: true
+# Apps not pinned on the taskbar and not in the start menu Favorites of kid accounts (#155, Jesse Dec 18).
+kid_desktop_drop:
+  - applications:io.github.ublue_os.yafti_gtk.desktop   # Bazzite Portal
+  - applications:io.github.kolunmi.Bazaar.desktop       # Bazaar (app store)
+  - applications:org.kde.konsole.desktop                # Konsole
 credits_rules:
   school: {fun_base: 3600, fun_max: 7200, pc_cap: 14400}     # 1 h FUN, up to 2 h with the bank, 4 h PC
   offday: {fun_base: 10800, fun_max: 14400, pc_cap: 21600}   # weekends, breaks, holidays, sick days
