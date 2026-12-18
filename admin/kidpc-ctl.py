@@ -12,6 +12,7 @@ Type a command in the ntfy app (topic kidpcs-ctl), or tap a button on a kidpcs a
   clear KID|all [DAY]               remove a day set above
   no KID [text]                     answer a kid's ask with no (the kid gets a notice)
   apply N                           start sale N from the latest weekly report (its Apply buttons send this)
+  tq approve|reject ID [ID...]      a chore tick in TidyQuest (its ntfy buttons send this, #167)
 Words are not case sensitive. "+30 leo" works as "award leo 30".
 
 Safety: a command older than 10 minutes is ignored; each message runs once (last id in
@@ -89,6 +90,10 @@ def parse(text, today=None):
         if len(words) != 2 or not words[1].isdigit():
             raise ValueError("apply N (a sale from the weekly report)")
         return ["apply", int(words[1])]
+    if head == "tq":
+        if len(words) < 3 or words[1].lower() not in ("approve", "reject") or not all(w.isdigit() for w in words[2:]) or len(words) > 60:
+            raise ValueError("tq approve|reject ID [ID...] (a chore tick from TidyQuest)")
+        return ["tq", words[1].lower()] + [int(w) for w in words[2:]]
     if head in DAY_KINDS:                                         # "offday all [tomorrow] snow day"
         if len(words) < 2:
             raise ValueError("%s KID [today|tomorrow|YYYY-MM-DD] [note]" % head)
@@ -150,6 +155,18 @@ def apply_proposal(n, today=None):
     return "Done: %s" % item["text"]
 
 
+def tq_act(action, ids):
+    """Chore buttons (#167): TidyQuest approve or reject, then the award or the kid's notice."""
+    try:
+        spec = importlib.util.spec_from_file_location("kidpc_tidyquest", ROOT / "admin" / "kidpc-tidyquest.py")
+        tq = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tq)
+        client, env = tq.make()
+        return tq.act(client, env, action, ids)
+    except Exception as err:  # noqa: BLE001 (a phone tap gets an answer, never a traceback)
+        return "Not done: %s" % err
+
+
 def execute(text, today=None):
     """Run one command. Returns the reply text. Never raises for bad input."""
     try:
@@ -162,6 +179,8 @@ def execute(text, today=None):
         return phone_status()
     if argv[0] == "apply":
         return apply_proposal(argv[1], today)
+    if argv[0] == "tq":
+        return tq_act(argv[1], argv[2:])
     out = io.StringIO()
     try:
         with contextlib.redirect_stdout(out):

@@ -559,7 +559,7 @@ def center(user, uid, text, shows):
         return False
 
 
-def notify(user, uid, title, body, ms=None):
+def notify(user, uid, title, body, ms=None, urgent=False):
     """Show a notice in the user's session. Never waits and never raises. ms: how long it shows.
 
     A hung or missing notification service (plasmashell crashed) once made notify-send time out,
@@ -568,7 +568,7 @@ def notify(user, uid, title, body, ms=None):
     env = {"DBUS_SESSION_BUS_ADDRESS": "unix:path=/run/user/%d/bus" % uid, "PATH": "/usr/bin:/bin"}
     try:
         subprocess.Popen(["timeout", "20", "runuser", "-u", user, "--", "notify-send", "-a", "Screen time",
-                          "-u", "normal", "-i", "clock"] + (["-t", str(ms)] if ms else []) + [title, body], env=env, stdin=subprocess.DEVNULL,
+                          "-u", "critical" if urgent else "normal", "-i", "clock"] + (["-t", str(ms)] if ms else []) + [title, body], env=env, stdin=subprocess.DEVNULL,
                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
         return True
     except OSError:
@@ -770,7 +770,7 @@ def run_user(conf, inputs, user, now, kills=None):
         if m.get("user") == user and m.get("id") and m["id"] not in seen:
             bank["seen"].append(m["id"])
             events.append({"event": "message", "id": m["id"], "text": m.get("text", "")})
-            outbox.append((None, "From Mom and Dad", m.get("text", "")))
+            outbox.append(("sticky" if m.get("sticky") else None, "From Mom and Dad", m.get("text", "")))
     # Asks for more FUN (#95): enforced users only, ASK_MAX a day. A failed send keeps the file for the next run.
     led.setdefault("asks", 0)
     if enforce:
@@ -832,7 +832,7 @@ def run_user(conf, inputs, user, now, kills=None):
                 if shows:
                     center(user, uid, center_text(title), shows)
                 else:
-                    notify(user, uid, title, body, 10000 if key and key.endswith("15") else None)
+                    notify(user, uid, title, body, 10000 if key and key.endswith("15") else None, urgent=(key == "sticky"))
             except Exception as err:  # noqa: BLE001 (a notice must never undo the run)
                 log(now, {"user": user, "notify_err": str(err)[:120]})
     return rec

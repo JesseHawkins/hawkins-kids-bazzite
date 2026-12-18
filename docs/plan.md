@@ -484,6 +484,17 @@ earlier attempt. Konsole was launched from Leo's start menu on Nov 30 at 5:10 PM
   earlier is lost ("Worker not ready yet").
 - Lesson: PC TIME counts only focused, non-AFK time from awatcher, so an unlocked idle screen costs nothing.
 
+### Dec 18: chores earn FUN (#167)
+- Decision (Jesse, Dec 18): kids tick chores in TidyQuest; a parent approves on the phone; 1 coin = 1 FUN minute. Coins stay in TidyQuest for big rewards. The Bazzite caps (bank 3 h, FUN max) are the limits, so chore values are set in TidyQuest under them.
+- Design: no TidyQuest patch. TidyQuest strict mode makes a child tick `pending`. `admin/kidpc-tidyquest.py` (user service `kidpc-tidyquest.service`, polls every 20 s) reads TidyQuest's admin API through caddy-nas (`http://10.42.67.244:8081`, Host header `tidyquest.thehawkins.us`, no Authentik) as the TidyQuest admin account `bridge` (`local/secrets/tidyquest.env`).
+- ntfy on `kidpcs`: "Juno did: Put away backpack" with room, minutes and Approve / Reject buttons. Up to 10 per kid per 5 min as single messages; more go into one digest with Approve all / Reject all. A handled message is replaced (same sequence id) with the result.
+- Buttons send `tq approve IDS` / `tq reject IDS` to `kidpcs-ctl`. TidyQuest approve pays the coins; reject deletes the tick, so the box un-ticks.
+- The award follows what TidyQuest says, not the button: any tick that goes pending to approved (button or the TidyQuest app) is awarded once (`award --id tq-<id>`). The kid sees "+N minutes of FUN" (existing award notice). A rejected tick sends the kid a notice that stays until clicked (`message --sticky`, critical urgency).
+- Fail safe: a TidyQuest or ntfy error never counts as a rejection; the item stays tracked. TidyQuest unreachable 15 min: one p4 alert. Strict mode off: one p4 alert (ticks would pay coins unchecked and earn no FUN).
+- Proven Dec 18 on leo, ruby and juno: tick, ntfy buttons through the real topic, approve, reject, digest, approval in the app, screenshots of both notices (the rejection stayed until clicked with the mouse). Test FUN and test chores removed afterwards.
+- Lessons: TidyQuest login is rate limited to 20 per 15 min per IP, so the bridge keeps its token. A parent who ticks on a kid's behalf creates an approved tick at once; that earns no FUN (use `award`). Kid chores must use assignment mode "first" (shared ticks merge in TidyQuest's history); the message warns when a chore is shared.
+- Open (Jesse): kids cannot open TidyQuest in a browser yet. The site is LAN-only behind Authentik, so a kid PC gets a login page. Needs either Authentik accounts for the kids or a Caddy route for the kid PCs. Both are outside this repo.
+
 ### Dec 18: go-live (#99)
 
 - Decision (Jesse, Dec 18): the full system goes live: `credits_mode: enforce` for all three kids. The engine

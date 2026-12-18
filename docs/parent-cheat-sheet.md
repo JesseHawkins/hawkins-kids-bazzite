@@ -19,6 +19,7 @@ Type a command in **kidpcs-ctl**. The reply comes on **kidpcs** in a few seconds
 | `clear leo` | undo a day you set |
 | `no leo` | answer an ask with no (the kid gets a kind notice) |
 | `apply 2` | start sale 2 from Sunday's weekly report (the report's Apply buttons send this) |
+| `tq approve 12` / `tq reject 12` | a chore tick from TidyQuest (the chore message's buttons send this) |
 
 Days take `today` (default), `tomorrow` or a date like `2027-01-05`.
 
@@ -27,6 +28,15 @@ Days take `today` (default), `tomorrow` or a date like `2027-01-05`.
 You get "Leo asks for more FUN" with the reason, FUN left and bank, and three buttons:
 **+15 min**, **+30 min**, **No**. One tap. The other parent sees the answer on kidpcs.
 Kids can ask 2 times a day. Awards go to the bank: never past the daily most (2 h school day, 4 h other days).
+
+## When a kid ticks a chore (TidyQuest)
+
+You get "Juno did: Put away backpack" with the room and the FUN minutes it is worth, and two buttons:
+**Approve +5** and **Reject**. Approve adds the minutes to the kid's bank at once and the kid sees it.
+Reject un-ticks the chore; the kid gets a notice that stays on the screen until clicked.
+After a tap the message changes to "Approved" or "Rejected", so the other parent sees it is done.
+Past 10 ticks in 5 minutes you get one group message with **Approve all** and **Reject all**.
+You can also approve in the TidyQuest app; the FUN still follows.
 
 ## Sunday weekly report
 
