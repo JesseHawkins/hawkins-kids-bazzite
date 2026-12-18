@@ -42,6 +42,8 @@ MAX_STEP = 90        # seconds: a longer gap (off, suspended, missed runs) count
 SET_SLACK = 45       # seconds: do not touch Timekpr for smaller differences
 LOG_DAYS = 14
 DAYS_KEEP = 60                                            # days/<date>/<user>.json, for the weekly report
+TK_LOG = os.environ.get("HAWKINS_TIMEKPR_LOG", "/var/log/timekpr.log")
+KILL_RX = re.compile(r'killing (\d+) PT processes for uid "(\d+)"')
 ASK_MAX = 2          # asks for more FUN a kid can send a day (#95)
 NTFY_ENV = "/etc/hawkins/ntfy.env"                # pub-kidpcs: write kidpcs (guard.yml)
 BUTTON_ENV = "/etc/hawkins/ntfy-buttons.env"      # btn-kidpcs: write kidpcs-ctl, for the answer buttons
@@ -478,6 +480,53 @@ RAMP = "\u2591" * 5 + "\u2592" * 3 + "\u2593" * 2 + "\u2588"     # light to soli
 CENTER_HOLD = 1.2        # s between OSD sends; Plasma hides an OSD 1.8 s after the last send
 
 
+def timekpr_kills():
+    """{uid: kills} from the lines Timekpr added to its log since the last run (#136).
+
+    Timekpr closes a game within a second or two, between two engine runs; its log line is the only trace:
+    'killing 3 PT processes for uid "1000"'. First run, or a new log after rotation: start at the end or the
+    start of the new file. Never raises.
+    """
+    state = os.path.join(VAR, "timekpr-log.json")
+    try:
+        st = os.stat(TK_LOG)
+    except OSError:
+        return {}
+    pos = load(state, None)
+    if pos is None:
+        start = st.st_size
+    elif pos.get("ino") == st.st_ino and pos.get("off", 0) <= st.st_size:
+        start = pos["off"]
+    else:
+        start = 0
+    out, end = {}, start
+    if st.st_size > start:
+        try:
+            with open(TK_LOG, "rb") as f:
+                f.seek(start)
+                data = f.read(min(st.st_size - start, 4 << 20))
+        except OSError:
+            return {}
+        data = data[:data.rfind(b"\n") + 1]                 # complete lines only
+        end = start + len(data)
+        for m in KILL_RX.finditer(data.decode(errors="replace")):
+            if int(m.group(1)) > 0:
+                out[int(m.group(2))] = out.get(int(m.group(2)), 0) + 1
+    save(state, {"ino": st.st_ino, "off": end}, 0o644)
+    return out
+
+
+def closed_text(rules, left, now):
+    """Why a game just closed, in words a little kid reads (#136)."""
+    w = rules["fun_window"]
+    now_min = now.hour * 60 + now.minute
+    if not rules["free"] and w and now_min < w[0]:
+        return "Games are closed now. FUN starts at %s" % ampm(w[0])
+    if not rules["free"] and (not w or now_min >= w[1]):
+        return "Games are closed for today"
+    return "No FUN left today"
+
+
 def center_shows(key):
     """How many times to send a warning as a center-of-screen message, or 0 for a popup (#154).
 
@@ -485,6 +534,8 @@ def center_shows(key):
     """
     if key == "save":
         return 4
+    if key == "closed":
+        return 2
     return 2 if key and re.fullmatch(r"(fun|win|pc)[15]", key) else 0
 
 
@@ -617,7 +668,7 @@ def prune_logs(now):
             shutil.rmtree(p, ignore_errors=True)
 
 
-def run_user(conf, inputs, user, now):
+def run_user(conf, inputs, user, now, kills=None):
     pw = pwd.getpwnam(user)
     uid, home = pw.pw_uid, pw.pw_dir
     today = now.date().isoformat()
@@ -706,6 +757,13 @@ def run_user(conf, inputs, user, now):
         outbox.append((key, title, body))
         if key.startswith(("win", "pc")):
             clock_only.append((key, title, body))
+    # A game Timekpr just closed (outside FUN hours, or no FUN left): say why, at most once a minute (#136).
+    if kills and kills.get(uid) and t1 - led.get("closed_at", 0) >= 60:
+        led["closed_at"] = t1
+        text = closed_text(rules, left, now)
+        events.append({"event": "game_closed", "title": text})
+        outbox.append(("closed", text, ""))
+        clock_only.append(("closed", text, ""))
     # Messages from the parents (a "no" to an ask, or anything typed with `message`), once each.
     seen = set(bank.setdefault("seen", []))
     for m in inputs.get("messages") or []:
@@ -794,9 +852,10 @@ def main():
         inputs = load(os.path.join(VAR, "inputs.json"), {})
         now = dt.datetime.now().astimezone()
         status = 0
+        kills = timekpr_kills()
         for user in conf.get("users", []):
             try:
-                run_user(conf, inputs, user, now)
+                run_user(conf, inputs, user, now, kills)
             except (KeyError, ValueError, OSError, subprocess.SubprocessError) as err:
                 print("%s: %s" % (user, err), file=sys.stderr)
                 log(now, {"user": user, "error": str(err)[:200]})

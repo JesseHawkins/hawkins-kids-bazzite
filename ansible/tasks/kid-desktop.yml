@@ -2,6 +2,7 @@
 # - Bazzite Portal, Bazaar and Konsole are not pinned on the taskbar and not in the start menu Favorites.
 #   They stay installed (the menu hides what kids should not open; see catalog/).
 # - The lock screen shows the user's desktop wallpaper, not the gold default.
+# - Menu search offers no app installs and runs no commands (#138).
 # For the PC's kid only: the login screen (Plasma Login) shows the kid's desktop wallpaper too.
 # The helper uses Plasma's own APIs when the session runs, else it edits the files (read at the next login).
 - name: Kid desktop helper
@@ -28,6 +29,23 @@
   register: kd_run
   changed_when: kd_run.stdout == "changed"
   failed_when: kd_run.rc != 0 or kd_run.stdout == "failed"
+  when: not ansible_check_mode
+
+- name: Menu search of {{ q_user }} - no installs, no commands (#138)
+  ansible.builtin.shell: |
+    set -e
+    uid=$(id -u {{ q_user }})
+    E="env HOME=/var/home/{{ q_user }} XDG_RUNTIME_DIR=/run/user/$uid DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$uid/bus"
+    out=same
+    for p in {{ kid_search_off | join(' ') }}; do
+      if [ "$(runuser -u {{ q_user }} -- $E kreadconfig6 --file krunnerrc --group Plugins --key ${p}Enabled)" != false ]; then
+        runuser -u {{ q_user }} -- $E kwriteconfig6 --notify --file krunnerrc --group Plugins --key ${p}Enabled false
+        out=changed
+      fi
+    done
+    echo $out
+  register: kd_search
+  changed_when: kd_search.stdout == "changed"
   when: not ansible_check_mode
 
 - name: Restart plasmashell of {{ q_user }} when Favorites changed (the start menu caches them until it restarts)
