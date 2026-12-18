@@ -73,4 +73,12 @@ with tempfile.TemporaryDirectory() as d:
     (d / "left").write_text("500\n")
     assert st.run(mon(9, 0)) == 0 and (d / "left").read_text().strip() == "500", "skipped user touched"
     assert len((d / "calls").read_text().splitlines()) == n
+    # go-live (#99): mode enforce with no enforce_users skips every user too
+    (d / "credits.json").write_text(json.dumps({"mode": "enforce", "enforce_users": []}))
+    assert st.run(mon(16, 15)) == 0 and (d / "left").read_text().strip() == "500", "enforce mode: user touched"
+    assert len((d / "calls").read_text().splitlines()) == n
+    # observe mode with no enforce_users: screentime works as before
+    (d / "credits.json").write_text(json.dumps({"mode": "observe", "enforce_users": []}))
+    (d / "left").write_text("0\n")
+    assert st.run(mon(16, 15)) == 0 and (d / "left").read_text().strip() == "11700", "observe mode: window not opened"
 print("screentime: PASS")

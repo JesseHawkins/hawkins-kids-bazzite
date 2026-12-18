@@ -84,10 +84,10 @@
     mode: "0644"
   register: screentime_timer
 
-- name: Enable and start the timer
+- name: Timer on in observe mode, off in enforce mode (the credit engine sets game time then, #99)
   ansible.builtin.systemd_service:
     name: hawkins-screentime.timer
-    enabled: true
-    state: started
+    enabled: "{{ (credits_mode | default('observe')) != 'enforce' }}"
+    state: "{{ 'stopped' if (credits_mode | default('observe')) == 'enforce' else 'started' }}"
     daemon_reload: "{{ screentime_service is changed or screentime_timer is changed }}"
   when: screentime_manage_systemd | bool
