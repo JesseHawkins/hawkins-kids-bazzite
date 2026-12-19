@@ -493,7 +493,7 @@ earlier attempt. Konsole was launched from Leo's start menu on Nov 30 at 5:10 PM
 - Fail safe: a TidyQuest or ntfy error never counts as a rejection; the item stays tracked. TidyQuest unreachable 15 min: one p4 alert. Strict mode off: one p4 alert (ticks would pay coins unchecked and earn no FUN).
 - Proven Dec 18 on leo, ruby and juno: tick, ntfy buttons through the real topic, approve, reject, digest, approval in the app, screenshots of both notices (the rejection stayed until clicked with the mouse). Test FUN and test chores removed afterwards.
 - Lessons: TidyQuest login is rate limited to 20 per 15 min per IP, so the bridge keeps its token. A parent who ticks on a kid's behalf creates an approved tick at once; that earns no FUN (use `award`). Kid chores must use assignment mode "first" (shared ticks merge in TidyQuest's history); the message warns when a chore is shared.
-- Open (Jesse): kids cannot open TidyQuest in a browser yet. The site is LAN-only behind Authentik, so a kid PC gets a login page. Needs either Authentik accounts for the kids or a Caddy route for the kid PCs. Both are outside this repo.
+- Kid access (Jesse, Dec 18): front Caddy on homelab has an inner `@kids remote_ip 10.42.67.20 10.42.67.21 10.42.67.22` handle for `tidyquest.thehawkins.us` that skips Authentik (same as `music`). Everyone else still gets Authentik. TidyQuest's own login applies. Self-registration is off in TidyQuest: with Authentik gone, anyone on a kid PC could create a `member` account that ticks chores for a kid without approval (shown by a test account, deleted). Proven by an HTTP request from each kid PC (200). Open: a kid menu entry for TidyQuest, and the chore list with coin values.
 
 ### Dec 18: go-live (#99)
 
