@@ -1,0 +1,11 @@
+# yamllint config for CI (.github/workflows/checks.yml). Run: yamllint .
+extends: default
+rules:
+  line-length: {max: 200}
+  document-start: disable
+  truthy: {check-keys: false}
+  comments: {min-spaces-from-content: 1}
+  comments-indentation: disable
+  indentation: {spaces: consistent, indent-sequences: whatever}
+ignore: |
+  local/
