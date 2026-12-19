@@ -421,6 +421,8 @@ earlier attempt. Konsole was launched from Leo's start menu on Nov 30 at 5:10 PM
 - Lesson: yamllint found five Ansible task names cut at ` #` (YAML reads it as a comment). Quote a
   task name that holds ` #`.
 - Lesson: shellcheck found a pipefail race in `tests/run.sh` (`echo | grep -q`); use `<<<`.
+- Lesson: the first CI run failed where homelab passed: runners use UTC, and the test-window times
+  carry no zone. Production runs on house time, so `tests/run.sh` now sets `TZ=America/Los_Angeles`.
 - Proven: gitleaks v8.30.1 over the full history, no leaks. Every Mermaid diagram renders
   (mermaid-cli 12.0.1).
 
