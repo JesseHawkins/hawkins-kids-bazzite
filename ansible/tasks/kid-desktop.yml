@@ -73,17 +73,23 @@
       runuser -u {{ q_user }} -- env HOME=/var/home/{{ q_user }} XDG_RUNTIME_DIR=/run/user/$uid \
         DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$uid/bus kbuildsycoca6 >/dev/null 2>&1 || true
     fi
-    # The copy has no X-KDE-Shortcuts (Konsole: Ctrl+Alt+T); the running shortcut service drops them now.
-    if [ -S /run/user/$uid/bus ]; then
-      G="runuser -u {{ q_user }} -- env DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$uid/bus gdbus call --session --dest org.kde.kglobalaccel"
-      for id in {{ kid_hidden_apps | join(' ') }}; do
+    # Default shortcuts of a hidden app (Konsole: Ctrl+Alt+T). The image removes the default (files/scripts/
+    # konsole-no-shortcut.sh): the KDE shortcut service re-registers it at every login from the system desktop
+    # files, whatever a user file says (seen Dec 18). Here: drop a key that is still active in a running session,
+    # and remove a test override from Dec 18.
+    kga=/var/home/{{ q_user }}/.local/share/kglobalaccel
+    for id in {{ kid_hidden_apps | join(' ') }}; do
+      if [ -f "$kga/$id" ]; then rm -f "$kga/$id"; out=changed; fi
+      if [ -S /run/user/$uid/bus ]; then
+        G="runuser -u {{ q_user }} -- env DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$uid/bus gdbus call --session --dest org.kde.kglobalaccel"
         path=/component/$(echo "$id" | tr '.-' '__')
-        for a in $($G --object-path $path --method org.kde.kglobalaccel.Component.shortcutNames 2>/dev/null | grep -o "'[^']*'" | tr -d "'"); do
-          $G --object-path /kglobalaccel --method org.kde.KGlobalAccel.unregister "$id" "$a" >/dev/null
+        if $G --object-path $path --method org.kde.kglobalaccel.Component.allShortcutInfos 2>/dev/null \
+             | grep -q "'_launch', [^)]*Context', \[[0-9]"; then
+          $G --object-path /kglobalaccel --method org.kde.KGlobalAccel.unregister "$id" _launch >/dev/null
           out=changed
-        done
-      done
-    fi
+        fi
+      fi
+    done
     echo $out
   register: kd_hide
   changed_when: kd_hide.stdout == "changed"

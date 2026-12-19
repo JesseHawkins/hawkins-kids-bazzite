@@ -410,6 +410,23 @@ earlier attempt. Konsole was launched from Leo's start menu on Nov 30 at 5:10 PM
 - Snow days and other surprise closures: `kidpc-credits.py day all DATE offday NOTE`. Sick days: `day KID DATE sick`.
 - Days a parent sets (CLI or phone) also drive the Timekpr schedule, the web game DNS windows and the usage report: sick, offday and free use the out-of-school set, school forces the in-school set. A day set for today re-runs `kidpc-schedule.service` at once. Lesson (Dec 15): a by-hand `-e timekpr_schedule=out_of_school` for Leo's sick day was undone by the next full `timekpr.yml` run; a parent day survives every run.
 
+### Dec 18: Ctrl+Alt+T came back after a reboot (#155)
+
+- The 23:10 check found Konsole's Ctrl+Alt+T active again on all 3 PCs after the night reboots. A real
+  key press in the 20 s before Timekpr locks the session opened Konsole on Leo and Ruby (screenshot).
+- Cause, from the source (kglobalacceld 6.8.4, `GlobalShortcutsRegistry::loadSettings`,
+  `detectAppsWithShortcuts`): at every login the shortcut service registers apps whose desktop files carry
+  `X-KDE-Shortcuts`, from `/usr/share/kglobalaccel/` and from the app index (sycoca). Whether the index
+  holds the kid's hidden copy or the system file depends on when it is rebuilt at login, so per-user files
+  gave a pass, then a fail. A live `unregister` and `_launch=none` in kglobalshortcutsrc do not last either:
+  the service rewrites that file and dropped the entry.
+- Fix: the image removes `X-KDE-Shortcuts` from Konsole's two system desktop files
+  (`files/scripts/konsole-no-shortcut.sh`). No path has a default any more. Konsole stays installed; an
+  admin can set a shortcut in System Settings. `kid-desktop.yml` only drops a key that is still active.
+- Lesson: an apostrophe in a shell comment broke an Ansible task twice in one day. New test
+  `tests/test_task_args.py` (in `run.sh`) runs every shell/command task through the Ansible argument splitter.
+- Lesson: test a shortcut with a real key press in an unlocked session; the registry state alone misled.
+
 ### Dec 18: dummy display plugs (#175)
 
 - Jesse plugged an HDMI dummy plug into each PC (Dec 18, 22:48): a display for remote desktop (KRdp,

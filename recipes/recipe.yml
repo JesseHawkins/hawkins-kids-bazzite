@@ -36,6 +36,11 @@ modules:
     scripts:
       - timekpr-ostree.sh
 
+  # Konsole: no default Ctrl+Alt+T (kids must not open a terminal; #155)
+  - type: script
+    scripts:
+      - konsole-no-shortcut.sh
+
   - type: default-flatpaks
     configurations:
       - notify: false # Send notification after install/uninstall is finished (true/false)
