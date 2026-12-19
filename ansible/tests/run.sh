@@ -32,7 +32,7 @@ recap() { grep -E '^localhost +:' | sed 's/  */ /g'; }
 fail() { echo "FAIL: $*"; exit 1; }
 
 ansible-playbook timekpr.yml "${X[@]}" --syntax-check >/dev/null || fail "syntax"
-out=$(ansible-playbook timekpr.yml "${X[@]}" --check 2>&1); echo "$out" | grep -q 'failed=0' || fail "check mode: $out"
+out=$(ansible-playbook timekpr.yml "${X[@]}" --check 2>&1); grep -q 'failed=0' <<<"$out" || fail "check mode: $out"
 [ -s "$TK_STATE.log" ] && grep -qv -- '--userinfo' "$TK_STATE.log" && fail "check mode sent set commands"
 r1=$(ansible-playbook timekpr.yml "${X[@]}" 2>&1 | recap); echo "run 1: $r1"; [[ $r1 == *"failed=0"* ]] || fail "run 1"
 r2=$(ansible-playbook timekpr.yml "${X[@]}" 2>&1 | recap); echo "run 2: $r2"; [[ $r2 == *"changed=0"* && $r2 == *"failed=0"* ]] || fail "run 2 not idempotent"

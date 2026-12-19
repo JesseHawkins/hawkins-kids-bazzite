@@ -215,7 +215,7 @@
         group: root
         mode: "0755"
 
-    - name: My Screen Time in the app list and search (kid UI on only, #137)
+    - name: "My Screen Time in the app list and search (kid UI on only, #137)"
       ansible.builtin.copy:
         dest: /usr/local/share/applications/hawkins-my-screen-time.desktop
         content: |
@@ -240,7 +240,7 @@
         state: absent
       when: not (credits_kid_ui | bool)
 
-    - name: Old desktop-icon launcher is gone (Plasma shows no desktop icons, #137)
+    - name: "Old desktop-icon launcher is gone (Plasma shows no desktop icons, #137)"
       ansible.builtin.file:
         path: "/var/home/{{ item }}/Desktop/my-screen-time.desktop"
         state: absent
@@ -252,7 +252,7 @@
         key: "{{ kid }}"
       when: credits_kid_ui | bool
 
-    - name: My Screen Time pinned to the kid's taskbar (kid UI on only, #137)
+    - name: "My Screen Time pinned to the kid's taskbar (kid UI on only, #137)"
       ansible.builtin.command:
         argv: [runuser, -u, "{{ kid }}", --, env, "XDG_RUNTIME_DIR=/run/user/{{ getent_passwd[kid][1] }}",
                "DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/{{ getent_passwd[kid][1] }}/bus",
