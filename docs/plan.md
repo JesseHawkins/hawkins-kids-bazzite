@@ -427,6 +427,11 @@ earlier attempt. Konsole was launched from Leo's start menu on Nov 30 at 5:10 PM
   were keyed by a literal 1000 where the test meant "this user". Fixed; CI now runs the tests as uid 1001.
 - The test job runs in a `fedora:45` container with Fedora packages: same Python, ansible-core and font
   paths as homelab. Ubuntu runners lacked the Fedora font paths the wall display uses.
+- Near miss, Dec 19 09:04 UTC: creating the 7 release tags started 6 image builds. A tag push runs the
+  workflow file of the tagged commit, and the old commits still had the build trigger without the `main`
+  filter. Seen within a minute; all 6 runs cancelled during job setup (no run reached the build and push
+  step). Proven safe: `:latest` was created 09:02:36 UTC by the 1.0.1 main build, before the tags.
+  Rule: tag only commits that carry `branches: [main]` in build.yml (6c955a5 and later), or cancel at once.
 - Proven: gitleaks v8.30.1 over the full history, no leaks. Every Mermaid diagram renders
   (mermaid-cli 12.0.1).
 

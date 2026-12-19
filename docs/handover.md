@@ -171,6 +171,12 @@ Parents read `kidpcs` on their phones. Do not flood it: an IT alert channel shou
 - Firefox reads its policy only at start. A Firefox left open for days runs the old policy.
 - DPMS blanks idle screens: wake (move the mouse) before a visual check.
 - `qdbus6` is not installed on the PCs: use `gdbus` or `busctl`.
+- A git tag runs the workflows of the tagged commit. Tag only commits whose `build.yml` limits push
+  builds to `main` (6c955a5 and later); a build from an old commit could publish an old image (Dec 19).
+- KDE re-registers app shortcuts at every login from the system desktop files: remove a shortcut in the
+  image, not per user (#155). Test shortcuts with a real key press after a reboot.
+- CI runs the tests in Fedora 45 as uid 1001 and on UTC runners: no test may assume uid 1000 or a time zone
+  (`tests/run.sh` sets house time).
 
 ## 11. Starter prompt for the IT-team project
 
