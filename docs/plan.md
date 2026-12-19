@@ -423,6 +423,10 @@ earlier attempt. Konsole was launched from Leo's start menu on Nov 30 at 5:10 PM
 - Lesson: shellcheck found a pipefail race in `tests/run.sh` (`echo | grep -q`); use `<<<`.
 - Lesson: the first CI run failed where homelab passed: runners use UTC, and the test-window times
   carry no zone. Production runs on house time, so `tests/run.sh` now sets `TZ=America/Los_Angeles`.
+- Lesson: the second CI run found a test that passed only for uid 1000 (homelab's jesse): kill counts
+  were keyed by a literal 1000 where the test meant "this user". Fixed; CI now runs the tests as uid 1001.
+- The test job runs in a `fedora:45` container with Fedora packages: same Python, ansible-core and font
+  paths as homelab. Ubuntu runners lacked the Fedora font paths the wall display uses.
 - Proven: gitleaks v8.30.1 over the full history, no leaks. Every Mermaid diagram renders
   (mermaid-cli 12.0.1).
 

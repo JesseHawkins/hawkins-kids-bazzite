@@ -17,7 +17,7 @@ Last read from the PCs and homelab: **Dec 19, 2026** (image `45.20261217`). Refr
 | Principia (physics sandbox) | 2026.10.22 | `ansible/principia.yml` | sha256 of the AppImage | Not on Flathub |
 | GeneralUser GS SoundFont | v2.0.3 (by commit) | `ansible/lmms.yml` | sha256 | LMMS starter projects |
 | BlueBuild GitHub Action | v1.14.2, commit `141f3f31` | `.github/workflows/build.yml` | Commit SHA | Supply chain: a tag can move, a SHA cannot (#15) |
-| CI actions and tools | see `.github/workflows/checks.yml` | same | Commit SHA, image tag | Same |
+| CI actions and tools | see `.github/workflows/checks.yml` | same | Commit SHA, image tag | Same. The test job runs in `fedora:45` with Fedora packages, like homelab |
 | gitleaks (secret scan) | v8.30.1 | `.github/workflows/checks.yml` | Container tag | Same |
 
 ## 2. Platform (floats with Bazzite `stable`, built daily)

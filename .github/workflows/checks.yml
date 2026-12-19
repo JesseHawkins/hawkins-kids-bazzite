@@ -13,21 +13,27 @@ concurrency:
   cancel-in-progress: true
 jobs:
   tests:
-    name: Offline tests
+    name: Offline tests (Fedora 45, like homelab and the PCs)
     runs-on: ubuntu-24.04
+    # Same OS, Python and ansible-core as homelab; Fedora font paths for the wall display test.
+    container: registry.fedoraproject.org/fedora:45
     steps:
+      - name: Install Fedora packages (the homelab set)
+        run: >-
+          dnf -y -q install git python3 ansible-core python3-pyyaml python3-pillow
+          dejavu-sans-fonts google-noto-emoji-fonts shadow-utils util-linux
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: "3.15.3" # same minor as Fedora 45 on the PCs and homelab
-      - name: Install pinned tools
-        run: python -m pip install --quiet ansible-core==2.22.0 PyYAML==6.0.3 pillow==12.3.0
+      - name: Versions
+        run: rpm -q python3 ansible-core python3-pyyaml python3-pillow
+      # A normal user with uid 1001: homelab's jesse is 1000, so a test that hard-codes 1000 fails here.
+      - name: Test user
+        run: useradd -m -u 1001 tester && chown -R tester .
       - name: Ansible idempotence on a mock, engine, reports, guard, desktop (ansible/tests/run.sh)
-        run: bash ansible/tests/run.sh
+        run: su tester -c "bash ansible/tests/run.sh"
       - name: Kid menu matches the catalog
-        run: python3 catalog/gen_menu.py --check
+        run: su tester -c "python3 catalog/gen_menu.py --check"
       - name: Python compiles
-        run: python3 -m compileall -q admin ansible catalog files
+        run: su tester -c "python3 -m compileall -q admin ansible catalog files"
 
   lint:
     name: Lint (shellcheck, yamllint, Ansible syntax)
