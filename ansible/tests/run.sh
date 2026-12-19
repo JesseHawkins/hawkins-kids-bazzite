@@ -5,6 +5,9 @@
 # Usage: bash ansible/tests/run.sh   (from anywhere)
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# House time: the PCs, homelab and the data files (school calendars, test windows) all use it.
+# CI runners are on UTC; without this, naive times in the tests shift by 8 hours.
+export TZ=America/Los_Angeles
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 export TK_STATE=$T/state.json TK_DIR=$T/cfg ANSIBLE_BECOME_ASK_PASS=False HAWKINS_CALENDARS=$PWD/calendars.example
 mkdir -p "$TK_DIR"
