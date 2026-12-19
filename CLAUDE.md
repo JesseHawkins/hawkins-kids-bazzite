@@ -108,8 +108,9 @@ Issues: new work gets an issue with a "Done when" checklist, a milestone, and la
 - `provision-kidpcs.sh` in the repo (it holds passwords).
 - Force pushes, rewriting `main`, or deleting branches you didn't create.
 
-## Current focus (Dec 3, 2026)
+## Current focus (Dec 19, 2026)
 
-Done: catalog, kid menu, Flatpaks, Principia, Gaia Sky, branch protection, build sudo.
-Milestone **M2 Screen time** is next (#3 to #9), then M4 lockdown, M5 accounts and Steam, M6
-reliability, M7 homelab side. Open issues hold the "Done when" lists. Work them in milestone order.
+Live in enforce mode for all three kids since Dec 18 (v1.0.0). Phase: maintenance and polish.
+Before a change, read `docs/handover.md`. Releases and their contents: `CHANGELOG.md` (add an entry
+with each PR that changes behavior). Next milestones: M5 accounts and Steam, M6 reliability (backups,
+monitoring), M7 homelab side. Open issues hold the "Done when" lists.
