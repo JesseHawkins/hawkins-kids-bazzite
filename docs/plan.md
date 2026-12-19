@@ -410,6 +410,22 @@ earlier attempt. Konsole was launched from Leo's start menu on Nov 30 at 5:10 PM
 - Snow days and other surprise closures: `kidpc-credits.py day all DATE offday NOTE`. Sick days: `day KID DATE sick`.
 - Days a parent sets (CLI or phone) also drive the Timekpr schedule, the web game DNS windows and the usage report: sick, offday and free use the out-of-school set, school forces the in-school set. A day set for today re-runs `kidpc-schedule.service` at once. Lesson (Dec 15): a by-hand `-e timekpr_schedule=out_of_school` for Leo's sick day was undone by the next full `timekpr.yml` run; a parent day survives every run.
 
+### Dec 18: night reboot check (Jesse: "watch the screen")
+
+- All 3 PCs rebooted at 22:19 into image 45.20261217 (staged by the 22:00 uupd), SSH back in about 30 s.
+  The kid autologins, and Timekpr locks the session about 20 s later (outside PC hours). Ruby's lock
+  screen: her wallpaper, clock, nothing else.
+- Juno's desktop showed "Donate to KDE". Cause: kded6 (KF 6.33) reads `kded5rc`, not `kded6rc`, so the
+  Dec 17 setting (#139) did nothing. Fixed in `tasks/kid-quiet.yml`; applied to all 3 (second run
+  changed=0); after a second reboot the module is not loaded on Juno.
+- Leo's and Juno's PCs saw no monitor after a reboot (no connected connector, KWin cannot take a
+  screenshot); Ruby's did. Built-in Intel graphics only on all 3 (the DRM card number differs). Likely the
+  monitors' deep sleep. Seen Dec 18 morning: Leo's screen woke from a mouse move after the night reboot.
+- ActivityWatch after the reboot: awatcher and the port 5600 socket active for each kid; Firefox started
+  behind the lock screen on Ruby and Juno installed aw-watcher-web and sent events within seconds.
+- Lesson: a Firefox stopped with SIGTERM is an unclean quit. Its next start restores the tabs (Leo saw the
+  test page at 19:18). Test with `about:blank`, not a real page.
+
 ### Dec 18: Firefox tab addresses for ActivityWatch (#94)
 
 - aw-watcher-web 0.6.1 is force-installed by the Firefox policy (private windows too). The policy's managed

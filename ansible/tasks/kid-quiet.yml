@@ -5,7 +5,8 @@
 #   "0 seconds left" every hour all night, and Plasma keeps critical pop-ups until clicked: a stack at
 #   breakfast. The credit engine sends the warnings instead (game window, PC hours; FUN in enforce mode),
 #   each once a day, normal urgency (they fade and go to the history).
-# - No "Donate to KDE" pop-up (kded module donationmessage).
+# - No "Donate to KDE" pop-up (kded module donationmessage). kded6 (KF 6.33) still reads kded5rc, not
+#   kded6rc: the Dec 17 kded6rc key did nothing and Juno got the pop-up after the Dec 18 reboot.
 # - No KDE Wallet prompt after autologin (KDE Online Accounts asked for it; autologin cannot unlock it).
 # - Warnings show over full-screen games (#152). Plasma turns on Do Not Disturb when a window is full screen
 #   (plasmanotifyrc [DoNotDisturb] WhenFullscreen, default true), which hid every warning during a game.
@@ -41,7 +42,7 @@
   environment:
     HOME: "/var/home/{{ q_user }}"
   loop:
-    - {file: kded6rc, group: Module-donationmessage, key: autoload, value: "false"}
+    - {file: kded5rc, group: Module-donationmessage, key: autoload, value: "false"}
     - {file: kwalletrc, group: Wallet, key: Enabled, value: "false"}
     - {file: plasmanotifyrc, group: DoNotDisturb, key: WhenFullscreen, value: "false"}
   loop_control:
