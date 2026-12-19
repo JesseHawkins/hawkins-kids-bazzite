@@ -1,0 +1,57 @@
+---
+# Dummy display plugs (#175): the plug is a display only when no real monitor is connected.
+# Why: remote desktop (KRdp, #29) and screenshots need a display when the monitor is off; with both
+# connected, KWin would extend the desktop onto the plug (mouse, windows, games and messages lost there).
+# hawkins-dummy-display runs at boot before the login screen and writes KWin's layout "monitor + plug":
+# monitor main (priority 1), plug off. Design and proof: docs/plan.md "Dec 18: dummy display plugs".
+# Run from this folder:  ansible-playbook display.yml [-l kidpc-leo] [--check]
+# It takes effect at the next boot (no KWin may run while the files change).
+- name: Dummy display plugs
+  hosts: kidpcs
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Script
+      ansible.builtin.copy:
+        src: hawkins-dummy-display.py
+        dest: /usr/local/libexec/hawkins-dummy-display
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Config (plug EDID, KWin entry of the plug from Ruby, users who get a layout before their first login)
+      ansible.builtin.copy:
+        dest: /etc/hawkins/dummy-display.json
+        content: "{{ {'edid_ids': dummy_display_edid_ids, 'users': [kid] + timekpr_extra_users,
+                      'template': lookup('file', 'dummy-display-template.json') | from_json} | to_nice_json }}\n"
+        owner: root
+        group: root
+        mode: "0644"
+
+    - name: Boot unit (before the login screen)
+      ansible.builtin.copy:
+        dest: /etc/systemd/system/hawkins-dummy-display.service
+        content: |
+          # Managed by ansible/display.yml (#175).
+          [Unit]
+          Description=Dummy display plug off while a real monitor is connected (#175)
+          After=local-fs.target
+          Before=display-manager.service
+
+          [Service]
+          Type=oneshot
+          ExecStart=/usr/local/libexec/hawkins-dummy-display
+
+          [Install]
+          WantedBy=graphical.target
+        owner: root
+        group: root
+        mode: "0644"
+      register: dd_unit
+
+    - name: Enable it
+      ansible.builtin.systemd_service:
+        name: hawkins-dummy-display.service
+        enabled: true
+        daemon_reload: "{{ dd_unit is changed }}"
+      when: not (ansible_check_mode and dd_unit is changed)     # the unit file does not exist yet in check mode
