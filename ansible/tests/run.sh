@@ -52,6 +52,7 @@ python3 -I tests/test_wall.py
 python3 -I tests/test_weekly.py
 python3 -I tests/test_dummy_display.py
 python3 -I tests/test_task_args.py
+python3 -I tests/test_bootloader_pending.py
 python3 -I tests/test_evidence.py
 test -s "$T/etc/screentime.json" || fail "screentime.json not written"
 echo "PASS"

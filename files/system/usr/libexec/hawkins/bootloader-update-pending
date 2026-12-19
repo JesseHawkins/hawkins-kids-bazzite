@@ -1,0 +1,23 @@
+#!/usr/bin/python3
+"""Exit 0 when bootupd has a bootloader update to install, 1 when every component is at the latest version.
+
+ExecCondition of bootloader-update.service (drop-in 50-hawkins-skip-when-current.conf, #133).
+The HP ProDesk 600 G3 firmware lacks the Microsoft UEFI CA 2023 certificate, and HP ships no BIOS
+that adds it. bootupd 0.3.2 then refuses every update, even when there is nothing to update, and
+the unit fails at each boot. This check skips the unit while nothing is pending. When Fedora ships
+a new shim or GRUB, it exits 0, the unit runs, and it fails loudly again: that is the signal to act.
+Any error also exits 0, so the unit never gets skipped by accident.
+"""
+import json
+import subprocess
+import sys
+
+try:
+    out = subprocess.run(["bootupctl", "status", "--json"], capture_output=True, text=True, timeout=60, check=True).stdout
+    components = json.loads(out)["components"]
+    current = bool(components) and all(c.get("updatable") == "at-latest-version" for c in components.values())
+except Exception as e:  # noqa: BLE001 - any doubt means: let the unit run
+    print("bootloader-update-pending: %s; letting the update run" % e, file=sys.stderr)
+    sys.exit(0)
+print("bootloader: %s" % ("at latest version, update skipped" if current else "update pending"))
+sys.exit(1 if current else 0)
