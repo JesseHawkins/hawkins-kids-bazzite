@@ -35,7 +35,8 @@ PCs: `kidpc-juno` (.20), `kidpc-leo` (.21), `kidpc-ruby` (.22). Kids: juno, leo,
 - Admin tests from a kid PC look like the kid. Add the window to `local/usage/test-windows.txt`
   (`kid start end note`); the report leaves those lookups out. Better: test with AdGuard's
   `check_host` API, not `dig` on the kid PC.
-- Not yet: focus time (which window was in front, idle). That is ActivityWatch (#31).
+- Focus time (which window was in front, idle) comes from awatcher (credit engine, #94); Firefox tab
+  addresses from aw-watcher-web feed the weekly report's "Websites" line (Dec 18).
 
 ### Alerts on the phone (ntfy topic `kidpcs`, #86)
 
@@ -225,6 +226,6 @@ Always `--check -l kidpc-leo` first. Second run = `changed=0`.
 - Remove build sudo at the end of the build (#30). It breaks the daily timer and the web report's
   history source until a replacement is chosen.
 - Live MPK input in LMMS (#73).
-- Not built: focus time (ActivityWatch or awatcher, #31), Grafana report. Daily usage history is built (#89).
+- Not built: Grafana report (#36). Focus time (awatcher) and daily usage history (#89) are built.
 - Unexplained: Ruby's timer was stopped from 08:20 to 16:30 on Dec 5.
 - Steam appears to run overnight on the PCs (steam servers contacted until 01:20).

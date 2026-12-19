@@ -1,5 +1,7 @@
 # CLAUDE.md: hawkins-kids-bazzite
 
+Operators and new sessions: read `docs/handover.md` first (what runs, health checks, rules, risks).
+
 Custom Bazzite KDE image and per-PC automation for three kids' desktops. **Start with
 `docs/tooling-guide.md`**: which tool to run for which job (usage and web reports, hours and wall
 chart, start menu review, image sync, playbooks). Then read
