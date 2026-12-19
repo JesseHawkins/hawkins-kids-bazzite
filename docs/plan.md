@@ -410,6 +410,26 @@ earlier attempt. Konsole was launched from Leo's start menu on Nov 30 at 5:10 PM
 - Snow days and other surprise closures: `kidpc-credits.py day all DATE offday NOTE`. Sick days: `day KID DATE sick`.
 - Days a parent sets (CLI or phone) also drive the Timekpr schedule, the web game DNS windows and the usage report: sick, offday and free use the out-of-school set, school forces the in-school set. A day set for today re-runs `kidpc-schedule.service` at once. Lesson (Dec 15): a by-hand `-e timekpr_schedule=out_of_school` for Leo's sick day was undone by the next full `timekpr.yml` run; a parent day survives every run.
 
+### Dec 19: repo docs, CI checks and releases (#16, #17)
+
+- New: README, `docs/architecture.md`, `docs/ai-workflow.md`, `docs/dependencies.md` (with the review
+  calendar), `SECURITY.md`, `CHANGELOG.md`, issue and PR templates, `.github/workflows/checks.yml`.
+- CI checks run the offline tests, shellcheck, yamllint (strict), Ansible syntax, the menu check and a
+  gitleaks scan of the full history on every PR. All tools pinned. The image build now runs for `main`
+  only, so release tags never build (a tag build could have published an old commit).
+- Releases: tags v0.0.1 to v1.0.1 on the merge commits that close each phase (see `CHANGELOG.md`).
+- Lesson: yamllint found five Ansible task names cut at ` #` (YAML reads it as a comment). Quote a
+  task name that holds ` #`.
+- Lesson: shellcheck found a pipefail race in `tests/run.sh` (`echo | grep -q`); use `<<<`.
+- Lesson: the first CI run failed where homelab passed: runners use UTC, and the test-window times
+  carry no zone. Production runs on house time, so `tests/run.sh` now sets `TZ=America/Los_Angeles`.
+- Lesson: the second CI run found a test that passed only for uid 1000 (homelab's jesse): kill counts
+  were keyed by a literal 1000 where the test meant "this user". Fixed; CI now runs the tests as uid 1001.
+- The test job runs in a `fedora:45` container with Fedora packages: same Python, ansible-core and font
+  paths as homelab. Ubuntu runners lacked the Fedora font paths the wall display uses.
+- Proven: gitleaks v8.30.1 over the full history, no leaks. Every Mermaid diagram renders
+  (mermaid-cli 12.0.1).
+
 ### Dec 19: bootloader-update.service failed at every boot (#133)
 
 - Since install (Nov 30), `bootloader-update.service` failed at each boot on all 3 PCs: Secure Boot is on, and

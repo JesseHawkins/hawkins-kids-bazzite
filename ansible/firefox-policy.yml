@@ -108,7 +108,7 @@
         group: root
         mode: "0755"
 
-    - name: Reference copy for the guard (written first; guard.yml restores policies.json from it, #86)
+    - name: "Reference copy for the guard (written first; guard.yml restores policies.json from it, #86)"
       ansible.builtin.copy:
         dest: "{{ ff_policy_reference }}"
         content: "{{ ff_policies | to_nice_json }}\n"

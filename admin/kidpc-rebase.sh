@@ -92,7 +92,7 @@ do_rebase() {
 }
 
 process_host() {
-  local h=$1 st booted staged pass
+  local h=$1 st booted staged
   if ! r "$h" true 2>/dev/null; then
     result "$h" FAIL "SSH unreachable (name/IP, power, or ssh-copy-id)"
     return
@@ -102,7 +102,7 @@ process_host() {
     return
   fi
 
-  for pass in 1 2 3 4; do
+  for _ in 1 2 3 4; do  # at most 4 rounds of rebase and reboot
     if ! st="$(state "$h")" || [ -z "$st" ]; then
       result "$h" FAIL "could not read rpm-ostree status"
       return

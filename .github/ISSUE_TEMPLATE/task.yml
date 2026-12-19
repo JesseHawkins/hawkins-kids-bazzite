@@ -1,0 +1,28 @@
+name: Task
+description: Planned work with a clear finish line
+labels: []
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What and why
+      description: The change, and the reason or evidence that asks for it.
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      description: Checks anyone can run. Prefer proof on a real PC over "CI is green".
+      value: |
+        - [ ] Offline tests pass: `bash ansible/tests/run.sh`
+        - [ ] Applied to Leo first, then all 3 PCs; second Ansible run `changed=0`
+        - [ ] Seen on the real screen (or the log line that proves it)
+        - [ ] `docs/plan.md` updated if a decision or behavior changed
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [image, ansible, homelab, outside (accounts, hardware), docs]

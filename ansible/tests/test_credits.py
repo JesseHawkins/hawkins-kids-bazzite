@@ -399,14 +399,14 @@ with tempfile.TemporaryDirectory() as tmp:
     hc.center = lambda u, uid, t, n: calls.append(("center", t, n))
     hc.notify = lambda u, uid, t, b, ms=None, urgent=False: calls.append(("notify", t))
     conf = dict(CONF, mode="enforce")
-    hc.run_user(conf, {}, "leo", at(6, 47), {1000: 1})
+    hc.run_user(conf, {}, "leo", at(6, 47), {me: 1})       # getpwnam above returns me
     check(calls[-1:] == [("center", hc.center_text("Games are closed now. FUN starts at 4:15 PM"), 2)], "kill notice: %r" % calls)
     n = len(calls)
-    hc.run_user(conf, {}, "leo", at(6, 47) + dt.timedelta(seconds=30), {1000: 1})
+    hc.run_user(conf, {}, "leo", at(6, 47) + dt.timedelta(seconds=30), {me: 1})
     check(not [c for c in calls[n:] if "closed" in c[1]], "at most once a minute")
-    hc.run_user(conf, {}, "leo", at(6, 49), {1001: 1})
+    hc.run_user(conf, {}, "leo", at(6, 49), {me + 1: 1})   # another uid
     check(not [c for c in calls[n:] if "closed" in c[1]], "another user's kill: no notice")
-    hc.run_user(dict(CONF, mode="observe"), {}, "leo", at(6, 50), {1000: 1})
+    hc.run_user(dict(CONF, mode="observe"), {}, "leo", at(6, 50), {me: 1})
     check(calls[-1:] == [("center", hc.center_text("Games are closed now. FUN starts at 4:15 PM"), 2)], "observe mode explains too")
     # sticky parent message (a rejected chore, #167): critical urgency; a plain one stays normal
     urg = []

@@ -5,6 +5,9 @@
 # Usage: bash ansible/tests/run.sh   (from anywhere)
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# House time: the PCs, homelab and the data files (school calendars, test windows) all use it.
+# CI runners are on UTC; without this, naive times in the tests shift by 8 hours.
+export TZ=America/Los_Angeles
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 export TK_STATE=$T/state.json TK_DIR=$T/cfg ANSIBLE_BECOME_ASK_PASS=False HAWKINS_CALENDARS=$PWD/calendars.example
 mkdir -p "$TK_DIR"
@@ -32,7 +35,7 @@ recap() { grep -E '^localhost +:' | sed 's/  */ /g'; }
 fail() { echo "FAIL: $*"; exit 1; }
 
 ansible-playbook timekpr.yml "${X[@]}" --syntax-check >/dev/null || fail "syntax"
-out=$(ansible-playbook timekpr.yml "${X[@]}" --check 2>&1); echo "$out" | grep -q 'failed=0' || fail "check mode: $out"
+out=$(ansible-playbook timekpr.yml "${X[@]}" --check 2>&1); grep -q 'failed=0' <<<"$out" || fail "check mode: $out"
 [ -s "$TK_STATE.log" ] && grep -qv -- '--userinfo' "$TK_STATE.log" && fail "check mode sent set commands"
 r1=$(ansible-playbook timekpr.yml "${X[@]}" 2>&1 | recap); echo "run 1: $r1"; [[ $r1 == *"failed=0"* ]] || fail "run 1"
 r2=$(ansible-playbook timekpr.yml "${X[@]}" 2>&1 | recap); echo "run 2: $r2"; [[ $r2 == *"changed=0"* && $r2 == *"failed=0"* ]] || fail "run 2 not idempotent"

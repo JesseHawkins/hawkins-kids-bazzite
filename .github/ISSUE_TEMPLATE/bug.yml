@@ -1,0 +1,30 @@
+name: Bug
+description: Something on a PC, in a report or in a tool behaves wrong
+labels: []
+body:
+  - type: textarea
+    id: seen
+    attributes:
+      label: What was seen
+      description: Exact output, log lines or a screenshot. Which PC, which user, when.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What was expected
+    validations:
+      required: true
+  - type: textarea
+    id: proof
+    attributes:
+      label: Cause (proven or not)
+      description: Say what is proven and what is a guess.
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      value: |
+        - [ ] Cause shown, not assumed
+        - [ ] Fix verified on the PC where it was seen
+        - [ ] Test added if the bug can come back
