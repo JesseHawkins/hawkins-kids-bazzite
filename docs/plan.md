@@ -410,6 +410,29 @@ earlier attempt. Konsole was launched from Leo's start menu on Nov 30 at 5:10 PM
 - Snow days and other surprise closures: `kidpc-credits.py day all DATE offday NOTE`. Sick days: `day KID DATE sick`.
 - Days a parent sets (CLI or phone) also drive the Timekpr schedule, the web game DNS windows and the usage report: sick, offday and free use the out-of-school set, school forces the in-school set. A day set for today re-runs `kidpc-schedule.service` at once. Lesson (Dec 15): a by-hand `-e timekpr_schedule=out_of_school` for Leo's sick day was undone by the next full `timekpr.yml` run; a parent day survives every run.
 
+### Dec 18: dummy display plugs (#175)
+
+- Jesse plugged an HDMI dummy plug into each PC (Dec 18, 22:48): a display for remote desktop (KRdp,
+  #29) and screenshots when the monitor is off. The plug reports EDID `TCT 624 0 22 2018 0`, 1920x1080
+  preferred (up to 3840x2160).
+- Problem seen at once: KWin's default for a new set of displays is an extended desktop. Ruby got the plug as a
+  second screen to the right of her monitor: the mouse, new windows, games and on-screen messages could go
+  where nobody sees them.
+- Fix (`display.yml`, `files/hawkins-dummy-display.py`): KWin keeps one layout per set of connected
+  displays in each user's `~/.config/kwinoutputconfig.json` (the login screen has its own in
+  `/var/lib/plasmalogin`). At boot, before the login screen, a root script writes for every monitor the PC
+  has seen: "monitor + plug" = monitor main (priority 1) at 0,0, plug off. Exactly what KWin writes for
+  `kscreen-doctor output.HDMI-A-2.disable` (taken from Ruby). "Plug alone" stays KWin's default (on). Users
+  who never logged in (guest) get the file too. Template of the plug's entry: `files/dummy-display-template.json`.
+- Proven on Ruby: after the boot only her monitor is on (1920x1200 screenshot), plug disabled. Monitor
+  unplugged (simulated: `echo off > /sys/class/drm/card1-DP-1/status`): the plug takes the desktop
+  (screenshot 1920x1080 works). Monitor back (`echo detect`): monitor main, plug off again, by itself.
+  Login screen (session ended on purpose): on the monitor, plug off. Second script run: nothing to change.
+- Juno: her monitor was not connected tonight, so the plug carries her desktop (as designed). Leo: neither
+  the monitor nor the plug shows as connected (no connector at all): check the plug and the cable.
+- Not seen yet: a full-screen game while the monitor drops and returns (KWin moves windows to the display
+  that is left); the first morning with the plugs.
+
 ### Dec 18: night reboot check (Jesse: "watch the screen")
 
 - All 3 PCs rebooted at 22:19 into image 45.20261217 (staged by the 22:00 uupd), SSH back in about 30 s.

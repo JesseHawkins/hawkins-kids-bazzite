@@ -204,6 +204,7 @@ Always `--check -l kidpc-leo` first. Second run = `changed=0`.
 | `menu-admin.yml` | Admin menu for jesse |
 | `principia.yml` | Principia AppImage (pinned version) |
 | `lmms.yml` | LMMS starter projects, soundfont, MIDI README |
+| `display.yml` | Dummy display plugs: off while a real monitor is connected (layout written at boot, #175) |
 | `build-sudo.yml` | Passwordless sudo for jesse. **Remove when the build ends** (`-e state=absent`, #30) |
 
 ## 7. Music (LMMS and the Akai MPK Mini)

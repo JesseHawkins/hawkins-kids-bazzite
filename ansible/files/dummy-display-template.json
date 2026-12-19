@@ -1,0 +1,52 @@
+{
+ "abmLevel": 0,
+ "allowDdcCi": true,
+ "allowSdrSoftwareBrightness": true,
+ "autoBrightnessCurve": [
+  [
+   0,
+   1
+  ]
+ ],
+ "autoRotation": "InTabletMode",
+ "automaticBrightness": false,
+ "brightness": 1,
+ "colorPowerTradeoff": "PreferEfficiency",
+ "colorProfileSource": "sRGB",
+ "connectorName": "HDMI-A-2",
+ "detectedDdcCi": false,
+ "edidHash": "9cfaad69458c84dabdcdac5bc83100d5",
+ "edidIdentifier": "TCT 624 0 22 2018 0",
+ "edrPolicy": "always",
+ "hdrColorProfileSource": "EDID",
+ "hdrIccProfilePath": "",
+ "highDynamicRange": false,
+ "iccProfilePath": "",
+ "maxBitsPerColor": 0,
+ "mode": {
+  "cvt": {
+   "clock": 148500,
+   "flags": 5,
+   "hdisplay": 1920,
+   "hskew": 0,
+   "hsyncEnd": 2052,
+   "hsyncStart": 2008,
+   "htotal": 2200,
+   "vdisplay": 1080,
+   "vscan": 0,
+   "vsyncEnd": 1089,
+   "vsyncStart": 1084,
+   "vtotal": 1125
+  },
+  "flags": 1
+ },
+ "overscan": 0,
+ "rgbRange": "Automatic",
+ "scale": 1,
+ "sdrBrightness": 200,
+ "sdrGamutWideness": 0,
+ "sharpness": 0,
+ "transform": "Normal",
+ "vrrPolicy": "Never",
+ "wideColorGamut": false
+}

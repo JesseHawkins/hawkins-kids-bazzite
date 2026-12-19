@@ -81,6 +81,8 @@ timekpr_activities:
   - {mask: '.*PrismLauncher/NewLaunch\.jar.*', name: 'Minecraft'}
   - {mask: '.*lutris-wrapper.*', name: 'Lutris games'}
 
+# Dummy display plugs (display.yml, #175): EDID identifier as KWin stores it (kwinoutputconfig.json).
+dummy_display_edid_ids: ["TCT 624 0 22 2018 0"]
 # Firefox policy (firefox-policy.yml) and its reference copy, which the guard restores from (guard.yml, #86).
 ff_policy_file: /var/lib/flatpak/extension/org.mozilla.firefox.systemconfig/x86_64/stable/policies/policies.json
 ff_policy_reference: /etc/hawkins/firefox-policies.json
