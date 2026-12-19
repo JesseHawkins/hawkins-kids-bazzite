@@ -17,10 +17,11 @@ in the dated sections of [`docs/plan.md`](docs/plan.md).
   nothing to install, and fails loudly again when an update waits on the missing UEFI CA 2023
   certificate. ([#178](https://github.com/JesseHawkins/hawkins-kids-bazzite/pull/178), [#133](https://github.com/JesseHawkins/hawkins-kids-bazzite/issues/133))
 - Five Ansible task names were cut off at ` #` (YAML reads it as a comment); now quoted.
+- Two tests passed only on homelab: one depended on the time zone, one on uid 1000. CI found both.
 
 ### Added
-- CI checks on every pull request: offline tests, shellcheck, yamllint, Ansible syntax, generated
-  menu check, and a gitleaks secret scan of the full history.
+- CI checks on every pull request: offline tests (in Fedora 45, as uid 1001), shellcheck, yamllint,
+  Ansible syntax, generated menu check, and a gitleaks secret scan of the full history.
 - Project docs: README, architecture, AI workflow, dependencies with a review calendar, security
   model, changelog, issue and PR templates.
 - Test that runs every Ansible shell task through Ansible's argument splitter.

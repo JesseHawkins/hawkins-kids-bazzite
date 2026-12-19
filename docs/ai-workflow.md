@@ -79,6 +79,11 @@ proved that the unit test catches a weaker condition.
 task twice in one day, a new test (`test_task_args.py`) runs every shell task through Ansible's
 own argument splitter. It caught the same mistake again within the hour, before it reached a PC.
 
+**A clean machine finds what home hides.** The first CI runs found two tests that passed only on
+homelab: one read times as house-local (the runner is on UTC), one assumed the user is uid 1000.
+Both were reproduced locally (`TZ=UTC`, a uid-1001 container) before the fix, and CI now runs the
+tests in Fedora 45 as uid 1001 on purpose.
+
 **The tool that lies (#2).** `timekpra --userinfo` printed PLAYTIME settings as off while they
 were on. Instead of trusting the output, the investigation traced it to the client printing
 `str(dbus.Boolean)`. The playbooks now read Timekpr's saved file.
